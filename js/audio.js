@@ -99,6 +99,7 @@ window.Sound = (() => {
     kickBall() { tone(220, 0.12, 'square', 0.15, 0, 110); noise(0.08, 1500, 0.4, 'bandpass'); tone(600, 0.3, 'triangle', 0.15, 0.05, 1200); },
     boing() { tone(180, 0.45, 'sine', 0.4, 0, 480); tone(480, 0.3, 'sine', 0.2, 0.25, 180); },
     splash() { noise(0.5, 1800, 0.5, 'highpass'); [0, 0.08, 0.16].forEach(w => tone(400 + w * 2000, 0.1, 'sine', 0.15, w, 900)); },
+    starDing() { tone(1320, 0.12, 'triangle', 0.25); tone(1760, 0.25, 'triangle', 0.22, 0.08); tone(2640, 0.2, 'sine', 0.08, 0.14); },
     beep(high) { tone(high ? 880 : 520, 0.18, 'sine', 0.25); },
     setMuted(m) { muted = m; if (m && 'speechSynthesis' in window) speechSynthesis.cancel(); },
     isMuted() { return muted; },

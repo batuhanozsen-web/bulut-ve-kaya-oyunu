@@ -9,7 +9,7 @@ window.Runner = {
     const ZMAX = 42;      // engellerin doğduğu uzaklık
     const KID_H = 0.95;   // çocuğun boyu (dünya birimi)
     const HINT_Z = 16;
-    const GEMS = { spring: '🍓', summer: '🍉', autumn: '🍎', winter: '⭐' };
+    const GEMS = { spring: '🍓', summer: '🍉', autumn: '🍎', winter: '🍊' }; // kışın mandalina (yıldızlarla karışmasın)
     const rand = (a, b) => a + Math.random() * (b - a);
     const pick = arr => arr[Math.floor(Math.random() * arr.length)];
     const P = env.player;
@@ -31,6 +31,7 @@ window.Runner = {
     const sx = (x, z) => cx + x * sc(z);
     const sy = (y, z) => horizon + (CAM_H - y) * sc(z);
     const kidPx = () => KID_H * sc(0);
+    const gemY = o => (o.high ? (o.star ? 1.3 : 1.1) : (o.star ? 0.55 : 0.45));
     const playerScreen = () => ({ x: sx(laneX * LANE_W, 0), feet: groundBase - P.jumpH * kidPx() / env.U });
 
     function reset() {
@@ -59,11 +60,13 @@ window.Runner = {
     function spawn(speedF) {
       const myLane = Math.round(laneTarget);
       const anyLane = () => pick([-1, 0, 1]);
-      if (Math.random() < 0.35) {
-        // sadece toplanacaklar: bir şeritte sıra
-        const l = anyLane();
-        const high = Math.random() < 0.3;
-        for (let i = 0; i < 4; i++) items.push({ kind: 'gem', lane: l, z: ZMAX + i * 2.2, high, got: false, gotT: 0 });
+      if (Math.random() < 0.4) {
+        // sadece toplanacaklar: bir şeritte sıra; yarısı yıldız (2 puan)
+        const l = Math.random() < 0.6 ? myLane : anyLane();
+        const star = Math.random() < 0.55;
+        const high = Math.random() < (star ? 0.5 : 0.3);
+        for (let i = 0; i < 4; i++) items.push({ kind: 'gem', star, lane: l, z: ZMAX + i * 2.2, high, got: false, gotT: 0 });
+        if (star && high) items[items.length - 4].hintStar = true;
       } else {
         const kinds = ['cloud', 'ball', 'puddle', 'block'].filter(k => k !== lastKind);
         const kind = pick(kinds);
@@ -72,7 +75,8 @@ window.Runner = {
         items.push({ kind, lane: l, z: ZMAX, state: 'come', hinted: false, threat: false, y: 0, rot: 0, vz: 0, vy: 0, spin: 0, squash: 0 });
         if (Math.random() < 0.8) {
           const l2 = pick([-1, 0, 1].filter(v => v !== l));
-          for (let i = 0; i < 3; i++) items.push({ kind: 'gem', lane: l2, z: ZMAX + 1 + i * 2.2, high: false, got: false, gotT: 0 });
+          const star = Math.random() < 0.4;
+          for (let i = 0; i < 3; i++) items.push({ kind: 'gem', star, lane: l2, z: ZMAX + 1 + i * 2.2, high: false, got: false, gotT: 0 });
         }
       }
       spawnT = rand(2.3, 3.1) / speedF;
@@ -118,9 +122,13 @@ window.Runner = {
         o.z -= v * dt;
         if (o.kind === 'gem') {
           if (o.got) { o.gotT += dt; continue; }
-          if (prevZ > 0.5 && o.z <= 0.5 && o.lane === cur && (!o.high || P.jumpH > 0.3 * env.U)) {
+          // yüksek yıldız için uyarı (yalnız sıranın ilki)
+          if (o.hintStar && o.lane === cur && o.z < HINT_Z && !o.hinted) { o.hinted = true; env.hint('star'); }
+          // yüksekteki: zıplayarak ya da elleri uzatarak; alçaktaki: üstünden geçince
+          if (prevZ > 0.5 && o.z <= 0.5 && o.lane === cur && (!o.high || P.jumpH > 0.3 * env.U || env.reaching())) {
             o.got = true;
-            env.collect(sx(o.lane * LANE_W, 0), sy(o.high ? 1.1 : 0.45, 0));
+            const gx = sx(o.lane * LANE_W, 0), gy = sy(gemY(o), 0);
+            if (o.star) env.catchStar(gx, gy); else env.collect(gx, gy);
           }
           continue;
         }
@@ -143,7 +151,7 @@ window.Runner = {
         }
         if (prevZ > 0 && o.z <= 0) resolve(o, cur, ps);
       }
-      items = items.filter(o => o.z > -1.2 && o.z < ZMAX + 30 && o.y < 8 && !(o.got && o.gotT > 0.6));
+      items = items.filter(o => o.z > -1.2 && o.z < ZMAX + 30 && (o.y || 0) < 8 && !(o.got && o.gotT > 0.6));
     }
 
     function resolve(o, cur, ps) {
@@ -307,7 +315,7 @@ window.Runner = {
       const k = sc(o.z);
       const x = sx(o.lane * LANE_W, o.z);
       if (o.kind === 'gem') {
-        const y = sy(o.high ? 1.1 : 0.45, o.z) - (o.got ? o.gotT * 2 * k : 0) + Math.sin(env.time * 4 + o.z) * 0.05 * k;
+        const y = sy(gemY(o), o.z) - (o.got ? o.gotT * 2 * k : 0) + Math.sin(env.time * 4 + o.z) * 0.05 * k;
         ctx.globalAlpha = o.got ? Math.max(0, 1 - o.gotT / 0.6) : 1;
         ctx.font = `${Math.max(8, Math.round(0.5 * k))}px sans-serif`;
         ctx.textAlign = 'center';
@@ -316,7 +324,8 @@ window.Runner = {
           ctx.fillStyle = 'rgba(0, 0, 0, .12)';
           ctx.beginPath(); ctx.ellipse(x, sy(0, o.z), 0.2 * k, 0.05 * k, 0, 0, Math.PI * 2); ctx.fill();
         }
-        ctx.fillText(GEMS[env.season], x, y);
+        if (o.star) Stars.draw(ctx, x, y, 0.22 * k, env.look.starColor, env.time);
+        else ctx.fillText(GEMS[env.season], x, y);
         ctx.globalAlpha = 1;
         return;
       }
@@ -422,7 +431,7 @@ window.Runner = {
         kickA: P.kickT > 0 ? Math.sin(Math.PI * (1 - P.kickT / env.KICK_DUR)) : 0,
         air: P.jumpH > 0.5 && P.flipT <= 0, flipK: P.flipT > 0 ? 1 - P.flipT / env.FLIP_DUR : -1,
         wobble: P.wobbleT > 0 ? Math.sin(P.wobbleT * 25) * 0.15 * (P.wobbleT / 0.8) : 0,
-        wetK: Math.min(1, P.wetT), snowy: P.snowT > 0,
+        wetK: Math.min(1, P.wetT), snowy: P.snowT > 0, reach: env.reaching(),
         look: env.look, season: env.season, time: env.time, shadowY: groundBase,
       });
     }
@@ -446,7 +455,7 @@ window.Runner = {
     return {
       layout, reset, update, draw, onBlow, setLane, moveLane, debug,
       get lane() { return lane(); },
-      get gems() { return items.filter(o => o.kind === 'gem').map(o => ({ lane: o.lane, z: o.z, high: o.high, got: o.got })); },
+      get gems() { return items.filter(o => o.kind === 'gem').map(o => ({ lane: o.lane, z: o.z, high: o.high, star: !!o.star, got: o.got })); },
     };
   },
 };

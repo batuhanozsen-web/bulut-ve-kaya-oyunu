@@ -28,7 +28,7 @@ window.Wardrobe = {
       for (const c of colors) {
         const b = document.createElement('button');
         b.className = 'sw' + (c === current ? ' on' : '');
-        b.style.background = c;
+        b.style.background = colors === Stars.COLORS ? Stars.css(c) : c;
         b.setAttribute('aria-label', c);
         b.addEventListener('click', () => onPick(c));
         box.appendChild(b);
@@ -88,6 +88,8 @@ window.Wardrobe = {
       }
       sep('🙂 Ten ve saç');
       for (const item of appearance) box.appendChild(common(item));
+      sep('⭐ Yakalanacak yıldızlar');
+      box.appendChild(row('Yıldız rengi', swatches(Stars.COLORS, look.starColor || 'gold', v => update(l => { l.starColor = v; }))));
     }
 
     // Önizleme: seçilen mevsimin renklerinde küçük bir sahne, karakter yerinde koşar
@@ -114,6 +116,8 @@ window.Wardrobe = {
         flipK: -1, wobble: 0, surprise: false, blowing: false, wetK: 0, snowy: false,
         look: getLook(), season: getSeason(), time, shadowY: gy,
       });
+      // seçilen yıldız rengi: karakterin üstünde süzülür
+      Stars.draw(pctx, w * 0.8, h * 0.2 + Math.sin(time * 2) * 6, Math.min(w, h) * 0.09, getLook().starColor || 'gold', time);
     }
 
     return { render, drawPreview };

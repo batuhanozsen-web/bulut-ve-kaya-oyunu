@@ -358,6 +358,7 @@ button:focus-visible { outline: 3px solid #3b2a4a; outline-offset: 2px; }
     </div>
     <div class="right">
       <button id="tKick" class="tbtn">🦶<span>Tekme</span></button>
+      <button id="tReach" class="tbtn">🙌<span>Uzan</span></button>
       <button id="tJump" class="tbtn">⬆️<span>Zıpla</span></button>
       <button id="tRight" class="tbtn hidden">➡️<span>Sağ</span></button>
     </div>
@@ -390,7 +391,8 @@ button:focus-visible { outline: 3px solid #3b2a4a; outline-offset: 2px; }
           <li>Üfleme hem yüzden (dudak büzme, yanak şişirme) hem mikrofondan algılanır. Mikrofon izni isteğe bağlıdır.</li>
           <li>Görüntü cihazdan dışarı gönderilmez; hareket algılama tarayıcı içinde çalışır.</li>
           <li><b>Koşu Yolu</b>nda çocuk bir adım sağa ya da sola giderek şerit değiştirir. Ayar ekranında yolun ortasında durmalı.</li>
-          <li>Klavye: ↓ eğil, ↑ / boşluk zıpla, → tekme (Koşu Yolu'nda ← → şerit, K tekme), B üfle, P mola.</li>
+          <li><b>Yıldızlar</b> 2 puan: alçaktakiler üstünden geçince, yüksektekiler zıplayınca ya da eller başın üstüne uzatılınca yakalanır. Rengi Giydir ekranından seçilir.</li>
+          <li>Klavye: ↓ eğil, ↑ / boşluk zıpla, → tekme (Koşu Yolu'nda ← → şerit, K tekme), B üfle, R uzan, P mola.</li>
         </ul>
       </details>
     </div>
@@ -538,10 +540,109 @@ window.Sound = (() => {
     kickBall() { tone(220, 0.12, 'square', 0.15, 0, 110); noise(0.08, 1500, 0.4, 'bandpass'); tone(600, 0.3, 'triangle', 0.15, 0.05, 1200); },
     boing() { tone(180, 0.45, 'sine', 0.4, 0, 480); tone(480, 0.3, 'sine', 0.2, 0.25, 180); },
     splash() { noise(0.5, 1800, 0.5, 'highpass'); [0, 0.08, 0.16].forEach(w => tone(400 + w * 2000, 0.1, 'sine', 0.15, w, 900)); },
+    starDing() { tone(1320, 0.12, 'triangle', 0.25); tone(1760, 0.25, 'triangle', 0.22, 0.08); tone(2640, 0.2, 'sine', 0.08, 0.14); },
     beep(high) { tone(high ? 880 : 520, 0.18, 'sine', 0.25); },
     setMuted(m) { muted = m; if (m && 'speechSynthesis' in window) speechSynthesis.cancel(); },
     isMuted() { return muted; },
   };
+})();
+</script>
+  <script>
+// Yakalanacak yıldızlar: parlak (cilalı) çizim ve renk seçenekleri.
+window.Stars = (() => {
+  // 'gold' varsayılan parlak altın; 'rainbow' gökkuşağı; diğerleri düz renkler (hepsi parlak çizilir)
+  const COLORS = ['gold', 'rainbow', '#ff5fa2', '#4cb3ff', '#9b5de5', '#6bd66b', '#ff4d4d', '#ffffff'];
+
+  function shade(hex, k) {
+    const n = parseInt(hex.slice(1), 16);
+    const f = c => Math.max(0, Math.min(255, Math.round(k > 0 ? c + (255 - c) * k : c * (1 + k))));
+    return '#' + [(n >> 16) & 255, (n >> 8) & 255, n & 255].map(c => f(c).toString(16).padStart(2, '0')).join('');
+  }
+
+  function tones(color) {
+    if (color === 'gold' || !color) return ['#fff7c2', '#ffd23f', '#e09b00'];
+    if (color === 'rainbow') return null;
+    return [shade(color, 0.6), color, shade(color, -0.35)];
+  }
+
+  // Giydirme ekranındaki renk kutucuğu için CSS arka planı
+  function css(color) {
+    if (color === 'rainbow') return 'conic-gradient(#ff4d4d, #ffd23f, #6bd66b, #4cb3ff, #9b5de5, #ff4d4d)';
+    const [l, b, d] = tones(color);
+    return `radial-gradient(circle at 35% 30%, #fff 0 12%, ${l} 25%, ${b} 60%, ${d})`;
+  }
+
+  function starPath(ctx, x, y, r, rot) {
+    ctx.beginPath();
+    for (let i = 0; i < 10; i++) {
+      const a = rot + i * Math.PI / 5 - Math.PI / 2;
+      const rr = i % 2 ? r * 0.48 : r;
+      ctx.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr);
+    }
+    ctx.closePath();
+  }
+
+  /** Parlak yıldız: hale, degrade gövde, koyu kenar, parlama ve göz kırpan pırıltı. */
+  function draw(ctx, x, y, r, color, t) {
+    const pulse = 1 + Math.sin(t * 5 + x * 0.01) * 0.06;
+    r *= pulse;
+    const rot = Math.sin(t * 2 + y * 0.01) * 0.15;
+    const tn = tones(color);
+
+    // hale
+    const halo = ctx.createRadialGradient(x, y, r * 0.3, x, y, r * 1.7);
+    halo.addColorStop(0, 'rgba(255, 245, 180, .55)');
+    halo.addColorStop(1, 'rgba(255, 245, 180, 0)');
+    ctx.fillStyle = halo;
+    ctx.beginPath(); ctx.arc(x, y, r * 1.7, 0, Math.PI * 2); ctx.fill();
+
+    // gövde
+    let fill;
+    if (tn) {
+      fill = ctx.createLinearGradient(x - r * 0.6, y - r, x + r * 0.5, y + r);
+      fill.addColorStop(0, tn[0]);
+      fill.addColorStop(0.45, tn[1]);
+      fill.addColorStop(1, tn[2]);
+    } else {
+      fill = ctx.createLinearGradient(x - r, y - r, x + r, y + r);
+      ['#ff4d4d', '#ff9f1c', '#ffd23f', '#6bd66b', '#4cb3ff', '#9b5de5'].forEach((c, i) => fill.addColorStop(i / 5, c));
+    }
+    starPath(ctx, x, y, r, rot);
+    ctx.fillStyle = fill;
+    ctx.fill();
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = Math.max(1, r * 0.1);
+    ctx.strokeStyle = tn ? tn[2] : '#7a3fb0';
+    ctx.stroke();
+
+    // iç parlaklık (cilalı görünüm)
+    starPath(ctx, x - r * 0.06, y - r * 0.08, r * 0.6, rot);
+    ctx.fillStyle = 'rgba(255, 255, 255, .35)';
+    ctx.fill();
+    ctx.fillStyle = 'rgba(255, 255, 255, .85)';
+    ctx.beginPath(); ctx.ellipse(x - r * 0.22, y - r * 0.3, r * 0.2, r * 0.09, -0.6, 0, Math.PI * 2); ctx.fill();
+
+    // pırıltı
+    const tw = (Math.sin(t * 7 + x) + 1) / 2;
+    if (tw > 0.3) {
+      const px = x + r * 0.55, py = y - r * 0.65, pr = r * 0.32 * tw;
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.moveTo(px, py - pr); ctx.quadraticCurveTo(px, py, px + pr, py);
+      ctx.quadraticCurveTo(px, py, px, py + pr); ctx.quadraticCurveTo(px, py, px - pr, py);
+      ctx.quadraticCurveTo(px, py, px, py - pr);
+      ctx.fill();
+    }
+  }
+
+  // Yakalanınca saçılan parçacıkların rengi
+  function sparkColors(color) {
+    if (color === 'rainbow') return ['#ff4d4d', '#ffd23f', '#6bd66b', '#4cb3ff', '#9b5de5'];
+    const tn = tones(color);
+    return [tn[0], tn[1], '#ffffff'];
+  }
+
+  return { COLORS, draw, css, sparkColors };
 })();
 </script>
   <script>
@@ -588,7 +689,7 @@ window.Kid = (() => {
   };
 
   const DEFAULT = {
-    gender: 'girl', skin: SKINS[0], hair: HAIRS[0],
+    gender: 'girl', skin: SKINS[0], hair: HAIRS[0], starColor: 'gold',
     spring: { coat: '#ffd23f', pants: '#3a5bd9', boots: '#ff4d4d' },
     summer: { shirt: '#ff5fa2', shorts: '#4cb3ff', hat: 'sun', hatColor: '#ffd23f', glasses: true },
     autumn: { sweater: '#ff9f1c', pants: '#8d6e63', beanie: false, beanieColor: '#9b5de5' },
@@ -601,7 +702,7 @@ window.Kid = (() => {
     try {
       const saved = JSON.parse(localStorage.getItem(KEY) || 'null');
       if (saved) {
-        for (const k of ['gender', 'skin', 'hair']) if (k in saved) look[k] = saved[k];
+        for (const k of ['gender', 'skin', 'hair', 'starColor']) if (k in saved) look[k] = saved[k];
         for (const s of ['spring', 'summer', 'autumn', 'winter']) Object.assign(look[s], saved[s] || {});
       }
     } catch (e) { /* kayıt yoksa varsayılan */ }
@@ -762,7 +863,7 @@ window.Kid = (() => {
       legs[1] = [legs[1][0] * (1 - kickA) - 0.25 * kickA, legs[1][1] * (1 - kickA) - 0.25 * kickA];
     }
     let arms;
-    if (air) arms = [[2.7, 3.0], [2.5, 2.9]];
+    if (air || o.reach) arms = [[2.7, 3.0], [2.5, 2.9]]; // havada ya da yıldıza uzanırken eller yukarıda
     else if (c > 0.3) arms = [[2.4 * c, 2.9 * c], [2.2 * c, 2.8 * c]];
     else arms = [[-Math.sin(ph) * 0.7, -Math.sin(ph) * 0.7 + 0.5], [Math.sin(ph) * 0.7, Math.sin(ph) * 0.7 + 0.5]];
     if (kickA > 0) arms = [[-1.2 * kickA, -0.8 * kickA], [1.1 * kickA, 1.5 * kickA]];
@@ -1089,7 +1190,7 @@ window.Kid = (() => {
     }
 
     // kollar (yanlarda sallanır; havada ya da eğilince yukarı)
-    const up = o.air || c > 0.3;
+    const up = o.air || c > 0.3 || o.reach;
     for (const side of [-1, 1]) {
       const sx0 = x + side * 0.12 * s, sy0 = shY + 0.04 * s;
       const swing = Math.sin(ph) * side * 0.05 * s * (1 - c);
@@ -1361,7 +1462,7 @@ window.Wardrobe = {
       for (const c of colors) {
         const b = document.createElement('button');
         b.className = 'sw' + (c === current ? ' on' : '');
-        b.style.background = c;
+        b.style.background = colors === Stars.COLORS ? Stars.css(c) : c;
         b.setAttribute('aria-label', c);
         b.addEventListener('click', () => onPick(c));
         box.appendChild(b);
@@ -1421,6 +1522,8 @@ window.Wardrobe = {
       }
       sep('🙂 Ten ve saç');
       for (const item of appearance) box.appendChild(common(item));
+      sep('⭐ Yakalanacak yıldızlar');
+      box.appendChild(row('Yıldız rengi', swatches(Stars.COLORS, look.starColor || 'gold', v => update(l => { l.starColor = v; }))));
     }
 
     // Önizleme: seçilen mevsimin renklerinde küçük bir sahne, karakter yerinde koşar
@@ -1447,6 +1550,8 @@ window.Wardrobe = {
         flipK: -1, wobble: 0, surprise: false, blowing: false, wetK: 0, snowy: false,
         look: getLook(), season: getSeason(), time, shadowY: gy,
       });
+      // seçilen yıldız rengi: karakterin üstünde süzülür
+      Stars.draw(pctx, w * 0.8, h * 0.2 + Math.sin(time * 2) * 6, Math.min(w, h) * 0.09, getLook().starColor || 'gold', time);
     }
 
     return { render, drawPreview };
@@ -1465,7 +1570,7 @@ window.Runner = {
     const ZMAX = 42;      // engellerin doğduğu uzaklık
     const KID_H = 0.95;   // çocuğun boyu (dünya birimi)
     const HINT_Z = 16;
-    const GEMS = { spring: '🍓', summer: '🍉', autumn: '🍎', winter: '⭐' };
+    const GEMS = { spring: '🍓', summer: '🍉', autumn: '🍎', winter: '🍊' }; // kışın mandalina (yıldızlarla karışmasın)
     const rand = (a, b) => a + Math.random() * (b - a);
     const pick = arr => arr[Math.floor(Math.random() * arr.length)];
     const P = env.player;
@@ -1487,6 +1592,7 @@ window.Runner = {
     const sx = (x, z) => cx + x * sc(z);
     const sy = (y, z) => horizon + (CAM_H - y) * sc(z);
     const kidPx = () => KID_H * sc(0);
+    const gemY = o => (o.high ? (o.star ? 1.3 : 1.1) : (o.star ? 0.55 : 0.45));
     const playerScreen = () => ({ x: sx(laneX * LANE_W, 0), feet: groundBase - P.jumpH * kidPx() / env.U });
 
     function reset() {
@@ -1515,11 +1621,13 @@ window.Runner = {
     function spawn(speedF) {
       const myLane = Math.round(laneTarget);
       const anyLane = () => pick([-1, 0, 1]);
-      if (Math.random() < 0.35) {
-        // sadece toplanacaklar: bir şeritte sıra
-        const l = anyLane();
-        const high = Math.random() < 0.3;
-        for (let i = 0; i < 4; i++) items.push({ kind: 'gem', lane: l, z: ZMAX + i * 2.2, high, got: false, gotT: 0 });
+      if (Math.random() < 0.4) {
+        // sadece toplanacaklar: bir şeritte sıra; yarısı yıldız (2 puan)
+        const l = Math.random() < 0.6 ? myLane : anyLane();
+        const star = Math.random() < 0.55;
+        const high = Math.random() < (star ? 0.5 : 0.3);
+        for (let i = 0; i < 4; i++) items.push({ kind: 'gem', star, lane: l, z: ZMAX + i * 2.2, high, got: false, gotT: 0 });
+        if (star && high) items[items.length - 4].hintStar = true;
       } else {
         const kinds = ['cloud', 'ball', 'puddle', 'block'].filter(k => k !== lastKind);
         const kind = pick(kinds);
@@ -1528,7 +1636,8 @@ window.Runner = {
         items.push({ kind, lane: l, z: ZMAX, state: 'come', hinted: false, threat: false, y: 0, rot: 0, vz: 0, vy: 0, spin: 0, squash: 0 });
         if (Math.random() < 0.8) {
           const l2 = pick([-1, 0, 1].filter(v => v !== l));
-          for (let i = 0; i < 3; i++) items.push({ kind: 'gem', lane: l2, z: ZMAX + 1 + i * 2.2, high: false, got: false, gotT: 0 });
+          const star = Math.random() < 0.4;
+          for (let i = 0; i < 3; i++) items.push({ kind: 'gem', star, lane: l2, z: ZMAX + 1 + i * 2.2, high: false, got: false, gotT: 0 });
         }
       }
       spawnT = rand(2.3, 3.1) / speedF;
@@ -1574,9 +1683,13 @@ window.Runner = {
         o.z -= v * dt;
         if (o.kind === 'gem') {
           if (o.got) { o.gotT += dt; continue; }
-          if (prevZ > 0.5 && o.z <= 0.5 && o.lane === cur && (!o.high || P.jumpH > 0.3 * env.U)) {
+          // yüksek yıldız için uyarı (yalnız sıranın ilki)
+          if (o.hintStar && o.lane === cur && o.z < HINT_Z && !o.hinted) { o.hinted = true; env.hint('star'); }
+          // yüksekteki: zıplayarak ya da elleri uzatarak; alçaktaki: üstünden geçince
+          if (prevZ > 0.5 && o.z <= 0.5 && o.lane === cur && (!o.high || P.jumpH > 0.3 * env.U || env.reaching())) {
             o.got = true;
-            env.collect(sx(o.lane * LANE_W, 0), sy(o.high ? 1.1 : 0.45, 0));
+            const gx = sx(o.lane * LANE_W, 0), gy = sy(gemY(o), 0);
+            if (o.star) env.catchStar(gx, gy); else env.collect(gx, gy);
           }
           continue;
         }
@@ -1599,7 +1712,7 @@ window.Runner = {
         }
         if (prevZ > 0 && o.z <= 0) resolve(o, cur, ps);
       }
-      items = items.filter(o => o.z > -1.2 && o.z < ZMAX + 30 && o.y < 8 && !(o.got && o.gotT > 0.6));
+      items = items.filter(o => o.z > -1.2 && o.z < ZMAX + 30 && (o.y || 0) < 8 && !(o.got && o.gotT > 0.6));
     }
 
     function resolve(o, cur, ps) {
@@ -1763,7 +1876,7 @@ window.Runner = {
       const k = sc(o.z);
       const x = sx(o.lane * LANE_W, o.z);
       if (o.kind === 'gem') {
-        const y = sy(o.high ? 1.1 : 0.45, o.z) - (o.got ? o.gotT * 2 * k : 0) + Math.sin(env.time * 4 + o.z) * 0.05 * k;
+        const y = sy(gemY(o), o.z) - (o.got ? o.gotT * 2 * k : 0) + Math.sin(env.time * 4 + o.z) * 0.05 * k;
         ctx.globalAlpha = o.got ? Math.max(0, 1 - o.gotT / 0.6) : 1;
         ctx.font = `${Math.max(8, Math.round(0.5 * k))}px sans-serif`;
         ctx.textAlign = 'center';
@@ -1772,7 +1885,8 @@ window.Runner = {
           ctx.fillStyle = 'rgba(0, 0, 0, .12)';
           ctx.beginPath(); ctx.ellipse(x, sy(0, o.z), 0.2 * k, 0.05 * k, 0, 0, Math.PI * 2); ctx.fill();
         }
-        ctx.fillText(GEMS[env.season], x, y);
+        if (o.star) Stars.draw(ctx, x, y, 0.22 * k, env.look.starColor, env.time);
+        else ctx.fillText(GEMS[env.season], x, y);
         ctx.globalAlpha = 1;
         return;
       }
@@ -1878,7 +1992,7 @@ window.Runner = {
         kickA: P.kickT > 0 ? Math.sin(Math.PI * (1 - P.kickT / env.KICK_DUR)) : 0,
         air: P.jumpH > 0.5 && P.flipT <= 0, flipK: P.flipT > 0 ? 1 - P.flipT / env.FLIP_DUR : -1,
         wobble: P.wobbleT > 0 ? Math.sin(P.wobbleT * 25) * 0.15 * (P.wobbleT / 0.8) : 0,
-        wetK: Math.min(1, P.wetT), snowy: P.snowT > 0,
+        wetK: Math.min(1, P.wetT), snowy: P.snowT > 0, reach: env.reaching(),
         look: env.look, season: env.season, time: env.time, shadowY: groundBase,
       });
     }
@@ -1902,7 +2016,7 @@ window.Runner = {
     return {
       layout, reset, update, draw, onBlow, setLane, moveLane, debug,
       get lane() { return lane(); },
-      get gems() { return items.filter(o => o.kind === 'gem').map(o => ({ lane: o.lane, z: o.z, high: o.high, got: o.got })); },
+      get gems() { return items.filter(o => o.kind === 'gem').map(o => ({ lane: o.lane, z: o.z, high: o.high, star: !!o.star, got: o.got })); },
     };
   },
 };
@@ -1935,7 +2049,8 @@ window.PoseInput = (() => {
     calibProgress: 0,
     label: '',
     rearCamera: false,
-    lane: 0,          // koşu yolu: -1 sol, 0 orta, 1 sağ (çocuğun kendi sağı/solu)
+    lane: 0,
+    armsUp: false,    // el başın üstünde: yüksek yıldıza zıplamadan uzanma          // koşu yolu: -1 sol, 0 orta, 1 sağ (çocuğun kendi sağı/solu)
     zoom: null,
     faceSeen: false,
     blowScore: 0,
@@ -2139,6 +2254,10 @@ window.PoseInput = (() => {
     }
 
     const T = base.torso;
+    // Uzanma: bileklerden biri burnun belirgin şekilde üstünde
+    const wristUp = i => v(i) > 0.5 && lm[i].y < nose - 0.08 * T;
+    state.armsUp = wristUp(15) || wristUp(16);
+
     // Şerit (koşu yolu): görüntü aynalı değil, çocuk kendi sağına gidince x küçülür
     const side = -(hipX - base.hipX) / base.shW;
     if (state.lane === 0) state.lane = side > LANE_ON ? 1 : side < -LANE_ON ? -1 : 0;
@@ -2236,6 +2355,7 @@ window.PoseInput = (() => {
     else if (!state.calibrated) state.label = 'Dik dur 🧍';
     else if (now < flashUntil) state.label = flashLabel;
     else if (state.duck) state.label = 'Eğildi ⬇️';
+    else if (state.armsUp) state.label = 'Uzandı 🙌';
     else if (state.lane) state.label = state.lane > 0 ? 'Sağda ➡️' : '⬅️ Solda';
     else state.label = 'Ayakta 🧍';
   }
@@ -2467,7 +2587,7 @@ window.BlowMic = (() => {
   const player = {
     x: 0, jumpH: 0, vy: 0, crouch: 0, runPhase: 0,
     kickT: 0, wobbleT: 0, surpriseT: 0, wantDuck: false,
-    flipT: 0, blowT: 0, wetT: 0, snowT: 0,
+    flipT: 0, blowT: 0, wetT: 0, snowT: 0, reachT: 0,
   };
 
   // ---------- Girdi ----------
@@ -2496,6 +2616,13 @@ window.BlowMic = (() => {
   }
 
   // Üfleme: ağızdan rüzgâr çıkar; yaklaşan bulut varsa uçup gider.
+  // Uzanma: eller yukarı, zıplamadan yüksek yıldızı yakalar
+  function doReach() {
+    if (mode !== 'play' || player.flipT > 0) return;
+    player.reachT = Math.max(player.reachT, 0.6);
+  }
+  const reaching = () => player.reachT > 0 && player.jumpH <= 0.5 && player.crouch < 0.3;
+
   function moveLane(d) {
     if (mode === 'play' && style === 'runner' && player.flipT <= 0) runner.moveLane(d);
   }
@@ -2537,6 +2664,7 @@ window.BlowMic = (() => {
     else if (style === 'runner' && (k === 'arrowright' || k === 'd')) moveLane(1);
     else if (k === 'arrowright' || k === 'd' || k === 'k') doKick();
     else if (k === 'b' || k === 'u') doBlow();
+    else if (k === 'r' || k === 'y') doReach();
     else if (k === 'p' || k === 'escape') togglePause();
   });
   window.addEventListener('keyup', e => {
@@ -2553,6 +2681,7 @@ window.BlowMic = (() => {
   holdButton($('tJump'), doJump);
   holdButton($('tKick'), doKick);
   holdButton($('tBlow'), doBlow);
+  holdButton($('tReach'), doReach);
   holdButton($('tLeft'), () => moveLane(-1));
   holdButton($('tRight'), () => moveLane(1));
 
@@ -2584,7 +2713,7 @@ window.BlowMic = (() => {
     speedF = 1;
     lostT = 0;
     if (runner) runner.reset();
-    Object.assign(player, { jumpH: 0, vy: 0, crouch: 0, kickT: 0, wobbleT: 0, surpriseT: 0, flipT: 0, blowT: 0, wetT: 0, snowT: 0 });
+    Object.assign(player, { jumpH: 0, vy: 0, crouch: 0, kickT: 0, wobbleT: 0, surpriseT: 0, flipT: 0, blowT: 0, wetT: 0, snowT: 0, reachT: 0 });
   }
 
   function startCountdown() {
@@ -2733,7 +2862,7 @@ window.BlowMic = (() => {
     ctx, player, Sound, KICK_DUR, FLIP_DUR, WET_DUR,
     get W() { return W; }, get H() { return H; }, get U() { return U; }, get groundY() { return groundY; },
     get time() { return time; }, get season() { return season; }, get look() { return look; }, get bg() { return bg; },
-    addP, addText, burst, success, collect, drawSun,
+    addP, addText, burst, success, collect, catchStar, drawSun, reaching,
     drawCloud: (x, y, w, h, _k, storm) => drawCloudBody(x, y, w, h, storm),
     flash: v => { flash = Math.max(flash, v); },
     hint: type => { hint = { type, t: 2.2 }; Sound.speak(hintFor(type).say); },
@@ -2820,8 +2949,10 @@ window.BlowMic = (() => {
     }
   }
 
-  function bumpScore() {
-    score++;
+  function bumpScore(n = 1) {
+    const before = score;
+    score += n;
+    if (Math.floor(score / 10) > Math.floor(before / 10)) pendingMilestone = true;
     $('scoreNum').textContent = score;
     const s = $('score');
     s.classList.remove('pop');
@@ -2829,11 +2960,13 @@ window.BlowMic = (() => {
     s.classList.add('pop');
   }
 
+  let pendingMilestone = false;
   function milestone() {
+    pendingMilestone = false;
     burst(W / 2, H * 0.3, 60, 'confetti', ['#ff5fa2', '#4cb3ff', '#ffd23f', '#6bd66b', '#b57bff']);
-    addText(`${score} yıldız! 🎉`, W / 2, H * 0.35, '#b57bff', 0.3);
+    addText(`${Math.floor(score / 10) * 10} puan! 🎉`, W / 2, H * 0.35, '#b57bff', 0.3);
     Sound.fanfare();
-    Sound.speak(`Harikasın! ${score} yıldız topladın!`);
+    Sound.speak(`Harikasın! ${score} puan topladın!`);
   }
 
   // Koşu yolunda toplanan meyve/yıldız: konuşmasız, kısa ses
@@ -2842,7 +2975,16 @@ window.BlowMic = (() => {
     addText('+1', x, y, '#e2468f', 0.18);
     burst(x, y, 5, 'star', ['#ffd23f', '#fff38a']);
     Sound.beep(true);
-    if (score % 10 === 0) milestone();
+    if (pendingMilestone) milestone();
+  }
+
+  // Yıldız yakalandı: 2 puan
+  function catchStar(x, y) {
+    bumpScore(2);
+    addText('+2 ⭐', x, y, '#e09b00', 0.24);
+    burst(x, y, 14, 'star', Stars.sparkColors(look.starColor));
+    Sound.starDing();
+    if (pendingMilestone) milestone();
   }
 
   function success(msg, x, y) {
@@ -2850,7 +2992,7 @@ window.BlowMic = (() => {
     addText(msg, x, y);
     burst(x, y, 10, 'star', ['#ffd23f', '#ffb347', '#fff38a']);
     Sound.chime();
-    if (score % 10 === 0) {
+    if (pendingMilestone) {
       milestone();
     } else {
       Sound.speak(msg.replace(/[^\p{L}\s!]/gu, '').trim());
@@ -2859,7 +3001,18 @@ window.BlowMic = (() => {
 
   // ---------- Engeller ----------
   // bulut: eğil ya da üfle · top: vur (tekme) · su birikintisi: zıpla
+  // Yıldız grubu: alçak olanlar üstünden geçince, yüksekler zıplayınca ya da uzanınca yakalanır
+  function spawnStars() {
+    const high = Math.random() < 0.5;
+    const n = 2 + Math.floor(Math.random() * 2);
+    for (let i = 0; i < n; i++) {
+      obstacles.push({ type: 'star', x: W + U + i * 0.7 * U, high, got: false, gotT: 0, done: false, hinted: !high || i > 0, state: 'come' });
+    }
+  }
+  const starY = high => groundY - (high ? 1.3 : 0.55) * U;
+
   function spawn() {
+    if (Math.random() < 0.35) { spawnStars(); return; }
     const types = ['cloud', 'ball', 'puddle'].filter(t => t !== lastTypes[0]);
     const type = types[Math.floor(Math.random() * types.length)];
     lastTypes.unshift(type);
@@ -2881,9 +3034,31 @@ window.BlowMic = (() => {
     for (const o of obstacles) {
       if (o.type === 'cloud') updateCloud(o, dt, v, moving, g, textY);
       else if (o.type === 'ball') updateBall(o, dt, v, moving, textY);
+      else if (o.type === 'star') updateStar(o, dt, v, moving);
       else updatePuddle(o, dt, v, moving, textY);
     }
-    obstacles = obstacles.filter(o => o.x > -2 * U && o.x < W + 3 * U && !(o.type === 'ball' && o.life > 4));
+    obstacles = obstacles.filter(o => o.x > -2 * U && o.x < W + 4 * U && !(o.type === 'ball' && o.life > 4) && !(o.got && o.gotT > 0.5));
+  }
+
+  function updateStar(o, dt, v, moving) {
+    if (o.got) { o.gotT += dt; return; }
+    if (moving) o.x -= v * dt;
+    if (o.done || Math.abs(o.x - player.x) > 0.3 * U) return;
+    const ok = !o.high || player.jumpH > 0.3 * U || reaching();
+    if (ok) {
+      o.got = true;
+      o.done = true;
+      catchStar(o.x, starY(o.high));
+    } else if (o.x < player.x - 0.2 * U) {
+      o.done = true; // kaçtı, sorun değil
+    }
+  }
+
+  function drawSideStar(o) {
+    const y = starY(o.high) - (o.got ? o.gotT * 2 * U : 0) + Math.sin(time * 3 + o.x * 0.02) * 0.05 * U;
+    ctx.globalAlpha = o.got ? Math.max(0, 1 - o.gotT / 0.5) : 1;
+    Stars.draw(ctx, o.x, y, 0.17 * U, look.starColor, time);
+    ctx.globalAlpha = 1;
   }
 
   function updateCloud(o, dt, v, moving, g, textY) {
@@ -3016,6 +3191,7 @@ window.BlowMic = (() => {
     puddle: { text: '💧 ZIPLA! ⬆️', say: 'Su birikintisi! Zıpla!', color: '#2a7fc2' },
     snowdrift: { text: '❄️ ZIPLA! ⬆️', say: 'Kar yığını! Zıpla!', color: '#2a7fc2' },
     block: { text: '⬅️ KENARA GEÇ ➡️', say: 'Önünde engel var! Sağa ya da sola geç!', color: '#8a5a2b' },
+    star: { text: '⭐ ZIPLA ⬆️ ya da UZAN 🙌', say: 'Yıldız! Zıpla ya da uzan!', color: '#e09b00' },
   };
   const hintFor = type => HINTS[type === 'puddle' && season === 'winter' ? 'snowdrift' : type];
 
@@ -3107,6 +3283,8 @@ window.BlowMic = (() => {
     if (player.wobbleT > 0) player.wobbleT = Math.max(0, player.wobbleT - dt);
     if (player.surpriseT > 0) player.surpriseT = Math.max(0, player.surpriseT - dt);
     if (player.blowT > 0) player.blowT = Math.max(0, player.blowT - dt);
+    if (useCamera && mode === 'play' && PoseInput.state.armsUp) player.reachT = Math.max(player.reachT, 0.25);
+    if (player.reachT > 0) player.reachT = Math.max(0, player.reachT - dt);
     if (player.snowT > 0) player.snowT = Math.max(0, player.snowT - dt);
     if (player.wetT > 0) {
       player.wetT = Math.max(0, player.wetT - dt);
@@ -3527,7 +3705,7 @@ window.BlowMic = (() => {
       air: p.jumpH > 0.5 && p.flipT <= 0,
       flipK: p.flipT > 0 ? 1 - p.flipT / FLIP_DUR : -1,
       wobble: p.wobbleT > 0 ? Math.sin(p.wobbleT * 25) * 0.15 * (p.wobbleT / 0.8) : 0,
-      surprise: p.surpriseT > 0, blowing: p.blowT > 0,
+      surprise: p.surpriseT > 0, blowing: p.blowT > 0, reach: reaching(),
       wetK: Math.min(1, p.wetT), snowy: p.snowT > 0,
       look, season, time, shadowY: groundY,
     });
@@ -3623,6 +3801,7 @@ window.BlowMic = (() => {
       drawPlayer(player);
       for (const o of obstacles) if (o.type === 'ball' && o.state !== 'come') drawBall(o);
       for (const o of obstacles) if (o.type === 'cloud') drawCloudObstacle(o);
+      for (const o of obstacles) if (o.type === 'star') drawSideStar(o);
     }
     drawParticles();
     drawAmbient();
@@ -3691,7 +3870,7 @@ window.BlowMic = (() => {
         lane: runner.lane,
         runnerItems: runner.debug(),
         gems: runner.gems,
-        obstacles: obstacles.map(o => ({ type: o.type, dx: (o.x - player.x) / U, state: o.state || (o.hit ? 'hit' : o.blown ? 'blown' : 'come') })),
+        obstacles: obstacles.map(o => ({ type: o.type, dx: (o.x - player.x) / U, state: o.state || (o.hit ? 'hit' : o.blown ? 'blown' : 'come'), high: o.high, got: o.got })),
         player: { ...player },
       };
     },

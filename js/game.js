@@ -95,7 +95,7 @@
   const player = {
     x: 0, jumpH: 0, vy: 0, crouch: 0, runPhase: 0,
     kickT: 0, wobbleT: 0, surpriseT: 0, wantDuck: false,
-    flipT: 0, blowT: 0, wetT: 0, snowT: 0,
+    flipT: 0, blowT: 0, wetT: 0, snowT: 0, reachT: 0,
   };
 
   // ---------- Girdi ----------
@@ -124,6 +124,13 @@
   }
 
   // Üfleme: ağızdan rüzgâr çıkar; yaklaşan bulut varsa uçup gider.
+  // Uzanma: eller yukarı, zıplamadan yüksek yıldızı yakalar
+  function doReach() {
+    if (mode !== 'play' || player.flipT > 0) return;
+    player.reachT = Math.max(player.reachT, 0.6);
+  }
+  const reaching = () => player.reachT > 0 && player.jumpH <= 0.5 && player.crouch < 0.3;
+
   function moveLane(d) {
     if (mode === 'play' && style === 'runner' && player.flipT <= 0) runner.moveLane(d);
   }
@@ -165,6 +172,7 @@
     else if (style === 'runner' && (k === 'arrowright' || k === 'd')) moveLane(1);
     else if (k === 'arrowright' || k === 'd' || k === 'k') doKick();
     else if (k === 'b' || k === 'u') doBlow();
+    else if (k === 'r' || k === 'y') doReach();
     else if (k === 'p' || k === 'escape') togglePause();
   });
   window.addEventListener('keyup', e => {
@@ -181,6 +189,7 @@
   holdButton($('tJump'), doJump);
   holdButton($('tKick'), doKick);
   holdButton($('tBlow'), doBlow);
+  holdButton($('tReach'), doReach);
   holdButton($('tLeft'), () => moveLane(-1));
   holdButton($('tRight'), () => moveLane(1));
 
@@ -212,7 +221,7 @@
     speedF = 1;
     lostT = 0;
     if (runner) runner.reset();
-    Object.assign(player, { jumpH: 0, vy: 0, crouch: 0, kickT: 0, wobbleT: 0, surpriseT: 0, flipT: 0, blowT: 0, wetT: 0, snowT: 0 });
+    Object.assign(player, { jumpH: 0, vy: 0, crouch: 0, kickT: 0, wobbleT: 0, surpriseT: 0, flipT: 0, blowT: 0, wetT: 0, snowT: 0, reachT: 0 });
   }
 
   function startCountdown() {
@@ -361,7 +370,7 @@
     ctx, player, Sound, KICK_DUR, FLIP_DUR, WET_DUR,
     get W() { return W; }, get H() { return H; }, get U() { return U; }, get groundY() { return groundY; },
     get time() { return time; }, get season() { return season; }, get look() { return look; }, get bg() { return bg; },
-    addP, addText, burst, success, collect, drawSun,
+    addP, addText, burst, success, collect, catchStar, drawSun, reaching,
     drawCloud: (x, y, w, h, _k, storm) => drawCloudBody(x, y, w, h, storm),
     flash: v => { flash = Math.max(flash, v); },
     hint: type => { hint = { type, t: 2.2 }; Sound.speak(hintFor(type).say); },
@@ -448,8 +457,10 @@
     }
   }
 
-  function bumpScore() {
-    score++;
+  function bumpScore(n = 1) {
+    const before = score;
+    score += n;
+    if (Math.floor(score / 10) > Math.floor(before / 10)) pendingMilestone = true;
     $('scoreNum').textContent = score;
     const s = $('score');
     s.classList.remove('pop');
@@ -457,11 +468,13 @@
     s.classList.add('pop');
   }
 
+  let pendingMilestone = false;
   function milestone() {
+    pendingMilestone = false;
     burst(W / 2, H * 0.3, 60, 'confetti', ['#ff5fa2', '#4cb3ff', '#ffd23f', '#6bd66b', '#b57bff']);
-    addText(`${score} yıldız! 🎉`, W / 2, H * 0.35, '#b57bff', 0.3);
+    addText(`${Math.floor(score / 10) * 10} puan! 🎉`, W / 2, H * 0.35, '#b57bff', 0.3);
     Sound.fanfare();
-    Sound.speak(`Harikasın! ${score} yıldız topladın!`);
+    Sound.speak(`Harikasın! ${score} puan topladın!`);
   }
 
   // Koşu yolunda toplanan meyve/yıldız: konuşmasız, kısa ses
@@ -470,7 +483,16 @@
     addText('+1', x, y, '#e2468f', 0.18);
     burst(x, y, 5, 'star', ['#ffd23f', '#fff38a']);
     Sound.beep(true);
-    if (score % 10 === 0) milestone();
+    if (pendingMilestone) milestone();
+  }
+
+  // Yıldız yakalandı: 2 puan
+  function catchStar(x, y) {
+    bumpScore(2);
+    addText('+2 ⭐', x, y, '#e09b00', 0.24);
+    burst(x, y, 14, 'star', Stars.sparkColors(look.starColor));
+    Sound.starDing();
+    if (pendingMilestone) milestone();
   }
 
   function success(msg, x, y) {
@@ -478,7 +500,7 @@
     addText(msg, x, y);
     burst(x, y, 10, 'star', ['#ffd23f', '#ffb347', '#fff38a']);
     Sound.chime();
-    if (score % 10 === 0) {
+    if (pendingMilestone) {
       milestone();
     } else {
       Sound.speak(msg.replace(/[^\p{L}\s!]/gu, '').trim());
@@ -487,7 +509,18 @@
 
   // ---------- Engeller ----------
   // bulut: eğil ya da üfle · top: vur (tekme) · su birikintisi: zıpla
+  // Yıldız grubu: alçak olanlar üstünden geçince, yüksekler zıplayınca ya da uzanınca yakalanır
+  function spawnStars() {
+    const high = Math.random() < 0.5;
+    const n = 2 + Math.floor(Math.random() * 2);
+    for (let i = 0; i < n; i++) {
+      obstacles.push({ type: 'star', x: W + U + i * 0.7 * U, high, got: false, gotT: 0, done: false, hinted: !high || i > 0, state: 'come' });
+    }
+  }
+  const starY = high => groundY - (high ? 1.3 : 0.55) * U;
+
   function spawn() {
+    if (Math.random() < 0.35) { spawnStars(); return; }
     const types = ['cloud', 'ball', 'puddle'].filter(t => t !== lastTypes[0]);
     const type = types[Math.floor(Math.random() * types.length)];
     lastTypes.unshift(type);
@@ -509,9 +542,31 @@
     for (const o of obstacles) {
       if (o.type === 'cloud') updateCloud(o, dt, v, moving, g, textY);
       else if (o.type === 'ball') updateBall(o, dt, v, moving, textY);
+      else if (o.type === 'star') updateStar(o, dt, v, moving);
       else updatePuddle(o, dt, v, moving, textY);
     }
-    obstacles = obstacles.filter(o => o.x > -2 * U && o.x < W + 3 * U && !(o.type === 'ball' && o.life > 4));
+    obstacles = obstacles.filter(o => o.x > -2 * U && o.x < W + 4 * U && !(o.type === 'ball' && o.life > 4) && !(o.got && o.gotT > 0.5));
+  }
+
+  function updateStar(o, dt, v, moving) {
+    if (o.got) { o.gotT += dt; return; }
+    if (moving) o.x -= v * dt;
+    if (o.done || Math.abs(o.x - player.x) > 0.3 * U) return;
+    const ok = !o.high || player.jumpH > 0.3 * U || reaching();
+    if (ok) {
+      o.got = true;
+      o.done = true;
+      catchStar(o.x, starY(o.high));
+    } else if (o.x < player.x - 0.2 * U) {
+      o.done = true; // kaçtı, sorun değil
+    }
+  }
+
+  function drawSideStar(o) {
+    const y = starY(o.high) - (o.got ? o.gotT * 2 * U : 0) + Math.sin(time * 3 + o.x * 0.02) * 0.05 * U;
+    ctx.globalAlpha = o.got ? Math.max(0, 1 - o.gotT / 0.5) : 1;
+    Stars.draw(ctx, o.x, y, 0.17 * U, look.starColor, time);
+    ctx.globalAlpha = 1;
   }
 
   function updateCloud(o, dt, v, moving, g, textY) {
@@ -644,6 +699,7 @@
     puddle: { text: '💧 ZIPLA! ⬆️', say: 'Su birikintisi! Zıpla!', color: '#2a7fc2' },
     snowdrift: { text: '❄️ ZIPLA! ⬆️', say: 'Kar yığını! Zıpla!', color: '#2a7fc2' },
     block: { text: '⬅️ KENARA GEÇ ➡️', say: 'Önünde engel var! Sağa ya da sola geç!', color: '#8a5a2b' },
+    star: { text: '⭐ ZIPLA ⬆️ ya da UZAN 🙌', say: 'Yıldız! Zıpla ya da uzan!', color: '#e09b00' },
   };
   const hintFor = type => HINTS[type === 'puddle' && season === 'winter' ? 'snowdrift' : type];
 
@@ -735,6 +791,8 @@
     if (player.wobbleT > 0) player.wobbleT = Math.max(0, player.wobbleT - dt);
     if (player.surpriseT > 0) player.surpriseT = Math.max(0, player.surpriseT - dt);
     if (player.blowT > 0) player.blowT = Math.max(0, player.blowT - dt);
+    if (useCamera && mode === 'play' && PoseInput.state.armsUp) player.reachT = Math.max(player.reachT, 0.25);
+    if (player.reachT > 0) player.reachT = Math.max(0, player.reachT - dt);
     if (player.snowT > 0) player.snowT = Math.max(0, player.snowT - dt);
     if (player.wetT > 0) {
       player.wetT = Math.max(0, player.wetT - dt);
@@ -1155,7 +1213,7 @@
       air: p.jumpH > 0.5 && p.flipT <= 0,
       flipK: p.flipT > 0 ? 1 - p.flipT / FLIP_DUR : -1,
       wobble: p.wobbleT > 0 ? Math.sin(p.wobbleT * 25) * 0.15 * (p.wobbleT / 0.8) : 0,
-      surprise: p.surpriseT > 0, blowing: p.blowT > 0,
+      surprise: p.surpriseT > 0, blowing: p.blowT > 0, reach: reaching(),
       wetK: Math.min(1, p.wetT), snowy: p.snowT > 0,
       look, season, time, shadowY: groundY,
     });
@@ -1251,6 +1309,7 @@
       drawPlayer(player);
       for (const o of obstacles) if (o.type === 'ball' && o.state !== 'come') drawBall(o);
       for (const o of obstacles) if (o.type === 'cloud') drawCloudObstacle(o);
+      for (const o of obstacles) if (o.type === 'star') drawSideStar(o);
     }
     drawParticles();
     drawAmbient();
@@ -1319,7 +1378,7 @@
         lane: runner.lane,
         runnerItems: runner.debug(),
         gems: runner.gems,
-        obstacles: obstacles.map(o => ({ type: o.type, dx: (o.x - player.x) / U, state: o.state || (o.hit ? 'hit' : o.blown ? 'blown' : 'come') })),
+        obstacles: obstacles.map(o => ({ type: o.type, dx: (o.x - player.x) / U, state: o.state || (o.hit ? 'hit' : o.blown ? 'blown' : 'come'), high: o.high, got: o.got })),
         player: { ...player },
       };
     },

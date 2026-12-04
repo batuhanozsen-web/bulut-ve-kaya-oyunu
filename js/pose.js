@@ -25,7 +25,8 @@ window.PoseInput = (() => {
     calibProgress: 0,
     label: '',
     rearCamera: false,
-    lane: 0,          // koşu yolu: -1 sol, 0 orta, 1 sağ (çocuğun kendi sağı/solu)
+    lane: 0,
+    armsUp: false,    // el başın üstünde: yüksek yıldıza zıplamadan uzanma          // koşu yolu: -1 sol, 0 orta, 1 sağ (çocuğun kendi sağı/solu)
     zoom: null,
     faceSeen: false,
     blowScore: 0,
@@ -229,6 +230,10 @@ window.PoseInput = (() => {
     }
 
     const T = base.torso;
+    // Uzanma: bileklerden biri burnun belirgin şekilde üstünde
+    const wristUp = i => v(i) > 0.5 && lm[i].y < nose - 0.08 * T;
+    state.armsUp = wristUp(15) || wristUp(16);
+
     // Şerit (koşu yolu): görüntü aynalı değil, çocuk kendi sağına gidince x küçülür
     const side = -(hipX - base.hipX) / base.shW;
     if (state.lane === 0) state.lane = side > LANE_ON ? 1 : side < -LANE_ON ? -1 : 0;
@@ -326,6 +331,7 @@ window.PoseInput = (() => {
     else if (!state.calibrated) state.label = 'Dik dur 🧍';
     else if (now < flashUntil) state.label = flashLabel;
     else if (state.duck) state.label = 'Eğildi ⬇️';
+    else if (state.armsUp) state.label = 'Uzandı 🙌';
     else if (state.lane) state.label = state.lane > 0 ? 'Sağda ➡️' : '⬅️ Solda';
     else state.label = 'Ayakta 🧍';
   }

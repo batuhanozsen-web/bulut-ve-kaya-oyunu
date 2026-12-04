@@ -15,7 +15,19 @@ Telefon, tablet ve bilgisayar tarayıcısında çalışır; kurulum gerektirmez.
 - Engel yaklaşınca ekranda büyük bir uyarı çıkar ve Türkçe sesli yönlendirme yapılır ("Bulut geliyor! Eğil ya da üfle!").
 - Çocuk kadrajdan çıkarsa oyun onu bekler ("Seni göremiyorum 👀").
 - Kamerasız oynamak için **Dokunarak Oyna** modu vardır (Eğil / Üfle / Tekme / Zıpla düğmeleri). Bu modda da telefona üflemek çalışır.
-- Klavye: `↓` eğil, `↑` / boşluk zıpla, `→` tekme (Koşu Yolu'nda `←` `→` şerit, `K` tekme), `B` üfle, `P` mola.
+- Klavye: `↓` eğil, `↑` / boşluk zıpla, `→` tekme (Koşu Yolu'nda `←` `→` şerit, `K` tekme), `B` üfle, `R` uzan, `P` mola.
+
+## ⭐ Yıldız yakalama (2 kat puan)
+
+Engellerin arasında iki modda da yıldızlar gelir. Yakalanan her yıldız **2 puan**dır
+(engeli geçmek ve Koşu Yolu'ndaki meyveler 1 puan).
+
+- **Alçak yıldız:** Üstünden geçmek yeterli, zıplamaya gerek yok.
+- **Yüksek yıldız:** **Zıplayarak** ya da olduğu yerde **elleri başın üstüne uzatarak** 🙌 yakalanır.
+  Kamerada bileklerden biri burnun üstüne çıkınca "uzandı" sayılır. Dokunmatikte 🙌 Uzan düğmesi, klavyede `R`.
+- Kaçan yıldız için ceza yok.
+- Yıldızın rengi **Giydir** ekranından seçilir. Varsayılan parlak altın; pembe, mavi, mor, yeşil, kırmızı,
+  beyaz ve gökkuşağı seçenekleri de parlak (cilalı) görünümle çizilir.
 
 ## İki oyun tarzı
 
@@ -145,6 +157,7 @@ mobile-game/
     ├── seasons.js mevsim renkleri ve önceden çizilen arka plan katmanları
     ├── wardrobe.js giydirme ekranı
     ├── runner.js  Koşu Yolu modu (3 şerit, arkadan bakış)
+    ├── stars.js   parlak yıldız çizimi ve renkleri
     ├── pose.js    kameradan hareket ve yüzden üfleme algılama
     ├── blow.js    mikrofondan üfleme algılama
     └── audio.js   ses efektleri (WebAudio) ve Türkçe sesli yönlendirme

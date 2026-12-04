@@ -41,7 +41,7 @@ window.Kid = (() => {
   };
 
   const DEFAULT = {
-    gender: 'girl', skin: SKINS[0], hair: HAIRS[0],
+    gender: 'girl', skin: SKINS[0], hair: HAIRS[0], starColor: 'gold',
     spring: { coat: '#ffd23f', pants: '#3a5bd9', boots: '#ff4d4d' },
     summer: { shirt: '#ff5fa2', shorts: '#4cb3ff', hat: 'sun', hatColor: '#ffd23f', glasses: true },
     autumn: { sweater: '#ff9f1c', pants: '#8d6e63', beanie: false, beanieColor: '#9b5de5' },
@@ -54,7 +54,7 @@ window.Kid = (() => {
     try {
       const saved = JSON.parse(localStorage.getItem(KEY) || 'null');
       if (saved) {
-        for (const k of ['gender', 'skin', 'hair']) if (k in saved) look[k] = saved[k];
+        for (const k of ['gender', 'skin', 'hair', 'starColor']) if (k in saved) look[k] = saved[k];
         for (const s of ['spring', 'summer', 'autumn', 'winter']) Object.assign(look[s], saved[s] || {});
       }
     } catch (e) { /* kayıt yoksa varsayılan */ }
@@ -215,7 +215,7 @@ window.Kid = (() => {
       legs[1] = [legs[1][0] * (1 - kickA) - 0.25 * kickA, legs[1][1] * (1 - kickA) - 0.25 * kickA];
     }
     let arms;
-    if (air) arms = [[2.7, 3.0], [2.5, 2.9]];
+    if (air || o.reach) arms = [[2.7, 3.0], [2.5, 2.9]]; // havada ya da yıldıza uzanırken eller yukarıda
     else if (c > 0.3) arms = [[2.4 * c, 2.9 * c], [2.2 * c, 2.8 * c]];
     else arms = [[-Math.sin(ph) * 0.7, -Math.sin(ph) * 0.7 + 0.5], [Math.sin(ph) * 0.7, Math.sin(ph) * 0.7 + 0.5]];
     if (kickA > 0) arms = [[-1.2 * kickA, -0.8 * kickA], [1.1 * kickA, 1.5 * kickA]];
@@ -542,7 +542,7 @@ window.Kid = (() => {
     }
 
     // kollar (yanlarda sallanır; havada ya da eğilince yukarı)
-    const up = o.air || c > 0.3;
+    const up = o.air || c > 0.3 || o.reach;
     for (const side of [-1, 1]) {
       const sx0 = x + side * 0.12 * s, sy0 = shY + 0.04 * s;
       const swing = Math.sin(ph) * side * 0.05 * s * (1 - c);
