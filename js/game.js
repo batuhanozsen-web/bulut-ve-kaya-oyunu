@@ -8,21 +8,55 @@
   const rand = (a, b) => a + Math.random() * (b - a);
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
-  // ---------- Ekran ölçüleri ----------
+  // ---------- Ekran ölçüleri ve çizim kalitesi ----------
   // U: karakterin boyu (tüm ölçüler buna göre), groundY: zemin çizgisi.
+  // Büyük ekranlı tabletlerde piksel sayısı çok yükselir; çizim çözünürlüğü bir
+  // piksel bütçesiyle sınırlanır ve kare süresi uzarsa kendiliğinden düşürülür.
   let W = 0, H = 0, U = 100, groundY = 0;
+  const PIXEL_BUDGET = 1.6e6;
+  let quality = 1;       // 1 = bütçenin tamamı; yavaş cihazda 0.5'e kadar iner
+  let renderScale = 1;
+  let bg = null;          // önceden çizilmiş gökyüzü ve tepe katmanları
+  let season = Seasons.get();
+  let look = Kid.load();
+
   function resize() {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
     W = window.innerWidth;
     H = window.innerHeight;
-    canvas.width = Math.round(W * dpr);
-    canvas.height = Math.round(H * dpr);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    renderScale = Math.max(0.5, Math.min(dpr, Math.sqrt(PIXEL_BUDGET / (W * H))) * quality);
+    canvas.width = Math.round(W * renderScale);
+    canvas.height = Math.round(H * renderScale);
+    ctx.setTransform(renderScale, 0, 0, renderScale, 0, 0);
     groundY = H * 0.8;
-    U = Math.min(H * 0.34, W * 0.25);
+    // geniş ekranda karakter devleşmesin, önü daha uzun görünsün
+    U = Math.min(H * 0.3, W * 0.2);
+    bg = Seasons.build(W, H, groundY, U, renderScale, season);
   }
   window.addEventListener('resize', resize);
   resize();
+
+  function setSeason(sn) {
+    season = sn;
+    Seasons.set(sn);
+    bg = Seasons.build(W, H, groundY, U, renderScale, season);
+    ambient = [];
+  }
+
+  // Kare süresini izle: uzun süre yavaşsa çözünürlüğü düşür
+  let perfAcc = 0, perfN = 0;
+  function watchPerf(dtMs) {
+    perfAcc += dtMs;
+    perfN++;
+    if (perfN < 90) return;
+    const avg = perfAcc / perfN;
+    perfAcc = 0;
+    perfN = 0;
+    if (avg > 24 && quality > 0.55) {
+      quality *= 0.8;
+      resize();
+    }
+  }
 
   // ---------- Oyun durumu ----------
   const KICK_DUR = 0.55;
@@ -31,7 +65,6 @@
   const WET_DUR = 5;
   const GRAVITY = 6;     // U / s²
   const JUMP_V = 3.1;    // U / s
-  const LEG = 0.16;      // bacak parçası uzunluğu (U)
   const CLOUD_BOTTOM = 0.7; // bulutun alt kenarı zeminden bu kadar yukarıda (U)
 
   let mode = 'menu'; // menu | calib | countdown | play | paused
@@ -41,6 +74,9 @@
   let speedF = 1;
   let obstacles = [];
   let particles = [];
+  let ambient = [];       // mevsim parçacıkları (yaprak, kar...)
+  const MAX_PARTICLES = 260;
+  function addP(p) { if (particles.length < MAX_PARTICLES) particles.push(p); }
   let texts = [];
   let spawnTimer = 2.5;
   let lastTypes = [];
@@ -54,7 +90,7 @@
   const player = {
     x: 0, jumpH: 0, vy: 0, crouch: 0, runPhase: 0,
     kickT: 0, wobbleT: 0, surpriseT: 0, wantDuck: false,
-    flipT: 0, blowT: 0, wetT: 0,
+    flipT: 0, blowT: 0, wetT: 0, snowT: 0,
   };
 
   // ---------- Girdi ----------
@@ -90,7 +126,7 @@
     Sound.wind();
     const g = girlGeom(player);
     for (let i = 0; i < 16; i++) {
-      particles.push({
+      addP({
         kind: 'wind', x: g.headX + 0.14 * U, y: g.headY + 0.06 * U + rand(-0.08, 0.08) * U,
         vx: rand(3, 5.5) * U, vy: rand(-1.2, 0.1) * U, life: 0, max: rand(0.5, 0.9),
         size: rand(0.08, 0.18) * U, rot: rand(0, 6), color: '#ffffff',
@@ -148,7 +184,7 @@
     hint = null;
     speedF = 1;
     lostT = 0;
-    Object.assign(player, { jumpH: 0, vy: 0, crouch: 0, kickT: 0, wobbleT: 0, surpriseT: 0, flipT: 0, blowT: 0, wetT: 0 });
+    Object.assign(player, { jumpH: 0, vy: 0, crouch: 0, kickT: 0, wobbleT: 0, surpriseT: 0, flipT: 0, blowT: 0, wetT: 0, snowT: 0 });
   }
 
   function startCountdown() {
@@ -290,6 +326,40 @@
     startMic();
   });
 
+  // Mevsim düğmeleri ve giydirme ekranı
+  let wardrobeOpen = false;
+  function renderSeasonButtons() {
+    const row = $('seasonRow');
+    row.innerHTML = '';
+    for (const sn of Seasons.LIST) {
+      const b = document.createElement('button');
+      b.className = 'season' + (sn === season ? ' on' : '');
+      b.innerHTML = `<span>${Seasons.INFO[sn].icon}</span>${Seasons.INFO[sn].name}`;
+      b.addEventListener('click', () => { setSeason(sn); renderSeasonButtons(); });
+      row.appendChild(b);
+    }
+  }
+  renderSeasonButtons();
+
+  const Wardrobe = window.Wardrobe.create({
+    getLook: () => look,
+    setLook: l => { look = l; Kid.save(l); },
+    getSeason: () => season,
+    setSeason: sn => { setSeason(sn); renderSeasonButtons(); },
+  });
+  $('btnWardrobe').addEventListener('click', () => {
+    Sound.unlock();
+    wardrobeOpen = true;
+    show('startScreen', false);
+    show('wardrobeScreen', true);
+    Wardrobe.render();
+  });
+  $('btnWardrobeDone').addEventListener('click', () => {
+    wardrobeOpen = false;
+    show('wardrobeScreen', false);
+    show('startScreen', true);
+  });
+
   $('btnCalibCancel').addEventListener('click', goMenu);
   $('btnPause').addEventListener('click', togglePause);
   $('btnResume').addEventListener('click', togglePause);
@@ -312,7 +382,7 @@
     for (let i = 0; i < n; i++) {
       const a = rand(0, Math.PI * 2);
       const sp = rand(0.6, 2.2) * U;
-      particles.push({
+      addP({
         kind, x, y,
         vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - U,
         rot: rand(0, 6), vr: rand(-8, 8),
@@ -383,10 +453,12 @@
     if (moving) o.x -= v * dt;
     if (o.stormT > 0) {
       o.stormT -= dt;
-      for (let i = 0; i < 3; i++) {
-        particles.push({
-          kind: 'rain', x: o.x + rand(-0.4, 0.4) * o.w, y: cloudY() + 0.2 * U,
-          vx: -0.3 * U, vy: rand(3, 4) * U, life: 0, max: 0.6, size: 0.08 * U, color: '#7fc4ff',
+      const snow = season === 'winter';
+      for (let i = 0; i < (snow ? 2 : 3); i++) {
+        addP({
+          kind: snow ? 'flake' : 'rain', x: o.x + rand(-0.4, 0.4) * o.w, y: cloudY() + 0.2 * U,
+          vx: (snow ? rand(-0.6, 0.2) : -0.3) * U, vy: (snow ? rand(1, 1.6) : rand(3, 4)) * U,
+          life: 0, max: snow ? 1.4 : 0.6, size: (snow ? rand(0.02, 0.035) : 0.08) * U, color: snow ? '#ffffff' : '#7fc4ff',
         });
       }
     }
@@ -397,9 +469,15 @@
       flash = 1;
       player.surpriseT = 1.2;
       player.wobbleT = 0.6;
-      player.wetT = Math.max(player.wetT, 3);
-      Sound.thunder();
-      addText('Fırtına! ⛈️', player.x, textY, '#5b6b8c');
+      if (season === 'winter') {
+        player.snowT = Math.max(player.snowT, 3);
+        Sound.wind();
+        addText('Kar fırtınası! ❄️', player.x, textY, '#5b6b8c');
+      } else {
+        player.wetT = Math.max(player.wetT, 3);
+        Sound.thunder();
+        addText('Fırtına! ⛈️', player.x, textY, '#5b6b8c');
+      }
     }
     if (!o.hit && !o.done && o.x < player.x - 0.6 * U) {
       o.done = true;
@@ -456,7 +534,7 @@
         o.vx *= 0.9;
       }
       if (o.state === 'kicked' && Math.random() < 0.5) {
-        particles.push({ kind: 'star', x: o.x, y: o.y, vx: 0, vy: 0, rot: 0, vr: 3, size: 0.03 * U, life: 0, max: 0.5, color: '#fff38a' });
+        addP({ kind: 'star', x: o.x, y: o.y, vx: 0, vy: 0, rot: 0, vr: 3, size: 0.03 * U, life: 0, max: 0.5, color: '#fff38a' });
       }
     }
   }
@@ -470,17 +548,17 @@
     if (!o.cleared && Math.abs(dx) < 0.3 * U && player.jumpH < 0.15 * U) {
       o.state = 'splashed';
       o.done = true;
-      player.wetT = WET_DUR;
       player.surpriseT = 1;
-      Sound.splash();
+      const snow = season === 'winter';
+      if (snow) { player.snowT = WET_DUR; Sound.whoosh(); Sound.thump(); } else { player.wetT = WET_DUR; Sound.splash(); }
       for (let i = 0; i < 26; i++) {
-        particles.push({
+        addP({
           kind: 'drop', x: player.x + rand(-0.3, 0.3) * U, y: groundY,
           vx: rand(-1.2, 1.2) * U, vy: rand(-3.6, -1.8) * U, life: 0, max: 1.2,
-          size: rand(0.025, 0.05) * U, color: i % 2 ? '#5ec8ff' : '#a9e2ff',
+          size: rand(0.025, 0.05) * U, color: snow ? (i % 2 ? '#ffffff' : '#e3eefa') : (i % 2 ? '#5ec8ff' : '#a9e2ff'),
         });
       }
-      addText('Şlap! Islandık 💦', player.x, textY, '#2a7fc2');
+      addText(snow ? 'Pof! Karlandık ❄️' : 'Şlap! Islandık 💦', player.x, textY, '#2a7fc2');
     }
     if (o.cleared && !o.done && dx < -0.6 * U) {
       o.done = true;
@@ -492,7 +570,9 @@
     cloud: { text: '☁️ EĞİL ⬇️ ya da ÜFLE 💨', say: 'Bulut geliyor! Eğil ya da üfle!', color: '#5b6b8c' },
     ball: { text: '⚽ TOPA VUR! 🦶', say: 'Top geliyor, vur!', color: '#e2468f' },
     puddle: { text: '💧 ZIPLA! ⬆️', say: 'Su birikintisi! Zıpla!', color: '#2a7fc2' },
+    snowdrift: { text: '❄️ ZIPLA! ⬆️', say: 'Kar yığını! Zıpla!', color: '#2a7fc2' },
   };
+  const hintFor = type => HINTS[type === 'puddle' && season === 'winter' ? 'snowdrift' : type];
 
   function cloudY() { return groundY - (CLOUD_BOTTOM + 0.25) * U; }
 
@@ -581,12 +661,13 @@
     if (player.wobbleT > 0) player.wobbleT = Math.max(0, player.wobbleT - dt);
     if (player.surpriseT > 0) player.surpriseT = Math.max(0, player.surpriseT - dt);
     if (player.blowT > 0) player.blowT = Math.max(0, player.blowT - dt);
+    if (player.snowT > 0) player.snowT = Math.max(0, player.snowT - dt);
     if (player.wetT > 0) {
       player.wetT = Math.max(0, player.wetT - dt);
       // ıslak: saçtan ve elbiseden damlalar
       if (Math.random() < dt * 10) {
         const g = girlGeom(player);
-        particles.push({
+        addP({
           kind: 'drop', x: player.x + rand(-0.18, 0.18) * U, y: rand(g.top + 0.05 * U, g.hipY), vx: 0, vy: 0.3 * U,
           life: 0, max: 0.8, size: 0.022 * U, color: '#5ec8ff',
         });
@@ -609,7 +690,7 @@
         if (!o.hinted && dx > 0 && dx < 3.4 * U && !o.done) {
           o.hinted = true;
           hint = { type: o.type, t: 2.2 };
-          Sound.speak(HINTS[o.type].say);
+          Sound.speak(hintFor(o.type).say);
         }
       }
     } else if (mode === 'paused') {
@@ -624,15 +705,66 @@
       p.y += p.vy * dt;
       if (p.kind === 'drop') p.vy += 6 * U * dt;
       if (p.kind === 'confetti' || p.kind === 'star') p.vy += 2 * U * dt;
+      if (p.kind === 'flake') p.vx += Math.sin(time * 3 + p.y * 0.05) * U * dt;
       if (p.kind === 'dust') { p.vy *= 0.9; p.vx *= 0.9; }
       if (p.kind === 'wind') { p.vx *= 0.97; }
       if (p.vr) p.rot += p.vr * dt;
-      if ((p.kind === 'rain' || p.kind === 'drop') && p.y > groundY && p.vy > 0) p.life = p.max;
+      if ((p.kind === 'rain' || p.kind === 'drop' || p.kind === 'flake') && p.y > groundY && p.vy > 0) p.life = p.max;
     }
     particles = particles.filter(p => p.life < p.max);
+    updateAmbient(dt, v);
     for (const t of texts) t.t += dt;
     texts = texts.filter(t => t.t < t.max);
     flash = Math.max(0, flash - dt * 2.5);
+  }
+
+  // ---------- Mevsim parçacıkları ----------
+  const AMB = {
+    snow: { rate: 14, max: 60 },
+    leaf: { rate: 2.5, max: 14 },
+    petal: { rate: 3, max: 16 },
+  };
+  let ambAcc = 0;
+  function updateAmbient(dt, v) {
+    const kind = Seasons.PAL[season].ambient;
+    if (kind) {
+      const cfg = AMB[kind];
+      ambAcc += dt * cfg.rate;
+      while (ambAcc >= 1 && ambient.length < cfg.max) {
+        ambAcc -= 1;
+        ambient.push({
+          kind, x: rand(-0.1, 1.3) * W, y: -0.1 * U, rot: rand(0, 6),
+          vx: rand(-0.4, 0.1) * U, vy: (kind === 'snow' ? rand(0.4, 0.8) : rand(0.35, 0.6)) * U,
+          size: (kind === 'snow' ? rand(0.015, 0.035) : rand(0.04, 0.06)) * U,
+          color: kind === 'leaf' ? ['#e8572a', '#f2a541', '#c0392b', '#f6c344'][Math.floor(rand(0, 4))] : kind === 'petal' ? '#ffb3d1' : '#ffffff',
+          sway: rand(0, 6),
+        });
+      }
+      if (ambAcc > 1) ambAcc = 1;
+    }
+    for (const a of ambient) {
+      a.x += (a.vx - v * 0.35 + Math.sin(time * 1.5 + a.sway) * 0.3 * U) * dt;
+      a.y += a.vy * dt;
+      a.rot += dt * 2;
+    }
+    ambient = ambient.filter(a => a.y < groundY + 0.1 * U && a.x > -0.3 * W);
+  }
+
+  function drawAmbient() {
+    for (const a of ambient) {
+      ctx.fillStyle = a.color;
+      if (a.kind === 'snow') {
+        ctx.beginPath(); circle(a.x, a.y, a.size); ctx.fill();
+      } else {
+        ctx.save();
+        ctx.translate(a.x, a.y);
+        ctx.rotate(a.rot);
+        ctx.beginPath();
+        ctx.ellipse(0, 0, a.size, a.size * (a.kind === 'leaf' ? 0.55 : 0.4), 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
   }
 
   // ---------- Çizim yardımcıları ----------
@@ -671,28 +803,27 @@
 
   // ---------- Arka plan ----------
   function drawBackground() {
-    const sky = ctx.createLinearGradient(0, 0, 0, groundY);
-    sky.addColorStop(0, '#6ec6ff');
-    sky.addColorStop(1, '#d7f1ff');
-    ctx.fillStyle = sky;
-    ctx.fillRect(0, 0, W, H);
+    const pal = bg.pal;
+    ctx.drawImage(bg.sky, 0, 0, W, groundY);
 
-    // güneş
+    // güneş (kışın soluk, ışınsız)
     const sx = W * 0.86, sy = H * 0.17, sr = 0.28 * U;
-    ctx.save();
-    ctx.translate(sx, sy);
-    ctx.rotate(time * 0.3);
-    ctx.fillStyle = 'rgba(255, 220, 90, .5)';
-    for (let i = 0; i < 10; i++) {
-      ctx.rotate(Math.PI / 5);
+    if (season !== 'winter') {
+      ctx.save();
+      ctx.translate(sx, sy);
+      ctx.rotate(time * 0.3);
+      ctx.fillStyle = 'rgba(255, 220, 90, .45)';
       ctx.beginPath();
-      ctx.moveTo(sr * 1.15, -sr * 0.12);
-      ctx.lineTo(sr * 1.6, 0);
-      ctx.lineTo(sr * 1.15, sr * 0.12);
+      for (let i = 0; i < 10; i++) {
+        const a = i * Math.PI / 5;
+        ctx.moveTo(Math.cos(a - 0.1) * sr * 1.15, Math.sin(a - 0.1) * sr * 1.15);
+        ctx.lineTo(Math.cos(a) * sr * 1.6, Math.sin(a) * sr * 1.6);
+        ctx.lineTo(Math.cos(a + 0.1) * sr * 1.15, Math.sin(a + 0.1) * sr * 1.15);
+      }
       ctx.fill();
+      ctx.restore();
     }
-    ctx.restore();
-    ctx.fillStyle = '#ffd84a';
+    ctx.fillStyle = pal.sun;
     ctx.beginPath(); circle(sx, sy, sr); ctx.fill();
     ctx.fillStyle = '#7a5a00';
     ctx.beginPath(); circle(sx - sr * 0.3, sy - sr * 0.1, sr * 0.08); circle(sx + sr * 0.3, sy - sr * 0.1, sr * 0.08); ctx.fill();
@@ -700,7 +831,7 @@
     ctx.beginPath(); ctx.arc(sx, sy + sr * 0.1, sr * 0.35, 0.2 * Math.PI, 0.8 * Math.PI); ctx.stroke();
 
     // uzak süs bulutları
-    ctx.fillStyle = 'rgba(255, 255, 255, .8)';
+    ctx.fillStyle = season === 'winter' ? 'rgba(255, 255, 255, .9)' : 'rgba(255, 255, 255, .8)';
     for (let i = 0; i < 4; i++) {
       const span = W + 2 * U;
       const x = ((i * span / 4 - scroll * 0.15) % span + span) % span - U;
@@ -709,31 +840,36 @@
       ctx.fill();
     }
 
-    // tepeler
-    hills(0.2, H * 0.62, 0.12 * H, '#a8e08f', 1.3);
-    hills(0.45, H * 0.7, 0.09 * H, '#86d06f', 0.8);
+    // tepeler (önceden çizilmiş şeritler)
+    Seasons.drawStrip(ctx, bg.far, scroll * 0.2, W);
+    Seasons.drawStrip(ctx, bg.near, scroll * 0.45, W);
 
     // zemin
-    ctx.fillStyle = '#6cbf4f';
+    ctx.fillStyle = pal.ground;
     ctx.fillRect(0, groundY, W, H - groundY);
-    ctx.fillStyle = '#e8d3a2';
+    ctx.fillStyle = pal.path;
     ctx.fillRect(0, groundY + 0.06 * U, W, 0.12 * U);
-    ctx.fillStyle = '#58a83e';
+    ctx.fillStyle = pal.edge;
     ctx.fillRect(0, groundY, W, 0.05 * U);
-    // çimen ve çiçekler
     const step = 0.9 * U;
     const off = scroll % step;
     for (let x = -off; x < W + step; x += step) {
       const idx = Math.round((x + scroll) / step);
-      ctx.fillStyle = '#4f9a37';
+      ctx.fillStyle = pal.tuft;
       ctx.beginPath();
-      ctx.moveTo(x, groundY + 0.35 * U);
-      ctx.lineTo(x + 0.05 * U, groundY + 0.22 * U);
-      ctx.lineTo(x + 0.1 * U, groundY + 0.35 * U);
+      if (pal.deco === 'snow') {
+        ctx.ellipse(x + 0.05 * U, groundY + 0.33 * U, 0.12 * U, 0.04 * U, 0, Math.PI, Math.PI * 2);
+      } else {
+        ctx.moveTo(x, groundY + 0.35 * U);
+        ctx.lineTo(x + 0.05 * U, groundY + 0.22 * U);
+        ctx.lineTo(x + 0.1 * U, groundY + 0.35 * U);
+      }
       ctx.fill();
-      if (idx % 3 === 0) {
-        const fx = x + 0.4 * U, fy = groundY + 0.5 * U;
-        ctx.fillStyle = ['#ff8fc2', '#fff', '#ffd84a'][Math.abs(idx) % 3];
+      if (idx % 3 !== 0) continue;
+      const fx = x + 0.4 * U, fy = groundY + 0.5 * U;
+      const col = pal.decoColors[Math.abs(idx) % pal.decoColors.length];
+      if (pal.deco === 'flower') {
+        ctx.fillStyle = col;
         ctx.beginPath();
         for (let k = 0; k < 5; k++) {
           const a = k * Math.PI * 2 / 5;
@@ -742,21 +878,33 @@
         ctx.fill();
         ctx.fillStyle = '#ffb000';
         ctx.beginPath(); circle(fx, fy, 0.03 * U); ctx.fill();
+      } else if (pal.deco === 'leaf') {
+        ctx.fillStyle = col;
+        ctx.beginPath();
+        ctx.ellipse(fx, fy, 0.06 * U, 0.03 * U, idx, 0, Math.PI * 2);
+        ctx.ellipse(fx + 0.12 * U, fy + 0.04 * U, 0.05 * U, 0.025 * U, -idx, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        // kardan adam ya da parıltı
+        if (Math.abs(idx) % 9 === 0) drawSnowman(fx, fy + 0.05 * U);
+        else {
+          ctx.fillStyle = 'rgba(160, 190, 225, .6)';
+          ctx.beginPath(); ctx.ellipse(fx, fy, 0.1 * U, 0.025 * U, 0, 0, Math.PI * 2); ctx.fill();
+        }
       }
     }
   }
 
-  function hills(par, baseY, amp, color, freq) {
-    ctx.fillStyle = color;
-    ctx.beginPath();
-    ctx.moveTo(0, groundY);
-    for (let x = 0; x <= W + 10; x += 10) {
-      const wx = (x + scroll * par) / (U * 3) * freq;
-      ctx.lineTo(x, baseY - amp * (0.5 + 0.35 * Math.sin(wx) + 0.15 * Math.sin(wx * 2.3 + 1)));
-    }
-    ctx.lineTo(W, groundY);
-    ctx.closePath();
-    ctx.fill();
+  function drawSnowman(x, y) {
+    ctx.fillStyle = '#ffffff';
+    ctx.strokeStyle = '#c5d5e7';
+    ctx.lineWidth = 0.012 * U;
+    ctx.beginPath(); circle(x, y - 0.1 * U, 0.1 * U); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); circle(x, y - 0.25 * U, 0.07 * U); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#3b2a4a';
+    ctx.beginPath(); circle(x - 0.025 * U, y - 0.27 * U, 0.01 * U); circle(x + 0.025 * U, y - 0.27 * U, 0.01 * U); ctx.fill();
+    ctx.fillStyle = '#ff8c1a';
+    ctx.beginPath(); ctx.moveTo(x, y - 0.25 * U); ctx.lineTo(x + 0.06 * U, y - 0.24 * U); ctx.lineTo(x, y - 0.23 * U); ctx.fill();
   }
 
   // ---------- Engel çizimi ----------
@@ -858,7 +1006,30 @@
     ctx.beginPath(); ctx.ellipse(o.x - o.r * 0.35, o.y - o.r * 0.4, o.r * 0.28, o.r * 0.16, -0.6, 0, Math.PI * 2); ctx.fill();
   }
 
+  function drawSnowdrift(o) {
+    const splashed = o.state === 'splashed';
+    const w = o.w * (splashed ? 0.7 : 0.9);
+    const h = (splashed ? 0.08 : 0.16) * U;
+    const cy = groundY + 0.04 * U;
+    ctx.fillStyle = 'rgba(120, 150, 200, .25)';
+    ctx.beginPath(); ctx.ellipse(o.x, cy, w / 2 + 0.03 * U, 0.05 * U, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.strokeStyle = '#c5d5e7';
+    ctx.lineWidth = 0.015 * U;
+    ctx.beginPath();
+    ctx.moveTo(o.x - w / 2, cy);
+    ctx.quadraticCurveTo(o.x - w * 0.3, cy - h * 1.2, o.x - w * 0.05, cy - h);
+    ctx.quadraticCurveTo(o.x + w * 0.15, cy - h * 1.4, o.x + w * 0.3, cy - h * 0.8);
+    ctx.quadraticCurveTo(o.x + w * 0.45, cy - h * 0.5, o.x + w / 2, cy);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = 'rgba(170, 200, 235, .5)';
+    ctx.beginPath(); ctx.ellipse(o.x + w * 0.1, cy - h * 0.3, w * 0.25, h * 0.2, 0, 0, Math.PI * 2); ctx.fill();
+  }
+
   function drawPuddle(o) {
+    if (season === 'winter') return drawSnowdrift(o);
     const splashed = o.state === 'splashed';
     const w = o.w * (splashed ? 0.75 : 1);
     const cy = groundY + 0.035 * U;
@@ -884,204 +1055,20 @@
 
   // ---------- Karakter ----------
   function girlGeom(p) {
-    const s = U, c = p.crouch;
-    const bottom = groundY - p.jumpH;
-    const hipY = bottom - 2 * LEG * s * Math.cos(1.1 * c);
-    const hipX = p.x;
-    const lean = 0.12 * s * c;
-    const torso = 0.3 * s * (1 - 0.3 * c);
-    const shX = hipX + lean, shY = hipY - torso;
-    const headR = 0.16 * s;
-    const headX = shX + lean * 0.5, headY = shY - headR * 0.95 + 0.08 * s * c;
-    return { bottom, hipX, hipY, shX, shY, headX, headY, headR, top: headY - headR - 0.03 * s };
+    return Kid.geom(p.x, groundY - p.jumpH, U, p.crouch);
   }
 
-  function segs(x, y, len, a1, a2) {
-    const kx = x + Math.sin(a1) * len, ky = y + Math.cos(a1) * len;
-    return [kx, ky, kx + Math.sin(a2) * len, ky + Math.cos(a2) * len];
-  }
-
-  function limb(x, y, pts, w, color) {
-    ctx.strokeStyle = color;
-    ctx.lineWidth = w;
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
-    ctx.beginPath();
-    ctx.moveTo(x, y);
-    ctx.lineTo(pts[0], pts[1]);
-    ctx.lineTo(pts[2], pts[3]);
-    ctx.stroke();
-  }
-
-  function drawGirl(p) {
-    const g = girlGeom(p);
-    const s = U, c = p.crouch;
-    const skin = '#ffd9b8', skinDark = '#f2c29c';
-
-    // gölge
-    const sh = clamp(1 - p.jumpH / (1.2 * U), 0.3, 1);
-    ctx.fillStyle = 'rgba(0, 0, 0, .18)';
-    ctx.beginPath(); ctx.ellipse(p.x, groundY + 0.02 * U, 0.22 * U * sh, 0.05 * U * sh, 0, 0, Math.PI * 2); ctx.fill();
-
-    ctx.save();
-    if (p.flipT > 0) {
-      // takla: gövdenin ortası etrafında geriye doğru tam tur
-      const k = 1 - p.flipT / FLIP_DUR;
-      const e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
-      const cx = g.hipX + 0.05 * U, cy = g.hipY - 0.1 * U;
-      ctx.translate(cx, cy);
-      ctx.rotate(-Math.PI * 2 * e);
-      ctx.translate(-cx, -cy);
-    }
-    if (p.wobbleT > 0) {
-      const a = Math.sin(p.wobbleT * 25) * 0.15 * (p.wobbleT / 0.8);
-      ctx.translate(g.hipX, g.bottom);
-      ctx.rotate(a);
-      ctx.translate(-g.hipX, -g.bottom);
-    }
-
-    const air = p.jumpH > 0.5 && p.flipT <= 0;
-    const ph = p.runPhase;
-    const wet = p.wetT > 0;
-    const kickA = p.kickT > 0 ? Math.sin(Math.PI * (1 - p.kickT / KICK_DUR)) : 0;
-
-    // bacak açıları [uyluk, baldır] — pozitif = ileri
-    let legs;
-    if (air) legs = [[0.8, -0.1], [-0.3, -1.0]];
-    else {
-      const sw = 0.55 * (1 - c);
-      const a1 = Math.sin(ph) * sw + 1.1 * c;
-      const a2 = -Math.sin(ph) * sw + 1.1 * c;
-      legs = [
-        [a1, a1 - 2.2 * c - 0.7 * Math.max(0, -Math.sin(ph)) * (1 - c)],
-        [a2, a2 - 2.2 * c - 0.7 * Math.max(0, Math.sin(ph)) * (1 - c)],
-      ];
-    }
-    if (kickA > 0) {
-      legs[0] = [legs[0][0] * (1 - kickA) + 1.5 * kickA, legs[0][1] * (1 - kickA) + 1.5 * kickA];
-      legs[1] = [legs[1][0] * (1 - kickA) - 0.25 * kickA, legs[1][1] * (1 - kickA) - 0.25 * kickA];
-    }
-
-    // kol açıları (aşağıdan ölçülür)
-    let arms;
-    if (air) arms = [[2.7, 3.0], [2.5, 2.9]];
-    else if (c > 0.3) arms = [[2.4 * c, 2.9 * c], [2.2 * c, 2.8 * c]];
-    else {
-      const sw = 0.7;
-      arms = [[-Math.sin(ph) * sw, -Math.sin(ph) * sw + 0.5], [Math.sin(ph) * sw, Math.sin(ph) * sw + 0.5]];
-    }
-    if (kickA > 0) arms = [[-1.2 * kickA, -0.8 * kickA], [1.1 * kickA, 1.5 * kickA]];
-    if (p.surpriseT > 0 && !air && c < 0.3) arms = [[2.6, 2.4], [2.3, 2.1]];
-
-    const legW = 0.075 * s, armW = 0.06 * s;
-    const aY = g.shY + 0.04 * s;
-
-    // arka kol ve bacak
-    const back = segs(g.hipX - 0.03 * s, g.hipY, LEG * s, legs[1][0], legs[1][1]);
-    limb(g.hipX - 0.03 * s, g.hipY, back, legW, skinDark);
-    shoe(back[2], back[3], legs[1][1]);
-    const bArm = segs(g.shX - 0.05 * s, aY, 0.13 * s, arms[1][0], arms[1][1]);
-    limb(g.shX - 0.05 * s, aY, bArm, armW, skinDark);
-
-    // elbise (ıslanınca koyulaşır)
-    ctx.fillStyle = wet ? '#d93d86' : '#ff5fa2';
-    ctx.beginPath();
-    ctx.moveTo(g.shX - 0.085 * s, g.shY);
-    ctx.lineTo(g.shX + 0.085 * s, g.shY);
-    ctx.lineTo(g.hipX + 0.19 * s, g.hipY + 0.06 * s);
-    ctx.quadraticCurveTo(g.hipX, g.hipY + 0.11 * s, g.hipX - 0.19 * s, g.hipY + 0.06 * s);
-    ctx.closePath();
-    ctx.fill();
-    ctx.fillStyle = 'rgba(255, 255, 255, .7)';
-    ctx.beginPath();
-    circle((g.shX + g.hipX) / 2, (g.shY + g.hipY) / 2, 0.02 * s);
-    circle(g.hipX - 0.09 * s, g.hipY + 0.02 * s, 0.02 * s);
-    circle(g.hipX + 0.1 * s, g.hipY + 0.03 * s, 0.02 * s);
-    ctx.fill();
-
-    // ön bacak
-    const front = segs(g.hipX + 0.03 * s, g.hipY, LEG * s, legs[0][0], legs[0][1]);
-    limb(g.hipX + 0.03 * s, g.hipY, front, legW, skin);
-    shoe(front[2], front[3], legs[0][1]);
-    if (kickA > 0.6) {
-      ctx.fillStyle = 'rgba(255, 230, 80, .8)';
-      star(front[2] + 0.08 * s, front[3], 0.08 * s * kickA, time * 5);
-      ctx.fill();
-    }
-
-    // kafa
-    const hx = g.headX, hy = g.headY, hr = g.headR;
-    const bob = Math.sin(ph * 2) * 0.015 * s;
-    ctx.fillStyle = '#6b3e26';
-    ctx.beginPath();
-    circle(hx - hr * 1.0, hy - 0.01 * s + bob, 0.075 * s);  // kuyruklar
-    circle(hx + hr * 0.95, hy - 0.03 * s - bob, 0.07 * s);
-    ctx.fill();
-    ctx.fillStyle = '#ff5fa2';
-    ctx.beginPath(); circle(hx - hr * 0.8, hy - 0.05 * s + bob, 0.025 * s); circle(hx + hr * 0.78, hy - 0.07 * s - bob, 0.025 * s); ctx.fill();
-    ctx.fillStyle = '#6b3e26';
-    ctx.beginPath(); circle(hx, hy - 0.01 * s, hr * 1.05); ctx.fill();
-    ctx.fillStyle = skin;
-    ctx.beginPath(); circle(hx + 0.02 * s, hy + 0.025 * s, hr * 0.86); ctx.fill();
-    // kâkül
-    ctx.fillStyle = '#6b3e26';
-    ctx.beginPath();
-    ctx.ellipse(hx - 0.03 * s, hy - 0.09 * s, hr * 0.75, hr * 0.32, -0.15, 0, Math.PI * 2);
-    ctx.fill();
-    // fiyonk
-    ctx.fillStyle = '#ffd23f';
-    ctx.beginPath();
-    ctx.moveTo(hx + 0.02 * s, hy - hr * 1.02);
-    ctx.lineTo(hx - 0.06 * s, hy - hr * 1.3);
-    ctx.lineTo(hx - 0.06 * s, hy - hr * 0.8);
-    ctx.closePath();
-    ctx.moveTo(hx + 0.02 * s, hy - hr * 1.02);
-    ctx.lineTo(hx + 0.1 * s, hy - hr * 1.3);
-    ctx.lineTo(hx + 0.1 * s, hy - hr * 0.8);
-    ctx.closePath();
-    ctx.fill();
-    // ıslak saçta su damlaları
-    if (wet) {
-      ctx.fillStyle = '#7fd0ff';
-      for (const [ox, oy] of [[-0.09, -0.12], [0.05, -0.15], [-0.14, 0.02]]) {
-        ctx.beginPath();
-        ctx.moveTo(hx + ox * s, hy + oy * s - 0.03 * s);
-        ctx.quadraticCurveTo(hx + ox * s + 0.02 * s, hy + oy * s, hx + ox * s, hy + oy * s + 0.012 * s);
-        ctx.quadraticCurveTo(hx + ox * s - 0.02 * s, hy + oy * s, hx + ox * s, hy + oy * s - 0.03 * s);
-        ctx.fill();
-      }
-    }
-    // yüz
-    ctx.fillStyle = '#3b2a4a';
-    ctx.beginPath(); circle(hx + 0.005 * s, hy + 0.02 * s, 0.018 * s); circle(hx + 0.085 * s, hy + 0.02 * s, 0.018 * s); ctx.fill();
-    ctx.fillStyle = '#fff';
-    ctx.beginPath(); circle(hx + 0.0 * s, hy + 0.013 * s, 0.006 * s); circle(hx + 0.08 * s, hy + 0.013 * s, 0.006 * s); ctx.fill();
-    const blowing = p.blowT > 0;
-    ctx.fillStyle = 'rgba(255, 120, 150, .45)';
-    const cheek = blowing ? 0.036 * s : 0.022 * s; // üflerken yanaklar şişer
-    ctx.beginPath(); circle(hx - 0.03 * s, hy + 0.06 * s, cheek); circle(hx + 0.12 * s, hy + 0.06 * s, cheek); ctx.fill();
-    ctx.strokeStyle = '#a0344f';
-    ctx.lineWidth = 0.012 * s;
-    ctx.beginPath();
-    if (blowing) circle(hx + 0.07 * s, hy + 0.075 * s, 0.013 * s);
-    else if (p.surpriseT > 0) circle(hx + 0.045 * s, hy + 0.08 * s, 0.018 * s);
-    else ctx.arc(hx + 0.045 * s, hy + 0.05 * s, 0.035 * s, 0.15 * Math.PI, 0.85 * Math.PI);
-    ctx.stroke();
-
-    // ön kol
-    const fArm = segs(g.shX + 0.05 * s, aY, 0.13 * s, arms[0][0], arms[0][1]);
-    limb(g.shX + 0.05 * s, aY, fArm, armW, skin);
-
-    ctx.restore();
-  }
-
-  function shoe(x, y, a) {
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.rotate(-a * 0.6);
-    ctx.fillStyle = '#b5338a';
-    ctx.beginPath(); ctx.ellipse(0.025 * U, 0, 0.055 * U, 0.03 * U, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.restore();
+  function drawPlayer(p) {
+    Kid.draw(ctx, {
+      x: p.x, bottom: groundY - p.jumpH, s: U, crouch: p.crouch, runPhase: p.runPhase,
+      kickA: p.kickT > 0 ? Math.sin(Math.PI * (1 - p.kickT / KICK_DUR)) : 0,
+      air: p.jumpH > 0.5 && p.flipT <= 0,
+      flipK: p.flipT > 0 ? 1 - p.flipT / FLIP_DUR : -1,
+      wobble: p.wobbleT > 0 ? Math.sin(p.wobbleT * 25) * 0.15 * (p.wobbleT / 0.8) : 0,
+      surprise: p.surpriseT > 0, blowing: p.blowT > 0,
+      wetK: Math.min(1, p.wetT), snowy: p.snowT > 0,
+      look, season, time, shadowY: groundY,
+    });
   }
 
   // ---------- Parçacıklar, yazılar, uyarılar ----------
@@ -1100,6 +1087,9 @@
         ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
         ctx.fillStyle = p.color; ctx.fillRect(-p.size, -p.size * 0.4, p.size * 2, p.size * 0.8);
         ctx.restore();
+      } else if (p.kind === 'flake') {
+        ctx.fillStyle = p.color;
+        ctx.beginPath(); circle(p.x, p.y, p.size); ctx.fill();
       } else if (p.kind === 'drop') {
         ctx.fillStyle = p.color;
         ctx.beginPath(); circle(p.x, p.y, p.size); ctx.fill();
@@ -1165,10 +1155,11 @@
     drawBackground();
     for (const o of obstacles) if (o.type === 'puddle') drawPuddle(o);
     for (const o of obstacles) if (o.type === 'ball' && o.state === 'come') drawBall(o);
-    drawGirl(player);
+    drawPlayer(player);
     for (const o of obstacles) if (o.type === 'ball' && o.state !== 'come') drawBall(o);
     for (const o of obstacles) if (o.type === 'cloud') drawCloudObstacle(o);
     drawParticles();
+    drawAmbient();
     drawTexts();
 
     if (flash > 0) {
@@ -1180,7 +1171,7 @@
     if (mode === 'play' && useCamera && lostT > 1) {
       bubble('Seni göremiyorum 👀 Kameraya gel!', H * 0.4, '#e2468f', true);
     } else if (hint && mode === 'play') {
-      bubble(HINTS[hint.type].text, topY, HINTS[hint.type].color, true);
+      bubble(hintFor(hint.type).text, topY, hintFor(hint.type).color, true);
     }
 
     if (mode === 'countdown') {
@@ -1206,8 +1197,10 @@
   // ---------- Döngü ----------
   let last = performance.now();
   function frame(now) {
-    const dt = Math.min(0.05, (now - last) / 1000);
+    const rawMs = now - last;
+    const dt = Math.min(0.05, rawMs / 1000);
     last = now;
+    if (!document.hidden && rawMs < 500) watchPerf(rawMs);
     if (mode !== 'paused') update(dt, now);
     else if (useCamera) {
       // molada algılanan hareketler devam edince tetiklenmesin
@@ -1218,6 +1211,7 @@
     }
     if (mode === 'paused') { BlowMic.update(now, true); BlowMic.consume(); }
     draw();
+    if (wardrobeOpen) Wardrobe.drawPreview(time);
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);

@@ -17,6 +17,30 @@ Telefon, tablet ve bilgisayar tarayıcısında çalışır; kurulum gerektirmez.
 - Kamerasız oynamak için **Dokunarak Oyna** modu vardır (Eğil / Üfle / Tekme / Zıpla düğmeleri). Bu modda da telefona üflemek çalışır.
 - Klavye: `↓` eğil, `↑` / boşluk zıpla, `→` tekme, `B` üfle, `P` mola.
 
+## Mevsimler ve giydirme
+
+Başlangıç ekranından mevsim seçilir: 🌸 İlkbahar, ☀️ Yaz, 🍂 Sonbahar, ❄️ Kış. Her mevsimin kendi manzarası,
+ağaçları ve havada uçuşanları (çiçek yaprağı, sonbahar yaprağı, kar) vardır. Kışın su birikintisi yerine
+**kar yığını** gelir; zıplanmazsa karakter karlanır. Bulut da yağmur yerine kar yağdırır.
+
+**👕 Giydir** ekranında:
+
+- 👧 Kız ya da 👦 Erkek çocuk, ten ve saç rengi
+- İlkbahar: yağmurluk, pantolon, çizme renkleri
+- Yaz: tişört ve diz boyu şort renkleri, hasır şapka ya da kasket (rengiyle), güneş gözlüğü
+- Sonbahar: kazak ve pantolon renkleri, isteğe bağlı bere
+- Kış: mont, bere ve atkı renkleri
+
+Kıyafetlerin hepsi kapalıdır. Seçimler cihazda saklanır, bir sonraki açılışta hatırlanır.
+
+## Performans (tablet)
+
+- Çizim çözünürlüğü bir piksel bütçesiyle sınırlanır. Kare süresi uzarsa çözünürlük kendiliğinden düşer.
+- Gökyüzü ve tepeler bir kez çizilip saklanır, her karede sadece kopyalanır.
+- Kamera 640×480 (4:3) açılır. Vücut algılama saniyede en fazla ~22 kez çalışır, yüz algılama bunun yarısı kadar.
+  Cihaz yavaşsa aralık kendiliğinden açılır.
+- Ekrandaki parçacık sayısı sınırlıdır.
+
 ## Üfleme nasıl algılanıyor?
 
 İki yol birlikte çalışır, hangisi önce yakalarsa bulut uçar:
@@ -93,7 +117,10 @@ mobile-game/
 ├── index.html     ekranlar (başlangıç, ayar, mola) ve kontroller
 ├── style.css      arayüz stilleri
 └── js/
-    ├── game.js    oyun döngüsü, karakter/engel çizimi, kurallar ve efektler
+    ├── game.js    oyun döngüsü, engeller, kurallar ve efektler
+    ├── kid.js     karakter çizimi, kıyafet seçenekleri ve kaydı
+    ├── seasons.js mevsim renkleri ve önceden çizilen arka plan katmanları
+    ├── wardrobe.js giydirme ekranı
     ├── pose.js    kameradan hareket ve yüzden üfleme algılama
     ├── blow.js    mikrofondan üfleme algılama
     └── audio.js   ses efektleri (WebAudio) ve Türkçe sesli yönlendirme

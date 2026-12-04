@@ -49,7 +49,9 @@
     <div class="panel">
       <h1>☁️ Bulut, Top ve Su Macerası ⚽</h1>
       <p class="lead">Bulut gelince <b>eğil</b> ya da <b>üfle</b>, top gelince <b>vur</b>, su birikintisinde <b>zıpla</b>!</p>
+      <div id="seasonRow" class="season-row" aria-label="Mevsim"></div>
       <div class="btn-row">
+        <button id="btnWardrobe" class="big dress">👕 Giydir</button>
         <button id="btnCamera" class="big">📷 Kamerayla Oyna</button>
         <button id="btnTouch" class="big alt">👆 Dokunarak Oyna</button>
       </div>
@@ -67,6 +69,19 @@
           <li>Klavye: ↓ eğil, ↑ / boşluk zıpla, → tekme, B üfle, P mola.</li>
         </ul>
       </details>
+    </div>
+  </div>
+
+  <!-- Giydirme ekranı -->
+  <div id="wardrobeScreen" class="overlay hidden">
+    <div class="panel wardrobe">
+      <h2>👕 Giydir</h2>
+      <div id="wardrobeTabs" class="tabs"></div>
+      <div class="w-body">
+        <canvas id="wardrobePreview" aria-label="Karakter önizlemesi"></canvas>
+        <div id="wardrobeOptions" class="w-options"></div>
+      </div>
+      <button id="btnWardrobeDone" class="big">✔️ Tamam</button>
     </div>
   </div>
 
@@ -98,6 +113,9 @@
   </div>
 
   <script src="js/audio.js"></script>
+  <script src="js/kid.js"></script>
+  <script src="js/seasons.js"></script>
+  <script src="js/wardrobe.js"></script>
   <script src="js/pose.js"></script>
   <script src="js/blow.js"></script>
   <script src="js/game.js"></script>

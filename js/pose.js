@@ -44,6 +44,8 @@ window.PoseInput = (() => {
   let currentDeviceId = null;
   let faceLm = null, faceCanvas = null, fctx = null;
   let frameN = 0, blowFrames = 0, blowQ = false, lastBlowAt = 0;
+  const MIN_GAP = 45, MAX_GAP = 110; // ms: saniyede ~22 ile ~9 algılama arası
+  let detectGap = MIN_GAP, lastDetectAt = 0, costAvg = 15;
 
   const BONES = [[11, 12], [11, 23], [12, 24], [23, 24], [11, 13], [13, 15], [12, 14], [14, 16],
     [23, 25], [25, 27], [24, 26], [26, 28]];
@@ -100,12 +102,13 @@ window.PoseInput = (() => {
 
   // Kamerayı açar. deviceId verilmezse ön kamera. Görüş alanı en geniş olsun diye
   // 4:3 oran istenir (16:9 çoğu telefonda görüntüyü kırpar) ve zoom en düşüğe çekilir.
+  // Çözünürlük düşük tutulur: algılama için yeterli, tablette işlemciyi yormaz.
   async function openCamera(deviceId) {
     if (stream) stream.getTracks().forEach(t => t.stop());
     const pick = deviceId ? { deviceId: { exact: deviceId } } : { facingMode: 'user' };
     try {
       stream = await navigator.mediaDevices.getUserMedia({
-        video: { ...pick, width: { ideal: 1280 }, height: { ideal: 960 }, aspectRatio: { ideal: 4 / 3 } },
+        video: { ...pick, width: { ideal: 640 }, height: { ideal: 480 }, aspectRatio: { ideal: 4 / 3 } },
         audio: false,
       });
     } catch (e) {
@@ -167,7 +170,11 @@ window.PoseInput = (() => {
   function update(now) {
     if (!landmarker || !video || video.readyState < 2) return;
     if (video.currentTime === lastVideoTime) return;
+    // Algılamayı sınırla: her ekran karesinde çalıştırmak oyunu kasar.
+    if (now - lastDetectAt < detectGap) return;
+    lastDetectAt = now;
     lastVideoTime = video.currentTime;
+    const t0 = performance.now();
     let res;
     try {
       res = landmarker.detectForVideo(video, now);
@@ -180,6 +187,10 @@ window.PoseInput = (() => {
     if (lm && state.visible && state.calibrated) detectBlow(lm, now);
     updateLabel(now);
     draw(lm);
+    // Algılama uzun sürüyorsa (yavaş cihaz) aralığı aç, hızlıysa daralt.
+    const took = performance.now() - t0;
+    costAvg = costAvg * 0.9 + took * 0.1;
+    detectGap = Math.max(MIN_GAP, Math.min(MAX_GAP, costAvg * 2.5));
   }
 
   function analyse(lm, now) {
