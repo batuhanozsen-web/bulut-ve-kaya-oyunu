@@ -442,6 +442,195 @@ window.Kid = (() => {
     }
   }
 
+  /**
+   * Arkadan görünüş (Koşu Yolu modu). o: { x, bottom, s (boy, px), crouch, runPhase, kickA, air,
+   *   flipK, wobble, wetK, snowy, look, season, time, shadowY }
+   */
+  function drawBack(c2d, o) {
+    ctx = c2d;
+    const s = o.s, c = o.crouch, look = o.look;
+    const of = outfit(look, o.season);
+    const girl = look.gender === 'girl';
+    const skin = look.skin;
+    const wetK = -0.22 * (o.wetK || 0);
+    const ph = o.runPhase;
+    const x = o.x, bottom = o.bottom;
+    const kickA = o.kickA || 0;
+
+    if (o.shadowY != null) {
+      const k = Math.max(0.35, Math.min(1, 1 - (o.shadowY - bottom) / (1.2 * s)));
+      ctx.fillStyle = 'rgba(0, 0, 0, .2)';
+      ctx.beginPath(); ctx.ellipse(x, o.shadowY + 0.01 * s, 0.2 * s * k, 0.045 * s * k, 0, 0, Math.PI * 2); ctx.fill();
+    }
+
+    const legLen = 0.34 * s * (1 - 0.45 * c);
+    const hipY = bottom - legLen;
+    const torsoH = 0.3 * s * (1 - 0.2 * c);
+    const shY = hipY - torsoH;
+    const headR = 0.16 * s;
+    const headY = shY - headR * 0.85;
+
+    ctx.save();
+    if (o.flipK >= 0) { // takla: yan yana dönen bir "çember"
+      const k = o.flipK;
+      const e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+      const cy = bottom - 0.45 * s;
+      ctx.translate(x, cy); ctx.rotate(Math.PI * 2 * e); ctx.translate(-x, -cy);
+    }
+    if (o.wobble) { ctx.translate(x, bottom); ctx.rotate(o.wobble); ctx.translate(-x, -bottom); }
+
+    const pants = shade(of.bottom, wetK);
+    const top = shade(of.top, wetK);
+    const w = 0.085 * s;
+
+    // bacaklar
+    for (const side of [-1, 1]) {
+      const hx = x + side * 0.06 * s;
+      let lift = o.air ? 0.08 * s : Math.max(0, side * Math.sin(ph)) * 0.1 * s * (1 - c);
+      let fx = x + side * (0.075 + 0.05 * c) * s;
+      let fy = bottom - lift;
+      if (kickA > 0 && side === 1) { // tekme: bacak ileri kalkar, arkadan kısalmış görünür
+        fy = bottom - kickA * legLen * 0.75;
+        fx = hx + 0.02 * s;
+      }
+      if (of.legs === 'shorts') {
+        line([hx, hipY, fx, fy], w * 0.85, skin);
+        const kx = hx + (fx - hx) * 0.5, ky = hipY + (fy - hipY) * 0.5;
+        line([hx, hipY, kx, ky], w * 1.3, pants);
+      } else {
+        line([hx, hipY, fx, fy], w, pants);
+      }
+      const shoe = of.shoes;
+      if (of.boots) line([fx, fy - 0.09 * s, fx, fy - 0.01 * s], w * 1.15, shoe);
+      ctx.fillStyle = shoe;
+      ctx.beginPath(); ctx.ellipse(fx, fy, 0.055 * s, 0.035 * s, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = 'rgba(0, 0, 0, .25)'; // taban
+      ctx.beginPath(); ctx.ellipse(fx, fy + 0.012 * s, 0.05 * s, 0.018 * s, 0, 0, Math.PI); ctx.fill();
+    }
+    ctx.fillStyle = pants;
+    ctx.beginPath(); ctx.ellipse(x, hipY + 0.01 * s, 0.11 * s, 0.06 * s, 0, 0, Math.PI * 2); ctx.fill();
+
+    // gövde
+    const puff = of.style === 'puffer' ? 0.025 * s : 0;
+    const flare = girl ? 0.03 * s : 0;
+    const hemY = hipY + 0.05 * s;
+    ctx.fillStyle = top;
+    ctx.beginPath();
+    ctx.moveTo(x - 0.115 * s - puff, shY + 0.02 * s);
+    ctx.quadraticCurveTo(x, shY - 0.04 * s, x + 0.115 * s + puff, shY + 0.02 * s);
+    ctx.lineTo(x + 0.13 * s + puff + flare, hemY);
+    ctx.quadraticCurveTo(x, hemY + 0.04 * s, x - 0.13 * s - puff - flare, hemY);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = ctx.fillStyle = shade(of.top, wetK - 0.25);
+    ctx.lineWidth = 0.012 * s;
+    if (of.style === 'puffer') {
+      for (let i = 1; i <= 2; i++) {
+        const yy = shY + (hemY - shY) * i / 3;
+        ctx.beginPath(); ctx.moveTo(x - 0.12 * s - puff, yy); ctx.lineTo(x + 0.12 * s + puff, yy); ctx.stroke();
+      }
+    } else if (of.style === 'raincoat') { // kapüşon
+      ctx.beginPath(); ctx.ellipse(x, shY + 0.04 * s, 0.09 * s, 0.06 * s, 0, 0, Math.PI); ctx.fill();
+    } else if (of.style === 'sweater') {
+      ctx.beginPath();
+      for (let i = 0; i <= 6; i++) ctx.lineTo(x - 0.1 * s + i * 0.033 * s, (shY + hemY) / 2 + (i % 2 ? -0.02 : 0.02) * s);
+      ctx.stroke();
+    } else {
+      ctx.fillStyle = 'rgba(255, 255, 255, .75)';
+      star(x, (shY + hemY) / 2, 0.04 * s, 0);
+      ctx.fill();
+    }
+
+    // kollar (yanlarda sallanır; havada ya da eğilince yukarı)
+    const up = o.air || c > 0.3;
+    for (const side of [-1, 1]) {
+      const sx0 = x + side * 0.12 * s, sy0 = shY + 0.04 * s;
+      const swing = Math.sin(ph) * side * 0.05 * s * (1 - c);
+      const hx = up ? x + side * 0.2 * s : x + side * 0.17 * s;
+      const hy = up ? shY - 0.16 * s : shY + 0.24 * s + swing;
+      const ex = (sx0 + hx) / 2 + side * 0.03 * s, ey = (sy0 + hy) / 2;
+      const aw = (of.style === 'puffer' ? 0.075 : 0.062) * s;
+      if (of.sleeve === 'short') {
+        line([sx0, sy0, ex, ey, hx, hy], aw * 0.8, skin);
+        line([sx0, sy0, ex, ey], aw * 1.15, top);
+      } else {
+        line([sx0, sy0, ex, ey, hx, hy], aw, top);
+      }
+      ctx.fillStyle = of.mittens || skin;
+      ctx.beginPath(); circle(hx, hy, 0.033 * s); ctx.fill();
+    }
+
+    // atkı: boyunda bant, sırtta sallanan uç
+    if (of.scarf) {
+      const sc = shade(of.scarf, wetK);
+      ctx.fillStyle = sc;
+      ctx.beginPath(); ctx.ellipse(x, shY, 0.1 * s, 0.035 * s, 0, 0, Math.PI * 2); ctx.fill();
+      const sway = Math.sin(o.time * 6 + ph) * 0.03 * s;
+      line([x + 0.03 * s, shY + 0.01 * s, x + 0.05 * s + sway, shY + 0.15 * s], 0.045 * s, sc);
+    }
+
+    // kafa (ense)
+    const hair = shade(look.hair, -0.15 * (o.wetK || 0));
+    ctx.fillStyle = skin;
+    ctx.fillRect(x - 0.03 * s, shY - 0.05 * s, 0.06 * s, 0.06 * s);
+    ctx.beginPath(); circle(x - headR * 0.95, headY + 0.02 * s, 0.03 * s); circle(x + headR * 0.95, headY + 0.02 * s, 0.03 * s); ctx.fill();
+    if (girl) {
+      const bob = Math.sin(ph * 2) * 0.015 * s;
+      ctx.fillStyle = hair;
+      ctx.beginPath(); circle(x - headR * 1.05, headY + bob, 0.075 * s); circle(x + headR * 1.05, headY - bob, 0.075 * s); ctx.fill();
+      ctx.fillStyle = '#ff5fa2';
+      ctx.beginPath(); circle(x - headR * 0.85, headY - 0.03 * s + bob, 0.025 * s); circle(x + headR * 0.85, headY - 0.03 * s - bob, 0.025 * s); ctx.fill();
+    }
+    ctx.fillStyle = hair;
+    ctx.beginPath(); circle(x, headY, headR); ctx.fill();
+    if (!girl) { // kısa saçın ense çizgisi
+      ctx.fillStyle = shade(look.hair, -0.2);
+      ctx.beginPath(); ctx.ellipse(x, headY + headR * 0.75, headR * 0.55, headR * 0.18, 0, 0, Math.PI); ctx.fill();
+    }
+    if (o.wetK > 0) {
+      ctx.fillStyle = '#7fd0ff';
+      ctx.beginPath(); circle(x - 0.06 * s, headY - 0.06 * s, 0.015 * s); circle(x + 0.05 * s, headY + 0.02 * s, 0.015 * s); ctx.fill();
+    }
+
+    // başlık
+    if (of.hat === 'beanie') {
+      ctx.fillStyle = shade(of.hatColor, -0.22 * (o.wetK || 0));
+      ctx.beginPath(); ctx.arc(x, headY - 0.01 * s, headR * 1.08, Math.PI, Math.PI * 2); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = shade(of.hatColor, -0.18);
+      ctx.beginPath(); ctx.ellipse(x, headY - 0.01 * s, headR * 1.1, 0.03 * s, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath(); circle(x, headY - headR * 1.15, 0.04 * s); ctx.fill();
+    } else if (of.hat === 'sun') {
+      ctx.fillStyle = of.hatColor;
+      ctx.beginPath(); ctx.ellipse(x, headY - 0.05 * s, headR * 1.6, 0.05 * s, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(x, headY - 0.07 * s, headR * 0.85, headR * 0.6, 0, Math.PI, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#ff5fa2';
+      ctx.fillRect(x - headR * 0.85, headY - 0.08 * s, headR * 1.7, 0.025 * s);
+    } else if (of.hat === 'cap') {
+      ctx.fillStyle = of.hatColor;
+      ctx.beginPath(); ctx.arc(x, headY - 0.02 * s, headR * 1.04, Math.PI * 1.02, Math.PI * 1.98); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = hair; // arkadaki ayar boşluğu
+      ctx.beginPath(); ctx.ellipse(x, headY - 0.02 * s, 0.035 * s, 0.025 * s, 0, Math.PI, Math.PI * 2); ctx.fill();
+    } else if (girl) {
+      ctx.fillStyle = '#ffd23f'; // fiyonk
+      ctx.beginPath();
+      ctx.moveTo(x, headY - headR * 0.95); ctx.lineTo(x - 0.08 * s, headY - headR * 1.25); ctx.lineTo(x - 0.08 * s, headY - headR * 0.7); ctx.closePath();
+      ctx.moveTo(x, headY - headR * 0.95); ctx.lineTo(x + 0.08 * s, headY - headR * 1.25); ctx.lineTo(x + 0.08 * s, headY - headR * 0.7); ctx.closePath();
+      ctx.fill();
+    }
+
+    if (o.snowy) {
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      for (const [dx, dy] of [[-0.07, 0.05], [0.06, 0.1], [-0.02, 0.18], [0.08, 0.22]]) circle(x + dx * s, shY + dy * s, 0.018 * s);
+      circle(x - 0.05 * s, headY - headR * 0.8, 0.025 * s);
+      circle(x + 0.06 * s, headY - headR * 0.9, 0.02 * s);
+      ctx.fill();
+    }
+    ctx.restore();
+    return { top: headY - headR, headY, x };
+  }
+
   function star(x, y, r, rot) {
     ctx.beginPath();
     for (let i = 0; i < 10; i++) {
@@ -452,5 +641,5 @@ window.Kid = (() => {
     ctx.closePath();
   }
 
-  return { SCHEMA, CLOTH, DEFAULT, load, save, geom, draw, outfit, LEG };
+  return { SCHEMA, CLOTH, DEFAULT, load, save, geom, draw, drawBack, outfit, LEG };
 })();

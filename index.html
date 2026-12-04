@@ -35,12 +35,14 @@
   <!-- Dokunmatik kontroller -->
   <div id="touchControls" class="hidden">
     <div class="left">
+      <button id="tLeft" class="tbtn hidden">⬅️<span>Sol</span></button>
       <button id="tDuck" class="tbtn">⬇️<span>Eğil</span></button>
       <button id="tBlow" class="tbtn">💨<span>Üfle</span></button>
     </div>
     <div class="right">
       <button id="tKick" class="tbtn">🦶<span>Tekme</span></button>
       <button id="tJump" class="tbtn">⬆️<span>Zıpla</span></button>
+      <button id="tRight" class="tbtn hidden">➡️<span>Sağ</span></button>
     </div>
   </div>
 
@@ -49,6 +51,10 @@
     <div class="panel">
       <h1>☁️ Bulut, Top ve Su Macerası ⚽</h1>
       <p class="lead">Bulut gelince <b>eğil</b> ya da <b>üfle</b>, top gelince <b>vur</b>, su birikintisinde <b>zıpla</b>!</p>
+      <div class="style-row" aria-label="Oyun tarzı">
+        <button id="btnStyleSide" class="style-btn"><span>🏃</span>Yandan<small>platform</small></button>
+        <button id="btnStyleRunner" class="style-btn"><span>🛤️</span>Koşu Yolu<small>3 şerit</small></button>
+      </div>
       <div id="seasonRow" class="season-row" aria-label="Mevsim"></div>
       <div class="btn-row">
         <button id="btnWardrobe" class="big dress">👕 Giydir</button>
@@ -66,7 +72,8 @@
           <li>Oyunda kaybetmek yok: bulut çarparsa fırtına olur, top çarparsa takla atılır, suya basılırsa ıslanılır; oyun devam eder.</li>
           <li>Üfleme hem yüzden (dudak büzme, yanak şişirme) hem mikrofondan algılanır. Mikrofon izni isteğe bağlıdır.</li>
           <li>Görüntü cihazdan dışarı gönderilmez; hareket algılama tarayıcı içinde çalışır.</li>
-          <li>Klavye: ↓ eğil, ↑ / boşluk zıpla, → tekme, B üfle, P mola.</li>
+          <li><b>Koşu Yolu</b>nda çocuk bir adım sağa ya da sola giderek şerit değiştirir. Ayar ekranında yolun ortasında durmalı.</li>
+          <li>Klavye: ↓ eğil, ↑ / boşluk zıpla, → tekme (Koşu Yolu'nda ← → şerit, K tekme), B üfle, P mola.</li>
         </ul>
       </details>
     </div>
@@ -116,6 +123,7 @@
   <script src="js/kid.js"></script>
   <script src="js/seasons.js"></script>
   <script src="js/wardrobe.js"></script>
+  <script src="js/runner.js"></script>
   <script src="js/pose.js"></script>
   <script src="js/blow.js"></script>
   <script src="js/game.js"></script>

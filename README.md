@@ -15,7 +15,30 @@ Telefon, tablet ve bilgisayar tarayıcısında çalışır; kurulum gerektirmez.
 - Engel yaklaşınca ekranda büyük bir uyarı çıkar ve Türkçe sesli yönlendirme yapılır ("Bulut geliyor! Eğil ya da üfle!").
 - Çocuk kadrajdan çıkarsa oyun onu bekler ("Seni göremiyorum 👀").
 - Kamerasız oynamak için **Dokunarak Oyna** modu vardır (Eğil / Üfle / Tekme / Zıpla düğmeleri). Bu modda da telefona üflemek çalışır.
-- Klavye: `↓` eğil, `↑` / boşluk zıpla, `→` tekme, `B` üfle, `P` mola.
+- Klavye: `↓` eğil, `↑` / boşluk zıpla, `→` tekme (Koşu Yolu'nda `←` `→` şerit, `K` tekme), `B` üfle, `P` mola.
+
+## İki oyun tarzı
+
+Başlangıç ekranından seçilir, seçim hatırlanır:
+
+- **🏃 Yandan (platform):** Karakter yandan görünür, engeller sağdan gelir.
+- **🛤️ Koşu Yolu (3 şerit):** Subway Surfers gibi arkadan bakış. Engeller ileriden gelir:
+  - ☁️ Bulut: eğil ya da üfle
+  - 💧 Su birikintisi (kışın kar yığını): zıpla
+  - ⚽ Top: vur (vuramazsan takla)
+  - 🌳 Büyük engel (çalı, saman balyası, kardan adam): **sağa ya da sola geç**
+  - 🍓🍉🍎⭐ Yoldaki meyve ve yıldızları topla. Havadakiler için zıpla.
+
+Koşu Yolu'nda şerit değiştirme:
+
+| Kontrol | Nasıl |
+|---|---|
+| Kamera | Çocuk bir adım sağa ya da sola gider (ayar ekranında ortada durmalı) |
+| Dokunmatik | ⬅️ / ➡️ düğmeleri ya da ekranda parmakla sağa/sola kaydırma (yukarı: zıpla, aşağı: eğil) |
+| Klavye | ← / → şerit, ↑ zıpla, ↓ eğil, K tekme, B üfle |
+
+Kamera şeridi kalçanın yana kaymasından anlar: kayma omuz genişliğinin 0,9 katını geçerse şerit
+değişir, 0,55 katının altına inince ortaya döner (`js/pose.js`, `LANE_ON` / `LANE_OFF`).
 
 ## Mevsimler ve giydirme
 
@@ -121,6 +144,7 @@ mobile-game/
     ├── kid.js     karakter çizimi, kıyafet seçenekleri ve kaydı
     ├── seasons.js mevsim renkleri ve önceden çizilen arka plan katmanları
     ├── wardrobe.js giydirme ekranı
+    ├── runner.js  Koşu Yolu modu (3 şerit, arkadan bakış)
     ├── pose.js    kameradan hareket ve yüzden üfleme algılama
     ├── blow.js    mikrofondan üfleme algılama
     └── audio.js   ses efektleri (WebAudio) ve Türkçe sesli yönlendirme

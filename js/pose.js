@@ -14,6 +14,8 @@ window.PoseInput = (() => {
   const JUMP_RISE = 0.15; // kalça ve omuz bu kadar yükselirse "zıpladı"
   const KNEE_UP = 0.35;   // diz, kalçanın bu kadar altına kadar kalkarsa "tekme"
   const ANKLE_DIFF = 0.45;
+  const LANE_ON = 0.9;    // kalça, omuz genişliğinin bu katı kadar yana kayarsa şerit değişir
+  const LANE_OFF = 0.55;
 
   const state = {
     visible: false,
@@ -23,6 +25,7 @@ window.PoseInput = (() => {
     calibProgress: 0,
     label: '',
     rearCamera: false,
+    lane: 0,          // koşu yolu: -1 sol, 0 orta, 1 sağ (çocuğun kendi sağı/solu)
     zoom: null,
     faceSeen: false,
     blowScore: 0,
@@ -164,6 +167,7 @@ window.PoseInput = (() => {
     state.calibrated = false;
     state.calibProgress = 0;
     state.duck = false;
+    state.lane = 0;
     jumpQ = kickQ = blowQ = false;
   }
 
@@ -205,6 +209,8 @@ window.PoseInput = (() => {
     const nose = lm[0].y;
     const torso = hip - sh;
     if (torso < 0.05) { state.visible = false; return; }
+    const hipX = (lm[23].x + lm[24].x) / 2;
+    const shW = Math.abs(lm[11].x - lm[12].x);
     state.visible = true;
     state.lastSeen = now;
 
@@ -212,17 +218,24 @@ window.PoseInput = (() => {
     if (!base) {
       const prev = samples[samples.length - 1];
       if (prev && Math.abs(prev.sh - sh) > 0.08 * torso) samples = []; // kıpırdadı, baştan
-      samples.push({ sh, hip, nose, torso });
+      samples.push({ sh, hip, nose, torso, hipX, shW });
       state.calibProgress = samples.length / CALIB_FRAMES;
       if (samples.length >= CALIB_FRAMES) {
         const avg = k => samples.reduce((a, s) => a + s[k], 0) / samples.length;
-        base = { sh: avg('sh'), hip: avg('hip'), nose: avg('nose'), torso: avg('torso') };
+        base = { sh: avg('sh'), hip: avg('hip'), nose: avg('nose'), torso: avg('torso'), hipX: avg('hipX'), shW: Math.max(0.04, avg('shW')) };
         state.calibrated = true;
       }
       return;
     }
 
     const T = base.torso;
+    // Şerit (koşu yolu): görüntü aynalı değil, çocuk kendi sağına gidince x küçülür
+    const side = -(hipX - base.hipX) / base.shW;
+    if (state.lane === 0) state.lane = side > LANE_ON ? 1 : side < -LANE_ON ? -1 : 0;
+    else if (Math.abs(side) < LANE_OFF) state.lane = 0;
+    else if (side > LANE_ON) state.lane = 1;
+    else if (side < -LANE_ON) state.lane = -1;
+
     // Eğilme: omuzlar ya da burun belirgin şekilde aşağı indi mi?
     const drop = Math.max(sh - base.sh, (nose - base.nose) * 0.8) / T;
     if (!state.duck && drop > DUCK_ON) state.duck = true;
@@ -313,6 +326,7 @@ window.PoseInput = (() => {
     else if (!state.calibrated) state.label = 'Dik dur 🧍';
     else if (now < flashUntil) state.label = flashLabel;
     else if (state.duck) state.label = 'Eğildi ⬇️';
+    else if (state.lane) state.label = state.lane > 0 ? 'Sağda ➡️' : '⬅️ Solda';
     else state.label = 'Ayakta 🧍';
   }
 

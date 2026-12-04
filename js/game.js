@@ -18,6 +18,10 @@
   let renderScale = 1;
   let bg = null;          // önceden çizilmiş gökyüzü ve tepe katmanları
   let season = Seasons.get();
+  // Oyun tarzı: 'side' = yandan platform, 'runner' = arkadan 3 şeritli koşu yolu
+  let style = 'side';
+  try { if (localStorage.getItem('bkm.style') === 'runner') style = 'runner'; } catch (e) { /* yoksay */ }
+  let runner = null;
   let look = Kid.load();
 
   function resize() {
@@ -32,6 +36,7 @@
     // geniş ekranda karakter devleşmesin, önü daha uzun görünsün
     U = Math.min(H * 0.3, W * 0.2);
     bg = Seasons.build(W, H, groundY, U, renderScale, season);
+    if (runner) runner.layout();
   }
   window.addEventListener('resize', resize);
   resize();
@@ -119,11 +124,16 @@
   }
 
   // Üfleme: ağızdan rüzgâr çıkar; yaklaşan bulut varsa uçup gider.
+  function moveLane(d) {
+    if (mode === 'play' && style === 'runner' && player.flipT <= 0) runner.moveLane(d);
+  }
+
   function doBlow() {
     if (mode !== 'play') return;
     if (player.blowT > 0 || player.flipT > 0) return;
     player.blowT = BLOW_DUR;
     Sound.wind();
+    if (style === 'runner') { runner.onBlow(); return; }
     const g = girlGeom(player);
     for (let i = 0; i < 16; i++) {
       addP({
@@ -151,6 +161,8 @@
     const k = e.key.toLowerCase();
     if (k === 'arrowdown' || k === 's') keys.duck = true;
     else if (k === 'arrowup' || k === 'w' || k === ' ') { doJump(); e.preventDefault(); }
+    else if (style === 'runner' && (k === 'arrowleft' || k === 'a')) moveLane(-1);
+    else if (style === 'runner' && (k === 'arrowright' || k === 'd')) moveLane(1);
     else if (k === 'arrowright' || k === 'd' || k === 'k') doKick();
     else if (k === 'b' || k === 'u') doBlow();
     else if (k === 'p' || k === 'escape') togglePause();
@@ -169,6 +181,21 @@
   holdButton($('tJump'), doJump);
   holdButton($('tKick'), doKick);
   holdButton($('tBlow'), doBlow);
+  holdButton($('tLeft'), () => moveLane(-1));
+  holdButton($('tRight'), () => moveLane(1));
+
+  // Koşu yolunda parmak kaydırma: sağa/sola şerit, yukarı zıpla, aşağı eğil
+  let swipe = null, swipeDuckT = 0;
+  canvas.addEventListener('pointerdown', e => { swipe = { x: e.clientX, y: e.clientY }; });
+  canvas.addEventListener('pointerup', e => {
+    if (!swipe || style !== 'runner') return;
+    const dx = e.clientX - swipe.x, dy = e.clientY - swipe.y;
+    swipe = null;
+    if (Math.max(Math.abs(dx), Math.abs(dy)) < 30) return;
+    if (Math.abs(dx) > Math.abs(dy)) moveLane(dx > 0 ? 1 : -1);
+    else if (dy < 0) doJump();
+    else swipeDuckT = 0.7;
+  });
 
   // ---------- Ekran akışı ----------
   function show(id, on) { $(id).classList.toggle('hidden', !on); }
@@ -184,6 +211,7 @@
     hint = null;
     speedF = 1;
     lostT = 0;
+    if (runner) runner.reset();
     Object.assign(player, { jumpH: 0, vy: 0, crouch: 0, kickT: 0, wobbleT: 0, surpriseT: 0, flipT: 0, blowT: 0, wetT: 0, snowT: 0 });
   }
 
@@ -194,6 +222,8 @@
     show('hud', true);
     show('btnRecal', useCamera);
     show('touchControls', !useCamera);
+    show('tLeft', style === 'runner');
+    show('tRight', style === 'runner');
     show('camBox', useCamera);
     $('camBox').classList.remove('large');
     mode = 'countdown';
@@ -326,6 +356,31 @@
     startMic();
   });
 
+  // Koşu yolu modülü: oyunun ortak parçalarını kullanır
+  runner = Runner.create({
+    ctx, player, Sound, KICK_DUR, FLIP_DUR, WET_DUR,
+    get W() { return W; }, get H() { return H; }, get U() { return U; }, get groundY() { return groundY; },
+    get time() { return time; }, get season() { return season; }, get look() { return look; }, get bg() { return bg; },
+    addP, addText, burst, success, collect, drawSun,
+    drawCloud: (x, y, w, h, _k, storm) => drawCloudBody(x, y, w, h, storm),
+    flash: v => { flash = Math.max(flash, v); },
+    hint: type => { hint = { type, t: 2.2 }; Sound.speak(hintFor(type).say); },
+  });
+
+  function renderStyleButtons() {
+    for (const [id, st] of [['btnStyleSide', 'side'], ['btnStyleRunner', 'runner']]) $(id).classList.toggle('on', style === st);
+  }
+  function setStyle(st) {
+    style = st;
+    try { localStorage.setItem('bkm.style', st); } catch (e) { /* yoksay */ }
+    obstacles = [];
+    runner.reset();
+    renderStyleButtons();
+  }
+  $('btnStyleSide').addEventListener('click', () => setStyle('side'));
+  $('btnStyleRunner').addEventListener('click', () => setStyle('runner'));
+  renderStyleButtons();
+
   // Mevsim düğmeleri ve giydirme ekranı
   let wardrobeOpen = false;
   function renderSeasonButtons() {
@@ -393,21 +448,38 @@
     }
   }
 
-  function success(msg, x, y) {
+  function bumpScore() {
     score++;
     $('scoreNum').textContent = score;
     const s = $('score');
     s.classList.remove('pop');
     void s.offsetWidth;
     s.classList.add('pop');
+  }
+
+  function milestone() {
+    burst(W / 2, H * 0.3, 60, 'confetti', ['#ff5fa2', '#4cb3ff', '#ffd23f', '#6bd66b', '#b57bff']);
+    addText(`${score} yıldız! 🎉`, W / 2, H * 0.35, '#b57bff', 0.3);
+    Sound.fanfare();
+    Sound.speak(`Harikasın! ${score} yıldız topladın!`);
+  }
+
+  // Koşu yolunda toplanan meyve/yıldız: konuşmasız, kısa ses
+  function collect(x, y) {
+    bumpScore();
+    addText('+1', x, y, '#e2468f', 0.18);
+    burst(x, y, 5, 'star', ['#ffd23f', '#fff38a']);
+    Sound.beep(true);
+    if (score % 10 === 0) milestone();
+  }
+
+  function success(msg, x, y) {
+    bumpScore();
     addText(msg, x, y);
     burst(x, y, 10, 'star', ['#ffd23f', '#ffb347', '#fff38a']);
     Sound.chime();
     if (score % 10 === 0) {
-      burst(W / 2, H * 0.3, 60, 'confetti', ['#ff5fa2', '#4cb3ff', '#ffd23f', '#6bd66b', '#b57bff']);
-      addText(`${score} yıldız! 🎉`, W / 2, H * 0.35, '#b57bff', 0.3);
-      Sound.fanfare();
-      Sound.speak(`Harikasın! ${score} yıldız topladın!`);
+      milestone();
     } else {
       Sound.speak(msg.replace(/[^\p{L}\s!]/gu, '').trim());
     }
@@ -571,6 +643,7 @@
     ball: { text: '⚽ TOPA VUR! 🦶', say: 'Top geliyor, vur!', color: '#e2468f' },
     puddle: { text: '💧 ZIPLA! ⬆️', say: 'Su birikintisi! Zıpla!', color: '#2a7fc2' },
     snowdrift: { text: '❄️ ZIPLA! ⬆️', say: 'Kar yığını! Zıpla!', color: '#2a7fc2' },
+    block: { text: '⬅️ KENARA GEÇ ➡️', say: 'Önünde engel var! Sağa ya da sola geç!', color: '#8a5a2b' },
   };
   const hintFor = type => HINTS[type === 'puddle' && season === 'winter' ? 'snowdrift' : type];
 
@@ -627,7 +700,8 @@
 
     // oyuncu
     player.x = W * 0.26;
-    player.wantDuck = keys.duck || touchDuck || (useCamera && PoseInput.state.duck && mode === 'play');
+    if (swipeDuckT > 0) swipeDuckT -= dt;
+    player.wantDuck = keys.duck || touchDuck || swipeDuckT > 0 || (useCamera && PoseInput.state.duck && mode === 'play');
     const flipping = player.flipT > 0;
     const target = flipping ? 1 : player.wantDuck && player.jumpH <= 0 ? 1 : 0;
     player.crouch += (target - player.crouch) * Math.min(1, dt * 14);
@@ -665,7 +739,7 @@
     if (player.wetT > 0) {
       player.wetT = Math.max(0, player.wetT - dt);
       // ıslak: saçtan ve elbiseden damlalar
-      if (Math.random() < dt * 10) {
+      if (style === 'side' && Math.random() < dt * 10) {
         const g = girlGeom(player);
         addP({
           kind: 'drop', x: player.x + rand(-0.18, 0.18) * U, y: rand(g.top + 0.05 * U, g.hipY), vx: 0, vy: 0.3 * U,
@@ -675,7 +749,11 @@
     }
 
     // engeller
-    if (mode === 'play') {
+    if (style === 'runner') {
+      if (useCamera && mode === 'play' && PoseInput.state.calibrated) runner.setLane(PoseInput.state.lane);
+      const menuish = mode !== 'play' && mode !== 'paused';
+      runner.update(dt, { moving: moving || menuish, spawning: mode === 'play' && moving, speedF: menuish ? 0.7 : speedF });
+    } else if (mode === 'play') {
       if (moving) {
         spawnTimer -= dt;
         if (spawnTimer <= 0) {
@@ -712,7 +790,7 @@
       if ((p.kind === 'rain' || p.kind === 'drop' || p.kind === 'flake') && p.y > groundY && p.vy > 0) p.life = p.max;
     }
     particles = particles.filter(p => p.life < p.max);
-    updateAmbient(dt, v);
+    updateAmbient(dt, style === 'runner' ? 0 : v);
     for (const t of texts) t.t += dt;
     texts = texts.filter(t => t.t < t.max);
     flash = Math.max(0, flash - dt * 2.5);
@@ -805,7 +883,12 @@
   function drawBackground() {
     const pal = bg.pal;
     ctx.drawImage(bg.sky, 0, 0, W, groundY);
+    drawSun();
+    drawBackgroundRest(pal);
+  }
 
+  function drawSun() {
+    const pal = bg.pal;
     // güneş (kışın soluk, ışınsız)
     const sx = W * 0.86, sy = H * 0.17, sr = 0.28 * U;
     if (season !== 'winter') {
@@ -829,7 +912,9 @@
     ctx.beginPath(); circle(sx - sr * 0.3, sy - sr * 0.1, sr * 0.08); circle(sx + sr * 0.3, sy - sr * 0.1, sr * 0.08); ctx.fill();
     ctx.strokeStyle = '#7a5a00'; ctx.lineWidth = sr * 0.07; ctx.lineCap = 'round';
     ctx.beginPath(); ctx.arc(sx, sy + sr * 0.1, sr * 0.35, 0.2 * Math.PI, 0.8 * Math.PI); ctx.stroke();
+  }
 
+  function drawBackgroundRest(pal) {
     // uzak süs bulutları
     ctx.fillStyle = season === 'winter' ? 'rgba(255, 255, 255, .9)' : 'rgba(255, 255, 255, .8)';
     for (let i = 0; i < 4; i++) {
@@ -924,39 +1009,44 @@
       if (Math.sin(time * 30) > 0.2) drawBolt(o.x + 0.1 * o.w, y + 0.2 * U, groundY - 0.2 * U);
       if (Math.sin(time * 23 + 1) > 0.5) drawBolt(o.x - 0.25 * o.w, y + 0.2 * U, groundY - 0.4 * U);
     }
-    const grad = ctx.createLinearGradient(0, y - o.h, 0, y + o.h * 0.5);
+    drawCloudBody(o.x, y, o.w, o.h, storm);
+    ctx.restore();
+  }
+
+  // Bulut gövdesi ve yüzü; boyutlar genişliğe göre (yan görünüm ve koşu yolu ortak)
+  function drawCloudBody(x, y, w, h, storm) {
+    const u = w / 1.25;
+    const grad = ctx.createLinearGradient(0, y - h, 0, y + h * 0.5);
     if (storm) { grad.addColorStop(0, '#7b8497'); grad.addColorStop(1, '#434b5c'); }
     else { grad.addColorStop(0, '#ffffff'); grad.addColorStop(1, '#dbe9f7'); }
     // kenar çizgisi önce, dolgu üstüne: iç daire çizgileri görünmesin
-    cloudPath(o.x, y, o.w, o.h);
+    cloudPath(x, y, w, h);
     ctx.strokeStyle = storm ? '#2f3542' : '#b9cde3';
-    ctx.lineWidth = 0.04 * U;
+    ctx.lineWidth = 0.04 * u;
     ctx.stroke();
     ctx.fillStyle = grad;
     ctx.fill();
-    // yüz
-    const ex = o.x - 0.12 * o.w, ey = y;
+    const ex = x - 0.12 * w, ey = y;
     ctx.fillStyle = storm ? '#fff' : '#3b2a4a';
     ctx.beginPath();
     if (storm) {
-      circle(ex, ey, 0.035 * U); circle(ex + 0.2 * o.w, ey, 0.035 * U);
+      circle(ex, ey, 0.035 * u); circle(ex + 0.2 * w, ey, 0.035 * u);
     } else {
-      ctx.ellipse(ex, ey, 0.025 * U, 0.035 * U, 0, 0, Math.PI * 2);
-      ctx.moveTo(ex + 0.2 * o.w + 0.025 * U, ey);
-      ctx.ellipse(ex + 0.2 * o.w, ey, 0.025 * U, 0.035 * U, 0, 0, Math.PI * 2);
+      ctx.ellipse(ex, ey, 0.025 * u, 0.035 * u, 0, 0, Math.PI * 2);
+      ctx.moveTo(ex + 0.2 * w + 0.025 * u, ey);
+      ctx.ellipse(ex + 0.2 * w, ey, 0.025 * u, 0.035 * u, 0, 0, Math.PI * 2);
     }
     ctx.fill();
     ctx.strokeStyle = storm ? '#fff' : '#3b2a4a';
-    ctx.lineWidth = 0.018 * U;
+    ctx.lineWidth = 0.018 * u;
     ctx.beginPath();
-    if (storm) { circle(o.x - 0.02 * o.w, y + 0.09 * U, 0.03 * U); }
-    else ctx.arc(o.x - 0.02 * o.w, y + 0.05 * U, 0.05 * U, 0.15 * Math.PI, 0.85 * Math.PI);
+    if (storm) circle(x - 0.02 * w, y + 0.09 * u, 0.03 * u);
+    else ctx.arc(x - 0.02 * w, y + 0.05 * u, 0.05 * u, 0.15 * Math.PI, 0.85 * Math.PI);
     ctx.stroke();
     if (!storm) {
       ctx.fillStyle = 'rgba(255, 140, 180, .45)';
-      ctx.beginPath(); circle(ex - 0.06 * U, ey + 0.05 * U, 0.03 * U); circle(ex + 0.2 * o.w + 0.06 * U, ey + 0.05 * U, 0.03 * U); ctx.fill();
+      ctx.beginPath(); circle(ex - 0.06 * u, ey + 0.05 * u, 0.03 * u); circle(ex + 0.2 * w + 0.06 * u, ey + 0.05 * u, 0.03 * u); ctx.fill();
     }
-    ctx.restore();
   }
 
   function drawBolt(x, y1, y2) {
@@ -1152,12 +1242,16 @@
 
   // ---------- Ana çizim ----------
   function draw() {
-    drawBackground();
-    for (const o of obstacles) if (o.type === 'puddle') drawPuddle(o);
-    for (const o of obstacles) if (o.type === 'ball' && o.state === 'come') drawBall(o);
-    drawPlayer(player);
-    for (const o of obstacles) if (o.type === 'ball' && o.state !== 'come') drawBall(o);
-    for (const o of obstacles) if (o.type === 'cloud') drawCloudObstacle(o);
+    if (style === 'runner') {
+      runner.draw();
+    } else {
+      drawBackground();
+      for (const o of obstacles) if (o.type === 'puddle') drawPuddle(o);
+      for (const o of obstacles) if (o.type === 'ball' && o.state === 'come') drawBall(o);
+      drawPlayer(player);
+      for (const o of obstacles) if (o.type === 'ball' && o.state !== 'come') drawBall(o);
+      for (const o of obstacles) if (o.type === 'cloud') drawCloudObstacle(o);
+    }
     drawParticles();
     drawAmbient();
     drawTexts();
@@ -1221,6 +1315,10 @@
     get state() {
       return {
         mode, score,
+        style,
+        lane: runner.lane,
+        runnerItems: runner.debug(),
+        gems: runner.gems,
         obstacles: obstacles.map(o => ({ type: o.type, dx: (o.x - player.x) / U, state: o.state || (o.hit ? 'hit' : o.blown ? 'blown' : 'come') })),
         player: { ...player },
       };
