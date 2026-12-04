@@ -327,6 +327,20 @@ button:focus-visible { outline: 3px solid #3b2a4a; outline-offset: 2px; }
 .style-btn span { grid-row: 1 / 3; font-size: 1.6em; line-height: 1; }
 .style-btn small { font-size: .7em; font-weight: 600; opacity: .8; }
 .style-btn.on { border-color: #4cb3ff; background: #d6edff; }
+
+/* ---------- Hız seçimi ---------- */
+.speed-row { display: flex; gap: 6px; justify-content: center; align-items: center; flex-wrap: wrap; margin: -4px 0 12px; }
+.speed-label { font-weight: 800; color: #6b4f80; font-size: clamp(13px, 2.6vh, 17px); }
+.speed {
+  font-size: clamp(13px, 2.6vh, 17px);
+  font-weight: 800;
+  padding: 4px 12px 2px;
+  border-radius: 12px;
+  background: #eef6ff;
+  color: #2a5f8f;
+  box-shadow: 0 2px 0 rgba(0, 0, 0, .1);
+}
+.speed.on { background: #4cb3ff; color: #fff; }
 </style>
 </head>
 <body>
@@ -374,6 +388,12 @@ button:focus-visible { outline: 3px solid #3b2a4a; outline-offset: 2px; }
         <button id="btnStyleRunner" class="style-btn"><span>🛤️</span>Koşu Yolu<small>3 şerit</small></button>
       </div>
       <div id="seasonRow" class="season-row" aria-label="Mevsim"></div>
+      <div class="speed-row" aria-label="Oyun hızı">
+        <span class="speed-label">Hız:</span>
+        <button id="speed-slow" class="speed">🐢 Yavaş</button>
+        <button id="speed-medium" class="speed">🐇 Orta</button>
+        <button id="speed-fast" class="speed">🚀 Hızlı</button>
+      </div>
       <div class="btn-row">
         <button id="btnWardrobe" class="big dress">👕 Giydir</button>
         <button id="btnCamera" class="big">📷 Kamerayla Oyna</button>
@@ -2514,6 +2534,10 @@ window.BlowMic = (() => {
   let style = 'side';
   try { if (localStorage.getItem('bkm.style') === 'runner') style = 'runner'; } catch (e) { /* yoksay */ }
   let runner = null;
+  // Oyun temposu: başlangıç ekranından seçilir, hatırlanır
+  const SPEEDS = { slow: 0.65, medium: 0.8, fast: 1 };
+  let speedKey = 'medium';
+  try { const sv = localStorage.getItem('bkm.speed'); if (sv in SPEEDS) speedKey = sv; } catch (e) { /* yoksay */ }
   let look = Kid.load();
 
   function resize() {
@@ -2878,6 +2902,18 @@ window.BlowMic = (() => {
     runner.reset();
     renderStyleButtons();
   }
+  function renderSpeedButtons() {
+    for (const k of Object.keys(SPEEDS)) $('speed-' + k).classList.toggle('on', speedKey === k);
+  }
+  for (const k of Object.keys(SPEEDS)) {
+    $('speed-' + k).addEventListener('click', () => {
+      speedKey = k;
+      try { localStorage.setItem('bkm.speed', k); } catch (e) { /* yoksay */ }
+      renderSpeedButtons();
+    });
+  }
+  renderSpeedButtons();
+
   $('btnStyleSide').addEventListener('click', () => setStyle('side'));
   $('btnStyleRunner').addEventListener('click', () => setStyle('runner'));
   renderStyleButtons();
@@ -3240,7 +3276,8 @@ window.BlowMic = (() => {
       if (lostT > 1) moving = false;
     }
 
-    speedF = Math.min(1.35, 1 + score * 0.012);
+    // Hız: seçilen tempo × puanla yavaşça artan çarpan (en fazla %15)
+    speedF = SPEEDS[speedKey] * (1 + Math.min(0.15, score * 0.003));
     const v = mode === 'menu' || mode === 'loading' || mode === 'calib' || mode === 'countdown'
       ? 0.6 * U
       : moving ? speedF * U : 0;

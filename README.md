@@ -17,6 +17,11 @@ Telefon, tablet ve bilgisayar tarayıcısında çalışır; kurulum gerektirmez.
 - Kamerasız oynamak için **Dokunarak Oyna** modu vardır (Eğil / Üfle / Tekme / Zıpla düğmeleri). Bu modda da telefona üflemek çalışır.
 - Klavye: `↓` eğil, `↑` / boşluk zıpla, `→` tekme (Koşu Yolu'nda `←` `→` şerit, `K` tekme), `B` üfle, `R` uzan, `P` mola.
 
+## Hız
+
+Başlangıç ekranından seçilir, hatırlanır: 🐢 **Yavaş** (%65), 🐇 **Orta** (%80, varsayılan), 🚀 **Hızlı** (%100).
+Puan arttıkça oyun yavaşça en fazla %15 hızlanır. Ayar `js/game.js` içindeki `SPEEDS` sabitinde.
+
 ## ⭐ Yıldız yakalama (2 kat puan)
 
 Engellerin arasında iki modda da yıldızlar gelir. Yakalanan her yıldız **2 puan**dır

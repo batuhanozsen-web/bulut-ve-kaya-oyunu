@@ -22,6 +22,10 @@
   let style = 'side';
   try { if (localStorage.getItem('bkm.style') === 'runner') style = 'runner'; } catch (e) { /* yoksay */ }
   let runner = null;
+  // Oyun temposu: başlangıç ekranından seçilir, hatırlanır
+  const SPEEDS = { slow: 0.65, medium: 0.8, fast: 1 };
+  let speedKey = 'medium';
+  try { const sv = localStorage.getItem('bkm.speed'); if (sv in SPEEDS) speedKey = sv; } catch (e) { /* yoksay */ }
   let look = Kid.load();
 
   function resize() {
@@ -386,6 +390,18 @@
     runner.reset();
     renderStyleButtons();
   }
+  function renderSpeedButtons() {
+    for (const k of Object.keys(SPEEDS)) $('speed-' + k).classList.toggle('on', speedKey === k);
+  }
+  for (const k of Object.keys(SPEEDS)) {
+    $('speed-' + k).addEventListener('click', () => {
+      speedKey = k;
+      try { localStorage.setItem('bkm.speed', k); } catch (e) { /* yoksay */ }
+      renderSpeedButtons();
+    });
+  }
+  renderSpeedButtons();
+
   $('btnStyleSide').addEventListener('click', () => setStyle('side'));
   $('btnStyleRunner').addEventListener('click', () => setStyle('runner'));
   renderStyleButtons();
@@ -748,7 +764,8 @@
       if (lostT > 1) moving = false;
     }
 
-    speedF = Math.min(1.35, 1 + score * 0.012);
+    // Hız: seçilen tempo × puanla yavaşça artan çarpan (en fazla %15)
+    speedF = SPEEDS[speedKey] * (1 + Math.min(0.15, score * 0.003));
     const v = mode === 'menu' || mode === 'loading' || mode === 'calib' || mode === 'countdown'
       ? 0.6 * U
       : moving ? speedF * U : 0;
