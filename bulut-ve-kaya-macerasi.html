@@ -4,8 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
   <meta name="theme-color" content="#8fd3ff">
+  <meta name="description" content="Çocuklar için kamerayla hareket ederek oynanan oyun: eğil, zıpla, uç, alkışla, yıldız topla.">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Bulut Macerası">
   <title>Bulut, Top ve Su Macerası</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -210,11 +212,13 @@ h2 { margin: 0 0 6px; font-size: clamp(22px, 5vh, 36px); color: #e2468f; }
   align-items: flex-end;
   pointer-events: none;
 }
-#touchControls .left, #touchControls .right { display: flex; gap: 12px; }
+#touchControls .left, #touchControls .right, #touchControls .mid { display: flex; gap: clamp(6px, 1.2vw, 12px); }
+#touchControls .mid { align-self: center; }
+/* 9 düğmeye kadar telefona sığsın: genişliğe göre küçülür */
 .tbtn {
   pointer-events: auto;
-  width: clamp(70px, 17vh, 110px);
-  height: clamp(70px, 17vh, 110px);
+  width: clamp(54px, min(15vh, 9.6vw), 104px);
+  height: clamp(54px, min(15vh, 9.6vw), 104px);
   border-radius: 50%;
   background: rgba(255, 255, 255, .8);
   font-size: clamp(26px, 6vh, 40px);
@@ -225,7 +229,10 @@ h2 { margin: 0 0 6px; font-size: clamp(22px, 5vh, 36px); color: #e2468f; }
   line-height: 1;
   box-shadow: 0 6px 0 rgba(0, 0, 0, .15);
 }
-.tbtn span { font-size: clamp(13px, 2.8vh, 18px); font-weight: 800; margin-top: 2px; }
+.tbtn span { font-size: clamp(11px, min(2.6vh, 1.7vw), 17px); font-weight: 800; margin-top: 2px; }
+.tbtn { font-size: clamp(22px, min(5.5vh, 3.6vw), 38px); }
+#tBalance { width: clamp(80px, 20vh, 130px); height: clamp(80px, 20vh, 130px); background: #fff3a8; animation: pulse 1s ease-in-out infinite; }
+@keyframes pulse { 50% { transform: scale(1.08); } }
 .tbtn:active, .tbtn.on { transform: translateY(4px); box-shadow: 0 2px 0 rgba(0, 0, 0, .15); background: #fff3a8; }
 
 /* ---------- Mevsim seçimi ---------- */
@@ -341,6 +348,60 @@ button:focus-visible { outline: 3px solid #3b2a4a; outline-offset: 2px; }
   box-shadow: 0 2px 0 rgba(0, 0, 0, .1);
 }
 .speed.on { background: #4cb3ff; color: #fff; }
+
+/* ---------- HUD: tur ilerlemesi ---------- */
+.hud-left { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+#roundBar { display: flex; align-items: center; gap: 6px; background: rgba(255, 255, 255, .8); border-radius: 999px; padding: 4px 10px; width: clamp(160px, 26vw, 320px); }
+#roundBar.hidden { display: none; }
+#roundBar .track { position: relative; flex: 1; height: 8px; border-radius: 999px; background: #f1d6e6; }
+#roundKid { position: absolute; top: 50%; transform: translate(-50%, -55%); font-size: 20px; transition: left .3s linear; }
+#roundAnimal { font-size: 22px; }
+
+/* ---------- Başlangıç: kumbara ve ayarlar ---------- */
+.top-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 2px; }
+.top-row h2 { margin: 0; }
+.top-actions { display: flex; gap: 6px; align-items: center; }
+.top-actions .small { margin-top: 0; }
+.bank { font-weight: 800; color: #b07800; background: #fff3c4; border-radius: 999px; padding: 2px 12px 0; font-size: clamp(14px, 2.8vh, 18px); }
+#btnParent { font-size: 20px; padding: 2px 10px; }
+
+/* ---------- Giydirme: kilitli ödüller ---------- */
+.sw, .ch { position: relative; }
+.locked { opacity: .75; }
+.lock { position: absolute; right: -6px; top: -8px; font-size: 11px; font-weight: 800; background: #3b2a4a; color: #fff; border-radius: 999px; padding: 1px 5px; line-height: 1.4; white-space: nowrap; }
+.w-msg { margin: 0; font-weight: 800; color: #c0392b; }
+.w-msg.good { color: #2e8b3a; }
+
+/* ---------- Ebeveyn ayarları ---------- */
+.parent-body { max-height: 64vh; }
+.note { font-size: 14px; color: #6b5a7a; margin: 2px 0; font-family: system-ui, sans-serif; }
+.note a { color: #2a7fc2; }
+.text-in { font: inherit; font-size: 17px; padding: 6px 10px; border-radius: 10px; border: 2px solid #e6d9ee; max-width: 280px; }
+.sens-row { display: grid; grid-template-columns: minmax(120px, 1fr) 2fr minmax(90px, auto); align-items: center; gap: 8px; font-weight: 700; font-size: 14px; color: #6b4f80; }
+.sens-row input { width: 100%; accent-color: #ff5fa2; }
+.sens-row span { font-size: 13px; color: #7a5c8f; }
+@media (max-width: 560px) { .sens-row { grid-template-columns: 1fr; gap: 2px; } }
+
+/* ---------- Ebeveyn kilidi ---------- */
+.gate { z-index: 9; background: rgba(40, 30, 60, .45); }
+.gate .panel { max-width: 420px; }
+.gate-q { font-size: 40px; font-weight: 800; margin: 6px 0 12px; color: #3b2a4a; }
+.gate-q.shake { animation: shake .35s; }
+@keyframes shake { 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
+.gate-answers { justify-content: center; }
+.gate-answers .ch { font-size: 24px; min-width: 64px; }
+
+/* ---------- Isınma / soğuma ---------- */
+.overlay.routine { align-items: flex-start; background: none; pointer-events: none; }
+.routine-panel { pointer-events: auto; max-width: 560px; padding: 10px 18px; }
+.routine-panel h2 { font-size: clamp(18px, 3.6vh, 28px); margin: 0; }
+.routine-text { font-size: clamp(22px, 5vh, 38px); font-weight: 800; margin: 4px 0 8px; color: #3b2a4a; }
+.routine-dots { margin: 6px 0 0; letter-spacing: 4px; color: #ff5fa2; }
+#routineBar { height: 100%; width: 0; background: linear-gradient(90deg, #6bd66b, #4cb3ff); }
+
+/* ---------- Sertifika ---------- */
+.panel.cert { max-width: 860px; display: flex; flex-direction: column; gap: 10px; }
+#certCanvas { width: 100%; max-height: 62vh; object-fit: contain; border-radius: 12px; }
 </style>
 </head>
 <body>
@@ -348,11 +409,17 @@ button:focus-visible { outline: 3px solid #3b2a4a; outline-offset: 2px; }
 
   <!-- Üst bilgi çubuğu -->
   <div id="hud" class="hidden">
-    <div id="score"><span class="star">⭐</span><span id="scoreNum">0</span></div>
+    <div class="hud-left">
+      <div id="score"><span class="star">⭐</span><span id="scoreNum">0</span></div>
+      <div id="roundBar" class="hidden" aria-hidden="true">
+        <div class="track"><span id="roundKid">🏃</span></div>
+        <span id="roundAnimal">🐣</span>
+      </div>
+    </div>
     <div class="hud-buttons">
-      <button id="btnSound" class="round" aria-label="Ses">🔊</button>
-      <button id="btnRecal" class="round hidden" aria-label="Yeniden ayarla">🎯</button>
-      <button id="btnPause" class="round" aria-label="Mola">⏸</button>
+      <button id="btnSound" class="round" aria-label="Ses" data-i18n-label>🔊</button>
+      <button id="btnRecal" class="round hidden" aria-label="Yeniden ayarla" data-i18n-label>🎯</button>
+      <button id="btnPause" class="round" aria-label="Mola" data-i18n-label>⏸</button>
     </div>
   </div>
 
@@ -366,53 +433,62 @@ button:focus-visible { outline: 3px solid #3b2a4a; outline-offset: 2px; }
   <!-- Dokunmatik kontroller -->
   <div id="touchControls" class="hidden">
     <div class="left">
-      <button id="tLeft" class="tbtn hidden">⬅️<span>Sol</span></button>
-      <button id="tDuck" class="tbtn">⬇️<span>Eğil</span></button>
-      <button id="tBlow" class="tbtn">💨<span>Üfle</span></button>
+      <button id="tLeft" class="tbtn hidden">⬅️<span data-i18n>Sol</span></button>
+      <button id="tDuck" class="tbtn">⬇️<span data-i18n>Eğil</span></button>
+      <button id="tBlow" class="tbtn">💨<span data-i18n>Üfle</span></button>
+      <button id="tClap" class="tbtn">👏<span data-i18n>Alkış</span></button>
+    </div>
+    <div class="mid">
+      <button id="tBalance" class="tbtn hidden">🦩<span data-i18n>Denge</span></button>
     </div>
     <div class="right">
-      <button id="tKick" class="tbtn">🦶<span>Tekme</span></button>
-      <button id="tReach" class="tbtn">🙌<span>Uzan</span></button>
-      <button id="tJump" class="tbtn">⬆️<span>Zıpla</span></button>
-      <button id="tRight" class="tbtn hidden">➡️<span>Sağ</span></button>
+      <button id="tFly" class="tbtn">🕊️<span data-i18n>Uç</span></button>
+      <button id="tKick" class="tbtn">🦶<span data-i18n>Tekme</span></button>
+      <button id="tReach" class="tbtn">🙌<span data-i18n>Uzan</span></button>
+      <button id="tJump" class="tbtn">⬆️<span data-i18n>Zıpla</span></button>
+      <button id="tRight" class="tbtn hidden">➡️<span data-i18n>Sağ</span></button>
     </div>
   </div>
 
   <!-- Başlangıç ekranı -->
   <div id="startScreen" class="overlay">
     <div class="panel">
-      <h1>☁️ Bulut, Top ve Su Macerası ⚽</h1>
-      <p class="lead">Bulut gelince <b>eğil</b> ya da <b>üfle</b>, top gelince <b>vur</b>, su birikintisinde <b>zıpla</b>!</p>
-      <div class="style-row" aria-label="Oyun tarzı">
-        <button id="btnStyleSide" class="style-btn"><span>🏃</span>Yandan<small>platform</small></button>
-        <button id="btnStyleRunner" class="style-btn"><span>🛤️</span>Koşu Yolu<small>3 şerit</small></button>
+      <div class="top-row">
+        <span id="bankLabel" class="bank">⭐ 0</span>
+        <span class="top-actions">
+          <button id="btnInstall" class="small hidden" data-i18n>📲 Uygulama olarak yükle</button>
+          <button id="btnParent" class="small" aria-label="Ebeveyn ayarları" data-i18n-label>⚙️</button>
+        </span>
       </div>
-      <div id="seasonRow" class="season-row" aria-label="Mevsim"></div>
-      <div class="speed-row" aria-label="Oyun hızı">
-        <span class="speed-label">Hız:</span>
-        <button id="speed-slow" class="speed">🐢 Yavaş</button>
-        <button id="speed-medium" class="speed">🐇 Orta</button>
-        <button id="speed-fast" class="speed">🚀 Hızlı</button>
+      <h1 data-i18n>☁️ Bulut, Top ve Su Macerası ⚽</h1>
+      <p class="lead" data-i18n>Bulut gelince <b>eğil</b> ya da <b>üfle</b>, top gelince <b>vur</b>, su birikintisinde <b>zıpla</b>!</p>
+      <div class="style-row" aria-label="Oyun tarzı" data-i18n-label>
+        <button id="btnStyleSide" class="style-btn"><span>🏃</span><b data-i18n>Yandan</b><small data-i18n>platform</small></button>
+        <button id="btnStyleRunner" class="style-btn"><span>🛤️</span><b data-i18n>Koşu Yolu</b><small data-i18n>3 şerit</small></button>
+      </div>
+      <div id="seasonRow" class="season-row" aria-label="Mevsim" data-i18n-label></div>
+      <div class="speed-row" aria-label="Oyun hızı" data-i18n-label>
+        <span class="speed-label" data-i18n>Hız:</span>
+        <button id="speed-slow" class="speed" data-i18n>🐢 Yavaş</button>
+        <button id="speed-medium" class="speed" data-i18n>🐇 Orta</button>
+        <button id="speed-fast" class="speed" data-i18n>🚀 Hızlı</button>
       </div>
       <div class="btn-row">
-        <button id="btnWardrobe" class="big dress">👕 Giydir</button>
-        <button id="btnCamera" class="big">📷 Kamerayla Oyna</button>
-        <button id="btnTouch" class="big alt">👆 Dokunarak Oyna</button>
+        <button id="btnWardrobe" class="big dress" data-i18n>👕 Giydir</button>
+        <button id="btnCamera" class="big" data-i18n>📷 Kamerayla Oyna</button>
+        <button id="btnTouch" class="big alt" data-i18n>👆 Dokunarak Oyna</button>
       </div>
       <p id="startError" class="error hidden"></p>
       <details class="parent">
-        <summary>Ebeveyn için notlar</summary>
+        <summary data-i18n>Ebeveyn için notlar</summary>
         <ul>
-          <li>Telefonu/tableti <b>yatay</b> ve bel hizasında sabitleyin, ön kamera çocuğa baksın.</li>
-          <li>Çocuk kameradan <b>2–3 adım</b> uzakta durmalı; başından dizlerine kadar görünmesi yeterli.</li>
-          <li>Sığmıyorsa ayar ekranından geniş açılı kamerayı ya da en düşük zoom'u seçin.</li>
-          <li>Ortam aydınlık olsun, arkada başka kişi olmasın.</li>
-          <li>Oyunda kaybetmek yok: bulut çarparsa fırtına olur, top çarparsa takla atılır, suya basılırsa ıslanılır; oyun devam eder.</li>
-          <li>Üfleme hem yüzden (dudak büzme, yanak şişirme) hem mikrofondan algılanır. Mikrofon izni isteğe bağlıdır.</li>
-          <li>Görüntü cihazdan dışarı gönderilmez; hareket algılama tarayıcı içinde çalışır.</li>
-          <li><b>Koşu Yolu</b>nda çocuk bir adım sağa/sola giderek ya da gövdesini sağa/sola eğerek şerit değiştirir. Ayar ekranında yolun ortasında dik durmalı.</li>
-          <li><b>Yıldızlar</b> 2 puan: alçaktakiler üstünden geçince, yüksektekiler zıplayınca ya da eller başın üstüne uzatılınca yakalanır. Rengi Giydir ekranından seçilir.</li>
-          <li>Klavye: ↓ eğil, ↑ / boşluk zıpla, → tekme (Koşu Yolu'nda ← → şerit, K tekme), B üfle, R uzan, P mola.</li>
+          <li data-i18n>Telefonu/tableti <b>yatay</b> ve bel hizasında sabitleyin, ön kamera çocuğa baksın.</li>
+          <li data-i18n>Çocuk kameradan <b>2–3 adım</b> uzakta durmalı; başından dizlerine kadar görünmesi yeterli.</li>
+          <li data-i18n>Oyunda kaybetmek yok: bulut çarparsa fırtına olur, top çarparsa takla atılır, suya basılırsa ıslanılır; oyun devam eder.</li>
+          <li data-i18n>Hareketler: eğil, zıpla, tekme at, üfle, ellerini uzat, alkışla (balon), kollarını aç (uç), çömelip zıpla (kurbağa), tek ayak üstünde dur.</li>
+          <li data-i18n>Görüntü ve ses cihazdan dışarı gönderilmez; hareket algılama tarayıcı içinde çalışır.</li>
+          <li data-i18n>⚙️ düğmesinden ebeveyn ayarları: hassasiyet, tur ve ekran süresi, dil, müzik, öğrenme modu, iki oyuncu.</li>
+          <li data-i18n>Klavye: ↓ eğil, ↑ zıpla, → tekme (Koşu Yolu'nda ← → şerit, K tekme), B üfle, R uzan, C alkış, F uç, T denge, P mola.</li>
         </ul>
       </details>
     </div>
@@ -421,13 +497,74 @@ button:focus-visible { outline: 3px solid #3b2a4a; outline-offset: 2px; }
   <!-- Giydirme ekranı -->
   <div id="wardrobeScreen" class="overlay hidden">
     <div class="panel wardrobe">
-      <h2>👕 Giydir</h2>
+      <div class="top-row">
+        <h2 data-i18n>👕 Giydir</h2>
+        <span id="wardrobeBank" class="bank">⭐ 0</span>
+      </div>
       <div id="wardrobeTabs" class="tabs"></div>
       <div class="w-body">
-        <canvas id="wardrobePreview" aria-label="Karakter önizlemesi"></canvas>
+        <canvas id="wardrobePreview" aria-label="Karakter önizlemesi" data-i18n-label></canvas>
         <div id="wardrobeOptions" class="w-options"></div>
       </div>
-      <button id="btnWardrobeDone" class="big">✔️ Tamam</button>
+      <p id="wardrobeMsg" class="w-msg hidden" role="status"></p>
+      <button id="btnWardrobeDone" class="big" data-i18n>✔️ Tamam</button>
+    </div>
+  </div>
+
+  <!-- Ebeveyn ayarları -->
+  <div id="parentScreen" class="overlay hidden">
+    <div class="panel wardrobe">
+      <h2 data-i18n>⚙️ Ebeveyn ayarları</h2>
+      <div id="parentBody" class="w-options parent-body"></div>
+      <button id="btnParentDone" class="big" data-i18n>✔️ Tamam</button>
+    </div>
+  </div>
+
+  <!-- Ebeveyn kilidi -->
+  <div id="gateScreen" class="overlay hidden gate">
+    <div class="panel">
+      <h2 data-i18n>👨‍👩‍👧 Ebeveyn kontrolü</h2>
+      <p class="lead" data-i18n>Devam etmek için soruyu yanıtlayın:</p>
+      <p id="gateQ" class="gate-q">3 + 4 = ?</p>
+      <div id="gateAnswers" class="choices gate-answers"></div>
+      <button id="btnGateCancel" class="small" data-i18n>Vazgeç</button>
+    </div>
+  </div>
+
+  <!-- Isınma / soğuma -->
+  <div id="routineScreen" class="overlay hidden routine">
+    <div class="panel routine-panel">
+      <h2 id="routineTitle">🤸</h2>
+      <p id="routineText" class="routine-text"></p>
+      <div class="bar"><div id="routineBar"></div></div>
+      <p id="routineDots" class="routine-dots"></p>
+      <button id="btnRoutineSkip" class="small" data-i18n>Atla ⏭</button>
+    </div>
+  </div>
+
+  <!-- Tur sonu sertifikası -->
+  <div id="certScreen" class="overlay hidden">
+    <div class="panel cert">
+      <canvas id="certCanvas" aria-label="Sertifika" data-i18n-label></canvas>
+      <p id="certRest" class="note hidden" data-i18n>😴 Bugünlük oyun süresi doldu. Yarın yine oynarız!</p>
+      <div class="btn-row">
+        <button id="btnCertSave" class="big dress" data-i18n>💾 Kaydet</button>
+        <button id="btnCertAgain" class="big" data-i18n>🔁 Tekrar oyna</button>
+        <button id="btnCertMenu" class="big alt" data-i18n>🏠 Ana Menü</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Günlük süre doldu -->
+  <div id="restScreen" class="overlay hidden">
+    <div class="panel">
+      <h2 data-i18n>😴 Hadi dinlenelim</h2>
+      <p class="lead" data-i18n>Bugünlük yeterince oynadık. Yarın yine görüşürüz!</p>
+      <p id="restUsed" class="note"></p>
+      <div class="btn-row">
+        <button id="btnRestMenu" class="big" data-i18n>🏠 Ana Menü</button>
+        <button id="btnRestMore" class="big alt" data-i18n>👨‍👩‍👧 Ebeveyn: +10 dk</button>
+      </div>
     </div>
   </div>
 
@@ -435,36 +572,454 @@ button:focus-visible { outline: 3px solid #3b2a4a; outline-offset: 2px; }
   <div id="calibScreen" class="overlay hidden">
     <div class="panel">
       <div id="calibIcon">🧍‍♀️</div>
-      <h2 id="calibTitle">Hazırlanıyoruz…</h2>
+      <h2 id="calibTitle" data-i18n>Hazırlanıyoruz…</h2>
       <p id="calibText"></p>
       <div class="bar"><div id="calibBar"></div></div>
       <div id="camControls" class="cam-controls">
-        <label>📷 <select id="camSelect" aria-label="Kamera seçimi"></select></label>
-        <label id="zoomWrap" class="hidden">🔍 <input id="zoomRange" type="range" aria-label="Yakınlaştırma"> <span id="zoomVal"></span></label>
+        <label>📷 <select id="camSelect" aria-label="Kamera seçimi" data-i18n-label></select></label>
+        <label id="zoomWrap" class="hidden">🔍 <input id="zoomRange" type="range" aria-label="Yakınlaştırma" data-i18n-label> <span id="zoomVal"></span></label>
       </div>
-      <button id="btnCalibCancel" class="small">Vazgeç</button>
+      <button id="btnCalibCancel" class="small" data-i18n>Vazgeç</button>
     </div>
   </div>
 
   <!-- Mola ekranı -->
   <div id="pauseScreen" class="overlay hidden">
     <div class="panel">
-      <h2>☕ Mola</h2>
-      <p class="lead">Toplam <b id="pauseScore">0</b> yıldız topladın!</p>
+      <h2 data-i18n>☕ Mola</h2>
+      <p class="lead"><span data-i18n>Puanın:</span> <b id="pauseScore">0</b></p>
       <div class="btn-row">
-        <button id="btnResume" class="big">▶️ Devam</button>
-        <button id="btnMenu" class="big alt">🏠 Ana Menü</button>
+        <button id="btnResume" class="big" data-i18n>▶️ Devam</button>
+        <button id="btnMenu" class="big alt" data-i18n>🏠 Ana Menü</button>
       </div>
     </div>
   </div>
 
+  <script>
+// Dil desteği (Türkçe / İngilizce). Kaynak metinler Türkçe yazılır; t('…') İngilizce
+// seçiliyse sözlükteki karşılığı döndürür. {ad} biçimindeki yer tutucular doldurulur.
+window.I18N = (() => {
+  let lang = 'tr';
+  const EN = {}; // i18n-en.js doldurur
+
+  function t(tr, params) {
+    let s = lang === 'en' && EN[tr] != null ? EN[tr] : tr;
+    if (params) for (const k in params) s = s.split('{' + k + '}').join(params[k]);
+    return s;
+  }
+
+  // HTML'de data-i18n taşıyan öğeler: ilk Türkçe içerik saklanır, dile göre değiştirilir
+  function applyDom(root = document) {
+    root.querySelectorAll('[data-i18n]').forEach(el => {
+      if (el.dataset.tr == null) el.dataset.tr = el.innerHTML.trim();
+      el.innerHTML = t(el.dataset.tr);
+    });
+    root.querySelectorAll('[data-i18n-label]').forEach(el => {
+      if (el.dataset.trLabel == null) el.dataset.trLabel = el.getAttribute('aria-label') || '';
+      el.setAttribute('aria-label', t(el.dataset.trLabel));
+    });
+    document.documentElement.lang = lang;
+  }
+
+  return {
+    t,
+    EN,
+    applyDom,
+    get lang() { return lang; },
+    set(l) { lang = l === 'en' ? 'en' : 'tr'; applyDom(); },
+    get speechLang() { return lang === 'en' ? 'en-US' : 'tr-TR'; },
+  };
+})();
+window.t = window.I18N.t;
+</script>
+  <script>
+// İngilizce sözlük: Türkçe kaynak metin → İngilizce. (tr_en.py ile üretilir)
+Object.assign(window.I18N.EN, {
+ "🐸 Kurbağa zıplaması! +1": "🐸 Frog jump! +1",
+ "Patladı! 🎈 +1": "Pop! 🎈 +1",
+ "Bulutu uçurdun!": "You blew the cloud away!",
+ "{x} sayısını yakala!": "Catch number {x}!",
+ "{x} harfini yakala!": "Catch the letter {x}!",
+ "{x} yıldızı yakala!": "Catch the {x} star!",
+ "✔️ Doğru! +3": "✔️ Correct! +3",
+ "Doğru! {x}!": "Correct! {x}!",
+ "Bu {x} 🙂 +1": "That's {x} 🙂 +1",
+ "Bu {x}. Biz {y} arıyorduk.": "That's {x}. We were looking for {y}.",
+ "Kayıp {acc} bulmaya gidiyoruz!": "Let's go find the lost {acc}!",
+ "Hazır mısın? Başlıyoruz!": "Ready? Let's go!",
+ "🤸 Isınma zamanı!": "🤸 Warm-up time!",
+ "🧘 Soğuma zamanı": "🧘 Cool-down time",
+ "Kayıp {name} geliyor! 👀": "The lost {name} is coming! 👀",
+ "Bak! Kayıp {name} geliyor!": "Look! The lost {name} is coming!",
+ "Buldun! {name} çok mutlu!": "You found it! The {name} is so happy!",
+ "Tebrikler! {n} puan topladın!": "Congratulations! You scored {n} points!",
+ "🏅 Süper Hareket Sertifikası": "🏅 Super Mover Certificate",
+ "Süper Kahraman": "Super Hero",
+ "Kayıp {name} buldu ve {n} puan topladı!": "found the lost {name} and scored {n} points!",
+ "{n} puan topladı!": "scored {n} points!",
+ "Yıldız": "Stars",
+ "Geçilen engel": "Obstacles passed",
+ "Balon": "Balloons",
+ "Kurbağa zıplaması": "Frog jumps",
+ "Denge": "Balance",
+ "Doğru cevap": "Correct answers",
+ "puan": "points",
+ "Bugün {n} dakika oynandı.": "Played {n} minutes today.",
+ "geniş açı": "wide angle",
+ "Kameraya bak ve dik dur.": "Look at the camera and stand tall.",
+ "Hazırlanıyoruz…": "Getting ready…",
+ "Mikrofon açılıyor… (bulutu üflemek için)": "Turning on the microphone… (to blow the clouds)",
+ "Kamera izni verilmedi. Adres çubuğundaki kamera simgesinden izin verip tekrar deneyin.": "Camera permission was denied. Allow it from the camera icon in the address bar and try again.",
+ "Bu cihazda kamera bulunamadı. Kameranın takılı ve açık olduğundan emin olun (Windows: Ayarlar → Gizlilik → Kamera).": "No camera was found on this device. Make sure the camera is connected and turned on (Windows: Settings → Privacy → Camera).",
+ "Kamera başka bir uygulama tarafından kullanılıyor (Zoom, Teams, Skype vb.). O uygulamayı kapatıp tekrar deneyin.": "The camera is being used by another app (Zoom, Teams, Skype…). Close that app and try again.",
+ "Kamera başlatılamadı: ": "Could not start the camera: ",
+ "İsterseniz \"Dokunarak Oyna\" ile oynayabilirsiniz.": "You can play with \"Touch Play\" instead.",
+ "⭐ Kumbara: {n}": "⭐ Piggy bank: {n}",
+ "{n} puan! 🎉": "{n} points! 🎉",
+ "Harikasın! {n} puan topladın!": "You're amazing! You have {n} points!",
+ "Kar fırtınası! ❄️": "Snowstorm! ❄️",
+ "Fırtına! ⛈️": "Storm! ⛈️",
+ "Süper eğildin!": "Great duck!",
+ "Süper vuruş!": "Great kick!",
+ "Takla! 🤸": "Tumble! 🤸",
+ "Harika zıpladın!": "Great jump!",
+ "Pof! Karlandık ❄️": "Poof! Snowy! ❄️",
+ "Şlap! Islandık 💦": "Splash! All wet 💦",
+ "Tek ayak üstünde dur! Leylek gibi!": "Stand on one leg! Like a stork!",
+ "🦩 Harika denge! +3": "🦩 Great balance! +3",
+ "Harika denge!": "Great balance!",
+ "Sonra yine deneriz 🙂": "We'll try again later 🙂",
+ "2. oyuncu katıldı! 👋": "Player 2 joined! 👋",
+ "Seni göremiyorum": "I can't see you",
+ "Kameradan geri çekil. Başından dizlerine kadar görünmen yeterli. Sığmıyorsan aşağıdan geniş açılı kamerayı seç.": "Step back from the camera. Head to knees is enough. If you don't fit, pick the wide-angle camera below.",
+ "Harika! Kıpırdamadan dur…": "Great! Hold still…",
+ "İki oyuncu: yan yana durun, ikiniz de dik durun. 2. oyuncu sonradan da katılabilir.": "Two players: stand side by side and stand tall. Player 2 can also join later.",
+ "Kollarını yanına koy ve dik dur.": "Put your arms down and stand tall.",
+ "🦩 Tek ayak üstünde dur!": "🦩 Stand on one leg!",
+ "Seni göremiyorum 👀 Kameraya gel!": "I can't see you 👀 Come back to the camera!",
+ "BAŞLA!": "GO!",
+ "…": "…",
+ "Çocuğun adı (sertifikada yazar)": "Child's name (shown on the certificate)",
+ "Örn. Elif": "e.g. Emma",
+ "Bir hareket zor algılanıyorsa sağa, kendiliğinden tetikleniyorsa sola çekin.": "If a move is hard to detect, slide right; if it triggers by itself, slide left.",
+ "Az": "Low",
+ "Çok": "High",
+ "Normal": "Normal",
+ "Hassasiyetleri sıfırla": "Reset sensitivity",
+ "Kumbara: {bank} yıldız · Oynanan tur: {r} · En yüksek puan: {b}": "Piggy bank: {bank} stars · Rounds played: {r} · Best score: {b}",
+ "Gizlilik politikası": "Privacy policy",
+ "Alkış 👏": "Clap 👏",
+ "Zıpladı ⬆️": "Jumped ⬆️",
+ "Tekme 🦶": "Kick 🦶",
+ "Üfledi 💨": "Blew 💨",
+ "Görünmüyor 👀": "Not visible 👀",
+ "Dik dur 🧍": "Stand tall 🧍",
+ "Eğildi ⬇️": "Ducking ⬇️",
+ "Kanatlar açık 🕊️": "Wings open 🕊️",
+ "Uzandı 🙌": "Reaching 🙌",
+ "Tek ayak 🦩": "One leg 🦩",
+ "Sağa eğildi ↗️": "Leaning right ↗️",
+ "↖️ Sola eğildi": "↖️ Leaning left",
+ "Sağda ➡️": "Right ➡️",
+ "⬅️ Solda": "⬅️ Left",
+ "Ayakta 🧍": "Standing 🧍",
+ "Bu tarayıcı kameraya erişemiyor. Sayfayı https:// ya da localhost üzerinden açın.": "This browser can't access the camera. Open the page via https:// or localhost.",
+ "Kamera açılıyor…": "Opening the camera…",
+ "Hareket algılayıcı yükleniyor… (ilk seferde biraz sürebilir)": "Loading the motion detector… (may take a moment the first time)",
+ "Yüz algılayıcı yükleniyor…": "Loading the face detector…",
+ "Kamera": "Camera",
+ "Yeni ödül açıldı! 🎉": "New reward unlocked! 🎉",
+ "{n} yıldız daha topla! ⭐": "Collect {n} more stars! ⭐",
+ "{icon} {name} kıyafetleri": "{icon} {name} clothes",
+ "🏆 Ödüller (kumbaradaki yıldızlarla)": "🏆 Rewards (with stars from your piggy bank)",
+ "👑 Taç": "👑 Crown",
+ "Yıldız rengi": "Star color",
+ "🙂 Ten ve saç": "🙂 Skin and hair",
+ "Kollarını yukarı uzat! 🙌": "Reach your arms up high! 🙌",
+ "Sola eğil ↖️": "Lean to the left ↖️",
+ "Sağa eğil ↗️": "Lean to the right ↗️",
+ "Yerinde zıpla! ⬆️": "Jump in place! ⬆️",
+ "Çömel ve kalk ⬇️": "Squat down and up ⬇️",
+ "Kollarını aç, kuş ol 🕊️": "Open your arms, be a bird 🕊️",
+ "Derin nefes al… 🌬️": "Take a deep breath… 🌬️",
+ "Kollarını yavaşça aç 🕊️": "Slowly open your arms 🕊️",
+ "Kendine sarıl 🤗": "Give yourself a hug 🤗",
+ "Yavaşça yere dokun 🙇": "Slowly touch the floor 🙇",
+ "☁️ EĞİL ⬇️ ya da ÜFLE 💨": "☁️ DUCK ⬇️ or BLOW 💨",
+ "Bulut geliyor! Eğil ya da üfle!": "A cloud is coming! Duck or blow!",
+ "⚽ TOPA VUR! 🦶": "⚽ KICK THE BALL! 🦶",
+ "Top geliyor, vur!": "Here comes the ball, kick it!",
+ "💧 ZIPLA! ⬆️": "💧 JUMP! ⬆️",
+ "Su birikintisi! Zıpla!": "A puddle! Jump!",
+ "❄️ ZIPLA! ⬆️": "❄️ JUMP! ⬆️",
+ "Kar yığını! Zıpla!": "A snow pile! Jump!",
+ "⬅️ KENARA GEÇ ➡️": "⬅️ MOVE ASIDE ➡️",
+ "Önünde engel var! Sağa ya da sola geç!": "Something's ahead! Move left or right!",
+ "⭐ ZIPLA ⬆️ ya da UZAN 🙌": "⭐ JUMP ⬆️ or REACH 🙌",
+ "Yıldız! Zıpla ya da uzan!": "A star! Jump or reach!",
+ "🎈 ALKIŞLA! 👏": "🎈 CLAP! 👏",
+ "Balon geliyor! Alkışla!": "A balloon! Clap your hands!",
+ "🕊️ KOLLARINI AÇ, UÇ!": "🕊️ OPEN YOUR ARMS, FLY!",
+ "Kollarını aç ve kuş gibi uç!": "Open your arms and fly like a bird!",
+ "Kırmızı": "Red",
+ "Mavi": "Blue",
+ "Sarı": "Yellow",
+ "Yeşil": "Green",
+ "Mor": "Purple",
+ "Turuncu": "Orange",
+ "Pembe": "Pink",
+ "Çocuk": "Child",
+ "Ten": "Skin",
+ "Saç": "Hair",
+ "Yağmurluk": "Raincoat",
+ "Pantolon": "Trousers",
+ "Çizme": "Boots",
+ "Tişört": "T-shirt",
+ "Şort": "Shorts",
+ "Şapka": "Hat",
+ "Şapka rengi": "Hat color",
+ "Güneş gözlüğü": "Sunglasses",
+ "Kazak": "Sweater",
+ "Bere": "Beanie",
+ "Bere rengi": "Beanie color",
+ "Mont": "Coat",
+ "Atkı": "Scarf",
+ "👧 Kız": "👧 Girl",
+ "👦 Erkek": "👦 Boy",
+ "Yok": "None",
+ "👒 Hasır": "👒 Straw hat",
+ "🧢 Kasket": "🧢 Cap",
+ "🕶️ Var": "🕶️ On",
+ "Var": "On",
+ "İlkbahar": "Spring",
+ "Yaz": "Summer",
+ "Sonbahar": "Autumn",
+ "Kış": "Winter",
+ "Eğilme ⬇️": "Duck ⬇️",
+ "Zıplama ⬆️": "Jump ⬆️",
+ "Uzanma 🙌": "Reach 🙌",
+ "Yana adım ↔️": "Side step ↔️",
+ "Yana eğilme ↖️↗️": "Side lean ↖️↗️",
+ "Kolları açma 🕊️": "Arms open 🕊️",
+ "Üfleme 💨": "Blow 💨",
+ "🇹🇷 Türkçe": "🇹🇷 Türkçe",
+ "🇬🇧 English": "🇬🇧 English",
+ "2 dk": "2 min",
+ "3 dk": "3 min",
+ "5 dk": "5 min",
+ "Sonsuz": "Endless",
+ "Kapalı": "Off",
+ "10 dk": "10 min",
+ "15 dk": "15 min",
+ "20 dk": "20 min",
+ "30 dk": "30 min",
+ "Açık": "On",
+ "🎵 Açık": "🎵 On",
+ "🔢 Sayılar": "🔢 Numbers",
+ "🔤 Harfler": "🔤 Letters",
+ "🎨 Renkler": "🎨 Colors",
+ "👨‍👧 Açık": "👨‍👧 On",
+ "Dil / Language": "Dil / Language",
+ "Tur süresi": "Round length",
+ "Günlük ekran süresi sınırı": "Daily screen time limit",
+ "Isınma ve soğuma hareketleri": "Warm-up and cool-down",
+ "Müzik": "Music",
+ "Öğrenme modu (yıldızlarda)": "Learning mode (on stars)",
+ "İki oyuncu (Yandan + kamera)": "Two players (Side view + camera)",
+ "⏱️ Süre": "⏱️ Time",
+ "🎮 Oyun": "🎮 Game",
+ "🎚️ Hareket hassasiyeti": "🎚️ Movement sensitivity",
+ "⭐ İlerleme": "⭐ Progress",
+ "Sol": "Left",
+ "Eğil": "Duck",
+ "Üfle": "Blow",
+ "Alkış": "Clap",
+ "Uç": "Fly",
+ "Tekme": "Kick",
+ "Uzan": "Reach",
+ "Zıpla": "Jump",
+ "Sağ": "Right",
+ "📲 Uygulama olarak yükle": "📲 Install as app",
+ "☁️ Bulut, Top ve Su Macerası ⚽": "☁️ Cloud, Ball & Puddle Adventure ⚽",
+ "Bulut gelince <b>eğil</b> ya da <b>üfle</b>, top gelince <b>vur</b>, su birikintisinde <b>zıpla</b>!": "When a cloud comes <b>duck</b> or <b>blow</b>, <b>kick</b> the ball, <b>jump</b> over puddles!",
+ "Yandan": "Side view",
+ "platform": "platform",
+ "Koşu Yolu": "Running Road",
+ "3 şerit": "3 lanes",
+ "Hız:": "Speed:",
+ "🐢 Yavaş": "🐢 Slow",
+ "🐇 Orta": "🐇 Medium",
+ "🚀 Hızlı": "🚀 Fast",
+ "👕 Giydir": "👕 Dress up",
+ "📷 Kamerayla Oyna": "📷 Camera Play",
+ "👆 Dokunarak Oyna": "👆 Touch Play",
+ "Ebeveyn için notlar": "Notes for parents",
+ "Telefonu/tableti <b>yatay</b> ve bel hizasında sabitleyin, ön kamera çocuğa baksın.": "Place the phone/tablet <b>landscape</b> at waist height with the front camera facing the child.",
+ "Çocuk kameradan <b>2–3 adım</b> uzakta durmalı; başından dizlerine kadar görünmesi yeterli.": "The child should stand <b>2–3 steps</b> from the camera; head to knees visible is enough.",
+ "Oyunda kaybetmek yok: bulut çarparsa fırtına olur, top çarparsa takla atılır, suya basılırsa ıslanılır; oyun devam eder.": "Nobody loses: a cloud makes a storm, the ball causes a tumble, a puddle makes you wet — and the game goes on.",
+ "Hareketler: eğil, zıpla, tekme at, üfle, ellerini uzat, alkışla (balon), kollarını aç (uç), çömelip zıpla (kurbağa), tek ayak üstünde dur.": "Moves: duck, jump, kick, blow, reach up, clap (balloons), open arms (fly), squat-and-jump (frog), stand on one leg.",
+ "Görüntü ve ses cihazdan dışarı gönderilmez; hareket algılama tarayıcı içinde çalışır.": "Video and sound never leave the device; motion detection runs inside the browser.",
+ "⚙️ düğmesinden ebeveyn ayarları: hassasiyet, tur ve ekran süresi, dil, müzik, öğrenme modu, iki oyuncu.": "Parent settings via the ⚙️ button: sensitivity, round and screen time, language, music, learning mode, two players.",
+ "Klavye: ↓ eğil, ↑ zıpla, → tekme (Koşu Yolu'nda ← → şerit, K tekme), B üfle, R uzan, C alkış, F uç, T denge, P mola.": "Keyboard: ↓ duck, ↑ jump, → kick (Running Road: ← → lanes, K kick), B blow, R reach, C clap, F fly, T balance, P pause.",
+ "✔️ Tamam": "✔️ Done",
+ "⚙️ Ebeveyn ayarları": "⚙️ Parent settings",
+ "👨‍👩‍👧 Ebeveyn kontrolü": "👨‍👩‍👧 Parent check",
+ "Devam etmek için soruyu yanıtlayın:": "Answer the question to continue:",
+ "Vazgeç": "Cancel",
+ "Atla ⏭": "Skip ⏭",
+ "😴 Bugünlük oyun süresi doldu. Yarın yine oynarız!": "😴 Today's play time is up. Let's play again tomorrow!",
+ "💾 Kaydet": "💾 Save",
+ "🔁 Tekrar oyna": "🔁 Play again",
+ "🏠 Ana Menü": "🏠 Main menu",
+ "😴 Hadi dinlenelim": "😴 Time to rest",
+ "Bugünlük yeterince oynadık. Yarın yine görüşürüz!": "We played enough for today. See you tomorrow!",
+ "👨‍👩‍👧 Ebeveyn: +10 dk": "👨‍👩‍👧 Parent: +10 min",
+ "☕ Mola": "☕ Break",
+ "Puanın:": "Your score:",
+ "▶️ Devam": "▶️ Continue",
+ "Ses": "Sound",
+ "Yeniden ayarla": "Recalibrate",
+ "Mola": "Pause",
+ "Ebeveyn ayarları": "Parent settings",
+ "Oyun tarzı": "Game style",
+ "Mevsim": "Season",
+ "Oyun hızı": "Game speed",
+ "Karakter önizlemesi": "Character preview",
+ "Sertifika": "Certificate",
+ "Kamera seçimi": "Camera selection",
+ "Yakınlaştırma": "Zoom"
+});
+</script>
+  <script>
+// Ebeveyn ayarları, ilerleme (yıldız kumbarası, açılan ödüller, günlük oyun süresi)
+// ve ebeveyn kilidi (basit toplama sorusu). Hepsi cihazda saklanır.
+window.Settings = (() => {
+  const KEY = 'bkm.settings.v1';
+  const DEF = {
+    // hareket hassasiyeti: 1 = normal, 1.5 = çok hassas (küçük hareket yeter), 0.6 = az hassas
+    sens: { duck: 1, jump: 1, kick: 1, lane: 1, lean: 1, reach: 1, blow: 1, clap: 1, open: 1, balance: 1 },
+    roundMin: 3,      // tur süresi (dakika); 0 = sonsuz
+    dailyMin: 0,      // günlük ekran süresi sınırı (dakika); 0 = kapalı
+    music: true,
+    lang: 'tr',
+    learn: 'off',     // off | numbers | letters | colors
+    twoPlayer: false, // yandan modda kamera ile iki kişi
+    warmup: true,     // tur öncesi ısınma, sonrası soğuma
+    childName: '',
+  };
+  let data = JSON.parse(JSON.stringify(DEF));
+  try {
+    const saved = JSON.parse(localStorage.getItem(KEY) || 'null');
+    if (saved) { Object.assign(data, saved); data.sens = Object.assign({}, DEF.sens, saved.sens || {}); }
+  } catch (e) { /* varsayılanlar */ }
+  const listeners = [];
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) { /* yoksay */ } }
+  return {
+    DEF,
+    get: () => data,
+    set(patch) {
+      Object.assign(data, patch);
+      if (patch.sens) data.sens = Object.assign({}, data.sens, patch.sens);
+      save();
+      listeners.forEach(fn => fn(data));
+    },
+    onChange(fn) { listeners.push(fn); },
+  };
+})();
+
+window.Progress = (() => {
+  const KEY = 'bkm.progress.v1';
+  let p = { bank: 0, unlocked: [], rounds: 0, best: 0, day: '', todaySec: 0, bonusMin: 0 };
+  try { Object.assign(p, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { /* yoksay */ }
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(p)); } catch (e) { /* yoksay */ } };
+  const today = () => new Date().toISOString().slice(0, 10);
+  function rollDay() {
+    if (p.day !== today()) { p.day = today(); p.todaySec = 0; p.bonusMin = 0; save(); }
+  }
+
+  // Kumbaradaki yıldızlarla açılan ödüller: anahtar "alan:değer"
+  const PRICES = {
+    'crown:true': 50,
+    'starColor:rainbow': 30,
+    'starColor:#ff5fa2': 10, 'starColor:#4cb3ff': 10, 'starColor:#9b5de5': 10,
+    'starColor:#6bd66b': 10, 'starColor:#ff4d4d': 10, 'starColor:#ffffff': 15,
+    'summer.hat:cap': 15,
+    'summer.glasses:true': 20,
+    'autumn.beanie:true': 15,
+  };
+
+  let saveT = 0;
+  return {
+    PRICES,
+    get bank() { return p.bank; },
+    get rounds() { return p.rounds; },
+    get best() { return p.best; },
+    price(id) { return PRICES[id] || 0; },
+    isUnlocked(id) { return !PRICES[id] || p.unlocked.includes(id); },
+    buy(id) {
+      const c = PRICES[id] || 0;
+      if (this.isUnlocked(id)) return true;
+      if (p.bank < c) return false;
+      p.bank -= c;
+      p.unlocked.push(id);
+      save();
+      return true;
+    },
+    addBank(n) { p.bank += Math.max(0, Math.round(n)); save(); },
+    roundDone(score) { p.rounds++; p.best = Math.max(p.best, score); save(); },
+    // günlük süre
+    addPlay(dt) {
+      rollDay();
+      p.todaySec += dt;
+      saveT += dt;
+      if (saveT > 5) { saveT = 0; save(); }
+    },
+    todayMin() { rollDay(); return p.todaySec / 60; },
+    limitReached(limitMin) { rollDay(); return limitMin > 0 && p.todaySec / 60 >= limitMin + p.bonusMin; },
+    addBonus(min) { rollDay(); p.bonusMin += min; save(); },
+  };
+})();
+
+// Ebeveyn kilidi: çocuğun yanlışlıkla ayarlara girmemesi için basit toplama sorusu
+window.ParentGate = (() => {
+  const $ = id => document.getElementById(id);
+  let onPass = null;
+  function ask(cb) {
+    onPass = cb;
+    const a = 3 + Math.floor(Math.random() * 7), b = 2 + Math.floor(Math.random() * 7);
+    const ans = a + b;
+    $('gateQ').textContent = `${a} + ${b} = ?`;
+    const opts = new Set([ans]);
+    while (opts.size < 4) opts.add(ans + Math.floor(Math.random() * 9) - 4 || ans + 5);
+    const box = $('gateAnswers');
+    box.innerHTML = '';
+    [...opts].sort(() => Math.random() - 0.5).forEach(v => {
+      const btn = document.createElement('button');
+      btn.className = 'ch';
+      btn.textContent = v;
+      btn.addEventListener('click', () => {
+        if (v === ans) { close(); const f = onPass; onPass = null; if (f) f(); }
+        else { $('gateQ').classList.remove('shake'); void $('gateQ').offsetWidth; $('gateQ').classList.add('shake'); }
+      });
+      box.appendChild(btn);
+    });
+    $('gateScreen').classList.remove('hidden');
+  }
+  function close() { $('gateScreen').classList.add('hidden'); }
+  document.addEventListener('DOMContentLoaded', () => {
+    const c = $('btnGateCancel');
+    if (c) c.addEventListener('click', () => { onPass = null; close(); });
+  });
+  return { ask, close };
+})();
+</script>
   <script>
 // Basit ses efektleri (WebAudio ile üretilir, dosya gerekmez) + Türkçe sesli yönlendirme.
 window.Sound = (() => {
   let ac = null;
   let master = null;
   let muted = false;
-  let trVoice = null;
+  let trVoice = null, enVoice = null;
   let busyUntil = 0; // efekt çalarken mikrofon üfleme sanmasın
 
   function ensure() {
@@ -523,6 +1078,7 @@ window.Sound = (() => {
     if (!('speechSynthesis' in window)) return;
     const voices = speechSynthesis.getVoices();
     trVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith('tr')) || null;
+    enVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith('en')) || null;
   }
   if ('speechSynthesis' in window) {
     pickVoice();
@@ -534,8 +1090,10 @@ window.Sound = (() => {
     try {
       speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(text);
-      u.lang = 'tr-TR';
-      if (trVoice) u.voice = trVoice;
+      const en = window.I18N && I18N.lang === 'en';
+      u.lang = en ? 'en-US' : 'tr-TR';
+      const voice = en ? enVoice : trVoice;
+      if (voice) u.voice = voice;
       u.rate = 1.0;
       u.pitch = 1.25;
       speechSynthesis.speak(u);
@@ -556,6 +1114,10 @@ window.Sound = (() => {
     whoosh() { noise(0.18, 1400, 0.2, 'bandpass'); },
     thunder() { noise(1.4, 180, 0.9, 'lowpass'); noise(0.25, 2000, 0.15, 'highpass'); },
     thump() { tone(150, 0.3, 'sine', 0.5, 0, 50); noise(0.15, 400, 0.3); },
+    breeze() { noise(2.2, 400, 0.06, 'lowpass'); },
+    pop() { tone(900, 0.08, 'square', 0.12, 0, 200); noise(0.12, 2500, 0.3, 'highpass'); },
+    flap() { noise(0.12, 900, 0.12, 'bandpass'); },
+    frog() { tone(220, 0.12, 'square', 0.12, 0, 160); tone(260, 0.12, 'square', 0.12, 0.13, 180); },
     wind() { noise(0.7, 700, 0.35, 'bandpass'); tone(500, 0.6, 'sine', 0.08, 0, 900); },
     kickBall() { tone(220, 0.12, 'square', 0.15, 0, 110); noise(0.08, 1500, 0.4, 'bandpass'); tone(600, 0.3, 'triangle', 0.15, 0.05, 1200); },
     boing() { tone(180, 0.45, 'sine', 0.4, 0, 480); tone(480, 0.3, 'sine', 0.2, 0.25, 180); },
@@ -564,6 +1126,113 @@ window.Sound = (() => {
     beep(high) { tone(high ? 880 : 520, 0.18, 'sine', 0.25); },
     setMuted(m) { muted = m; if (m && 'speechSynthesis' in window) speechSynthesis.cancel(); },
     isMuted() { return muted; },
+  };
+})();
+</script>
+  <script>
+// Arka plan müziği ve mevsim ortam sesleri: WebAudio ile anlık üretilir (dosya yok).
+// Müzik tonludur; mikrofon üfleme algılaması (gürültü arar) bundan etkilenmez.
+window.Music = (() => {
+  const SONGS = {
+    spring: { bpm: 104, root: 60, scale: [0, 2, 4, 7, 9], wave: 'triangle', amb: 'birds' },
+    summer: { bpm: 116, root: 62, scale: [0, 2, 4, 7, 9], wave: 'triangle', amb: 'birds' },
+    autumn: { bpm: 88, root: 57, scale: [0, 3, 5, 7, 10], wave: 'sine', amb: 'wind' },
+    winter: { bpm: 80, root: 67, scale: [0, 2, 4, 7, 9], wave: 'sine', amb: 'bells', bell: true },
+  };
+  let ac = null, out = null, timer = null;
+  let song = SONGS.spring, nextT = 0, step = 0, pos = 5, ambT = 0;
+  let enabled = true;
+  const midi = n => 440 * Math.pow(2, (n - 69) / 12);
+
+  function note(freq, t, dur, vol, type) {
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(freq, t);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(out);
+    o.start(t);
+    o.stop(t + dur + 0.05);
+  }
+
+  function scaleNote(i) {
+    const sc = song.scale, oct = Math.floor(i / sc.length);
+    return song.root + oct * 12 + sc[((i % sc.length) + sc.length) % sc.length];
+  }
+
+  function tick() {
+    if (!ac) return;
+    const muted = Sound.isMuted() || !enabled;
+    const eighth = 60 / song.bpm / 2;
+    while (nextT < ac.currentTime + 0.25) {
+      if (!muted) {
+        // melodi: ölçeğin üstünde küçük adımlarla gezinen sakin bir ezgi
+        if (step % 2 === 0 || Math.random() < 0.35) {
+          pos = Math.max(2, Math.min(11, pos + [-2, -1, -1, 0, 1, 1, 2][Math.floor(Math.random() * 7)]));
+          const f = midi(scaleNote(pos));
+          note(f, nextT, eighth * 1.8, 0.045, song.wave);
+          if (song.bell) note(f * 2, nextT, eighth * 2.5, 0.015, 'sine');
+        }
+        // bas: ölçünün 1. ve 5. sekizliğinde kök ve beşli
+        if (step % 8 === 0) note(midi(song.root - 12), nextT, eighth * 3, 0.05, 'sine');
+        if (step % 8 === 4) note(midi(song.root - 5), nextT, eighth * 3, 0.04, 'sine');
+      }
+      nextT += eighth;
+      step++;
+    }
+    // ortam sesleri: ara sıra
+    ambT -= 0.1;
+    if (ambT <= 0 && !muted) {
+      ambT = 4 + Math.random() * 5;
+      ambience(ac.currentTime + 0.05);
+    }
+  }
+
+  function ambience(t) {
+    if (song.amb === 'birds') {
+      for (let i = 0; i < 3; i++) {
+        const o = ac.createOscillator(), g = ac.createGain();
+        const t0 = t + i * 0.13;
+        o.type = 'sine';
+        o.frequency.setValueAtTime(2200 + Math.random() * 600, t0);
+        o.frequency.exponentialRampToValueAtTime(3400, t0 + 0.08);
+        g.gain.setValueAtTime(0.0001, t0);
+        g.gain.exponentialRampToValueAtTime(0.03, t0 + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.1);
+        o.connect(g).connect(out);
+        o.start(t0);
+        o.stop(t0 + 0.12);
+      }
+    } else if (song.amb === 'bells') {
+      [2093, 2637, 3136].forEach((f, i) => note(f, t + i * 0.09, 0.4, 0.02, 'triangle'));
+    } else if (song.amb === 'wind') {
+      Sound.breeze(); // gürültü tabanlı: mikrofon bu sırada yok sayılır
+    }
+  }
+
+  function ensure() {
+    if (ac) return true;
+    ac = Sound.context();
+    if (!ac) return false;
+    out = ac.createGain();
+    out.gain.value = 0.7;
+    out.connect(ac.destination);
+    return true;
+  }
+
+  return {
+    start(season) {
+      if (!ensure()) return;
+      song = SONGS[season] || SONGS.spring;
+      if (!timer) {
+        nextT = ac.currentTime + 0.1;
+        timer = setInterval(tick, 100);
+      }
+    },
+    setSeason(season) { song = SONGS[season] || SONGS.spring; },
+    stop() { if (timer) clearInterval(timer); timer = null; },
+    setEnabled(v) { enabled = !!v; },
   };
 })();
 </script>
@@ -603,7 +1272,7 @@ window.Stars = (() => {
   }
 
   /** Parlak yıldız: hale, degrade gövde, koyu kenar, parlama ve göz kırpan pırıltı. */
-  function draw(ctx, x, y, r, color, t) {
+  function draw(ctx, x, y, r, color, t, label) {
     const pulse = 1 + Math.sin(t * 5 + x * 0.01) * 0.06;
     r *= pulse;
     const rot = Math.sin(t * 2 + y * 0.01) * 0.15;
@@ -641,6 +1310,18 @@ window.Stars = (() => {
     ctx.fill();
     ctx.fillStyle = 'rgba(255, 255, 255, .85)';
     ctx.beginPath(); ctx.ellipse(x - r * 0.22, y - r * 0.3, r * 0.2, r * 0.09, -0.6, 0, Math.PI * 2); ctx.fill();
+
+    // öğrenme modu: yıldızın üstünde sayı ya da harf
+    if (label != null) {
+      ctx.font = `800 ${Math.round(r * 0.95)}px 'Baloo 2', 'Comic Sans MS', sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.lineWidth = Math.max(2, r * 0.16);
+      ctx.strokeStyle = 'rgba(60, 30, 80, .85)';
+      ctx.strokeText(String(label), x, y + r * 0.08);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillText(String(label), x, y + r * 0.08);
+    }
 
     // pırıltı
     const tw = (Math.sin(t * 7 + x) + 1) / 2;
@@ -709,9 +1390,9 @@ window.Kid = (() => {
   };
 
   const DEFAULT = {
-    gender: 'girl', skin: SKINS[0], hair: HAIRS[0], starColor: 'gold',
+    gender: 'girl', skin: SKINS[0], hair: HAIRS[0], starColor: 'gold', crown: false,
     spring: { coat: '#ffd23f', pants: '#3a5bd9', boots: '#ff4d4d' },
-    summer: { shirt: '#ff5fa2', shorts: '#4cb3ff', hat: 'sun', hatColor: '#ffd23f', glasses: true },
+    summer: { shirt: '#ff5fa2', shorts: '#4cb3ff', hat: 'sun', hatColor: '#ffd23f', glasses: false },
     autumn: { sweater: '#ff9f1c', pants: '#8d6e63', beanie: false, beanieColor: '#9b5de5' },
     winter: { coat: '#9b5de5', beanie: '#ff5fa2', scarf: '#2ec4b6' },
   };
@@ -722,7 +1403,7 @@ window.Kid = (() => {
     try {
       const saved = JSON.parse(localStorage.getItem(KEY) || 'null');
       if (saved) {
-        for (const k of ['gender', 'skin', 'hair', 'starColor']) if (k in saved) look[k] = saved[k];
+        for (const k of ['gender', 'skin', 'hair', 'starColor', 'crown']) if (k in saved) look[k] = saved[k];
         for (const s of ['spring', 'summer', 'autumn', 'winter']) Object.assign(look[s], saved[s] || {});
       }
     } catch (e) { /* kayıt yoksa varsayılan */ }
@@ -741,6 +1422,11 @@ window.Kid = (() => {
 
   // Mevsime göre kıyafet tarifi. Hepsi kapalı: uzun ya da diz boyu alt, kollu üst.
   function outfit(look, season) {
+    const of = outfitBase(look, season);
+    if (look.crown) { of.hat = 'crown'; of.hatColor = '#ffd23f'; }
+    return of;
+  }
+  function outfitBase(look, season) {
     const L = look[season];
     switch (season) {
       case 'spring':
@@ -888,6 +1574,15 @@ window.Kid = (() => {
     else arms = [[-Math.sin(ph) * 0.7, -Math.sin(ph) * 0.7 + 0.5], [Math.sin(ph) * 0.7, Math.sin(ph) * 0.7 + 0.5]];
     if (kickA > 0) arms = [[-1.2 * kickA, -0.8 * kickA], [1.1 * kickA, 1.5 * kickA]];
     if (o.surprise && !air && c < 0.3) arms = [[2.6, 2.4], [2.3, 2.1]];
+    if (o.fly) { // kollar açık, kanat çırpar
+      const f = Math.sin(o.time * 12) * 0.35;
+      arms = [[1.57 + f, 1.57 + f], [-1.57 - f, -1.57 - f]];
+    }
+    if (o.clap) arms = [[1.35, 1.95], [1.25, 2.05]];
+    if (o.oneLeg && !air) { // tek ayak: ön diz kalkık, kollar dengede
+      legs[0] = [1.45, -0.05];
+      arms = [[1.25, 1.35], [-1.2, -1.3]];
+    }
 
     const aY = g.shY + 0.04 * s;
     const topC = shade(of.top, wetK);
@@ -1088,6 +1783,8 @@ window.Kid = (() => {
       ctx.beginPath(); ctx.ellipse(hx, hy - 0.12 * s, hr * 0.85, hr * 0.55, 0, Math.PI, Math.PI * 2); ctx.fill();
       ctx.fillStyle = '#ff5fa2';
       ctx.fillRect(hx - hr * 0.85, hy - 0.12 * s, hr * 1.7, 0.025 * s);
+    } else if (of.hat === 'crown') {
+      crown(hx, hy - hr * 0.95, s);
     } else if (of.hat === 'cap') {
       const hc = of.hatColor;
       ctx.fillStyle = hc;
@@ -1161,6 +1858,10 @@ window.Kid = (() => {
         fy = bottom - kickA * legLen * 0.75;
         fx = hx + 0.02 * s;
       }
+      if (o.oneLeg && !o.air && side === 1) { // tek ayak: diz kalkık
+        fy = bottom - legLen * 0.5;
+        fx = hx + 0.03 * s;
+      }
       if (of.legs === 'shorts') {
         line([hx, hipY, fx, fy], w * 0.85, skin);
         const kx = hx + (fx - hx) * 0.5, ky = hipY + (fy - hipY) * 0.5;
@@ -1214,8 +1915,11 @@ window.Kid = (() => {
     for (const side of [-1, 1]) {
       const sx0 = x + side * 0.12 * s, sy0 = shY + 0.04 * s;
       const swing = Math.sin(ph) * side * 0.05 * s * (1 - c);
-      const hx = up ? x + side * 0.2 * s : x + side * 0.17 * s;
-      const hy = up ? shY - 0.16 * s : shY + 0.24 * s + swing;
+      let hx = up ? x + side * 0.2 * s : x + side * 0.17 * s;
+      let hy = up ? shY - 0.16 * s : shY + 0.24 * s + swing;
+      if (o.fly) { hx = x + side * 0.34 * s; hy = shY + 0.02 * s + Math.sin(o.time * 12) * 0.06 * s; }
+      else if (o.oneLeg) { hx = x + side * 0.3 * s; hy = shY + 0.08 * s; }
+      if (o.clap) { hx = x + side * 0.03 * s; hy = shY + 0.06 * s; }
       const ex = (sx0 + hx) / 2 + side * 0.03 * s, ey = (sy0 + hy) / 2;
       const aw = (of.style === 'puffer' ? 0.075 : 0.062) * s;
       if (of.sleeve === 'short') {
@@ -1274,6 +1978,8 @@ window.Kid = (() => {
       ctx.beginPath(); ctx.ellipse(x, headY - 0.07 * s, headR * 0.85, headR * 0.6, 0, Math.PI, Math.PI * 2); ctx.fill();
       ctx.fillStyle = '#ff5fa2';
       ctx.fillRect(x - headR * 0.85, headY - 0.08 * s, headR * 1.7, 0.025 * s);
+    } else if (of.hat === 'crown') {
+      crown(x, headY - headR * 0.9, s);
     } else if (of.hat === 'cap') {
       ctx.fillStyle = of.hatColor;
       ctx.beginPath(); ctx.arc(x, headY - 0.02 * s, headR * 1.04, Math.PI * 1.02, Math.PI * 1.98); ctx.closePath(); ctx.fill();
@@ -1297,6 +2003,32 @@ window.Kid = (() => {
     }
     ctx.restore();
     return { top: headY - headR, headY, x };
+  }
+
+  // Altın taç (kumbaradan açılan ödül)
+  function crown(cx, by, s) {
+    const w = 0.2 * s, h = 0.12 * s;
+    const g = ctx.createLinearGradient(0, by - h, 0, by);
+    g.addColorStop(0, '#fff3a0');
+    g.addColorStop(1, '#e0a100');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.moveTo(cx - w / 2, by);
+    ctx.lineTo(cx - w / 2, by - h * 0.55);
+    ctx.lineTo(cx - w / 4, by - h * 0.3);
+    ctx.lineTo(cx, by - h);
+    ctx.lineTo(cx + w / 4, by - h * 0.3);
+    ctx.lineTo(cx + w / 2, by - h * 0.55);
+    ctx.lineTo(cx + w / 2, by);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = '#b07800';
+    ctx.lineWidth = 0.008 * s;
+    ctx.stroke();
+    ctx.fillStyle = '#ff4d6d';
+    ctx.beginPath(); circle(cx, by - h * 0.35, 0.018 * s); ctx.fill();
+    ctx.fillStyle = '#4cb3ff';
+    ctx.beginPath(); circle(cx - w * 0.32, by - h * 0.22, 0.012 * s); circle(cx + w * 0.32, by - h * 0.22, 0.012 * s); ctx.fill();
   }
 
   function star(x, y, r, rot) {
@@ -1453,8 +2185,9 @@ window.Seasons = (() => {
 </script>
   <script>
 // Giydirme ekranı: canlı önizleme + mevsim sekmeleri + renk/seçenek düğmeleri.
+// Bazı parçalar yıldız kumbarasıyla açılır (🔒 + fiyat); yeterli yıldız varsa dokununca açılır.
 window.Wardrobe = {
-  create({ getLook, setLook, getSeason, setSeason }) {
+  create({ getLook, setLook, getSeason, setSeason, onBuy }) {
     const $ = id => document.getElementById(id);
     const prev = $('wardrobePreview');
     const pctx = prev.getContext('2d');
@@ -1464,6 +2197,37 @@ window.Wardrobe = {
       fn(look);
       setLook(look);
       render();
+    }
+
+    function say(msg, good) {
+      const el = $('wardrobeMsg');
+      el.textContent = msg;
+      el.classList.toggle('good', !!good);
+      el.classList.remove('hidden');
+      clearTimeout(say.t);
+      say.t = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    // Kilitliyse satın almayı dener; açıksa ya da açıldıysa seçimi uygular
+    function tryPick(lockId, apply) {
+      if (Progress.isUnlocked(lockId)) return apply();
+      const price = Progress.price(lockId);
+      if (Progress.buy(lockId)) {
+        say(t('Yeni ödül açıldı! 🎉'), true);
+        if (onBuy) onBuy();
+        apply();
+      } else {
+        say(t('{n} yıldız daha topla! ⭐', { n: price - Progress.bank }));
+      }
+    }
+
+    function lockBadge(b, lockId) {
+      if (Progress.isUnlocked(lockId)) return;
+      b.classList.add('locked');
+      const tag = document.createElement('span');
+      tag.className = 'lock';
+      tag.textContent = '🔒' + Progress.price(lockId);
+      b.appendChild(tag);
     }
 
     function row(label, content) {
@@ -1476,7 +2240,7 @@ window.Wardrobe = {
       return r;
     }
 
-    function swatches(colors, current, onPick) {
+    function swatches(colors, current, onPick, lockPrefix) {
       const box = document.createElement('div');
       box.className = 'swatches';
       for (const c of colors) {
@@ -1484,48 +2248,53 @@ window.Wardrobe = {
         b.className = 'sw' + (c === current ? ' on' : '');
         b.style.background = colors === Stars.COLORS ? Stars.css(c) : c;
         b.setAttribute('aria-label', c);
-        b.addEventListener('click', () => onPick(c));
+        const lockId = lockPrefix ? `${lockPrefix}:${c}` : null;
+        if (lockId) lockBadge(b, lockId);
+        b.addEventListener('click', () => (lockId ? tryPick(lockId, () => onPick(c)) : onPick(c)));
         box.appendChild(b);
       }
       return box;
     }
 
-    function choices(options, current, onPick) {
+    function choices(options, current, onPick, lockPrefix) {
       const box = document.createElement('div');
       box.className = 'choices';
       for (const [val, text] of options) {
         const b = document.createElement('button');
         b.className = 'ch' + (val === current ? ' on' : '');
-        b.textContent = text;
-        b.addEventListener('click', () => onPick(val));
+        b.textContent = t(text);
+        const lockId = lockPrefix ? `${lockPrefix}:${val}` : null;
+        if (lockId) lockBadge(b, lockId);
+        b.addEventListener('click', () => (lockId ? tryPick(lockId, () => onPick(val)) : onPick(val)));
         box.appendChild(b);
       }
       return box;
     }
 
-    function field(item, obj, apply) {
+    function field(item, obj, apply, lockPrefix) {
       if (item.showIf && !item.showIf(obj)) return null;
-      if (item.type === 'choice') return row(item.label, choices(item.options, obj[item.key], v => apply(item.key, v)));
-      return row(item.label, swatches(item.colors || Kid.CLOTH, obj[item.key], v => apply(item.key, v)));
+      const lp = lockPrefix ? `${lockPrefix}${item.key}` : item.key;
+      if (item.type === 'choice') return row(t(item.label), choices(item.options, obj[item.key], v => apply(item.key, v), lp));
+      return row(t(item.label), swatches(item.colors || Kid.CLOTH, obj[item.key], v => apply(item.key, v), null));
     }
 
     function render() {
       const look = getLook();
       const season = getSeason();
+      $('wardrobeBank').textContent = `⭐ ${Progress.bank}`;
       // mevsim sekmeleri
       const tabs = $('wardrobeTabs');
       tabs.innerHTML = '';
       for (const sn of Seasons.LIST) {
         const b = document.createElement('button');
         b.className = 'tab' + (sn === season ? ' on' : '');
-        b.textContent = `${Seasons.INFO[sn].icon} ${Seasons.INFO[sn].name}`;
+        b.textContent = `${Seasons.INFO[sn].icon} ${t(Seasons.INFO[sn].name)}`;
         b.addEventListener('click', () => { setSeason(sn); render(); });
         tabs.appendChild(b);
       }
-      // seçenekler
+      // seçenekler: çocuk, mevsim kıyafetleri, ödüller, ten ve saç
       const box = $('wardrobeOptions');
       box.innerHTML = '';
-      // sıra: çocuk seçimi, mevsim kıyafetleri, ten ve saç
       const [gender, ...appearance] = Kid.SCHEMA.common;
       const common = item => field(item, look, (k, v) => update(l => { l[k] = v; }));
       const sep = text => {
@@ -1535,15 +2304,16 @@ window.Wardrobe = {
         box.appendChild(d);
       };
       box.appendChild(common(gender));
-      sep(`${Seasons.INFO[season].icon} ${Seasons.INFO[season].name} kıyafetleri`);
+      sep(t('{icon} {name} kıyafetleri', { icon: Seasons.INFO[season].icon, name: t(Seasons.INFO[season].name) }));
       for (const item of Kid.SCHEMA[season]) {
-        const el = field(item, look[season], (k, v) => update(l => { l[season][k] = v; }));
+        const el = field(item, look[season], (k, v) => update(l => { l[season][k] = v; }), `${season}.`);
         if (el) box.appendChild(el);
       }
-      sep('🙂 Ten ve saç');
+      sep(t('🏆 Ödüller (kumbaradaki yıldızlarla)'));
+      box.appendChild(row(t('👑 Taç'), choices([[false, 'Yok'], [true, '👑 Var']], !!look.crown, v => update(l => { l.crown = v; }), 'crown')));
+      box.appendChild(row(t('Yıldız rengi'), swatches(Stars.COLORS, look.starColor || 'gold', v => update(l => { l.starColor = v; }), 'starColor')));
+      sep(t('🙂 Ten ve saç'));
       for (const item of appearance) box.appendChild(common(item));
-      sep('⭐ Yakalanacak yıldızlar');
-      box.appendChild(row('Yıldız rengi', swatches(Stars.COLORS, look.starColor || 'gold', v => update(l => { l.starColor = v; }))));
     }
 
     // Önizleme: seçilen mevsimin renklerinde küçük bir sahne, karakter yerinde koşar
@@ -1579,6 +2349,127 @@ window.Wardrobe = {
 };
 </script>
   <script>
+// Ebeveyn ayarları ekranı (ebeveyn kilidinin arkasında).
+window.Parent = (() => {
+  const $ = id => document.getElementById(id);
+
+  function choiceRow(label, key, options) {
+    const S = Settings.get();
+    const row = document.createElement('div');
+    row.className = 'w-row';
+    const l = document.createElement('div');
+    l.className = 'w-label';
+    l.textContent = t(label);
+    const box = document.createElement('div');
+    box.className = 'choices';
+    for (const [val, text] of options) {
+      const b = document.createElement('button');
+      b.className = 'ch' + (S[key] === val ? ' on' : '');
+      b.textContent = t(text);
+      b.addEventListener('click', () => { Settings.set({ [key]: val }); render(); });
+      box.appendChild(b);
+    }
+    row.append(l, box);
+    return row;
+  }
+
+  function sep(text) {
+    const d = document.createElement('div');
+    d.className = 'w-sep';
+    d.textContent = t(text);
+    return d;
+  }
+
+  const SENS = [
+    ['duck', 'Eğilme ⬇️'], ['jump', 'Zıplama ⬆️'], ['kick', 'Tekme 🦶'], ['reach', 'Uzanma 🙌'],
+    ['lane', 'Yana adım ↔️'], ['lean', 'Yana eğilme ↖️↗️'], ['open', 'Kolları açma 🕊️'],
+    ['clap', 'Alkış 👏'], ['balance', 'Tek ayak 🦩'], ['blow', 'Üfleme 💨'],
+  ];
+
+  function render() {
+    const S = Settings.get();
+    const box = $('parentBody');
+    box.innerHTML = '';
+
+    // çocuğun adı (sertifikada görünür)
+    const nameRow = document.createElement('div');
+    nameRow.className = 'w-row';
+    const nl = document.createElement('label');
+    nl.className = 'w-label';
+    nl.htmlFor = 'childName';
+    nl.textContent = t('Çocuğun adı (sertifikada yazar)');
+    const inp = document.createElement('input');
+    inp.id = 'childName';
+    inp.className = 'text-in';
+    inp.maxLength = 24;
+    inp.value = S.childName || '';
+    inp.placeholder = t('Örn. Elif');
+    inp.addEventListener('change', () => Settings.set({ childName: inp.value.trim() }));
+    nameRow.append(nl, inp);
+    box.appendChild(nameRow);
+
+    box.appendChild(choiceRow('Dil / Language', 'lang', [['tr', '🇹🇷 Türkçe'], ['en', '🇬🇧 English']]));
+    box.appendChild(sep('⏱️ Süre'));
+    box.appendChild(choiceRow('Tur süresi', 'roundMin', [[2, '2 dk'], [3, '3 dk'], [5, '5 dk'], [0, 'Sonsuz']]));
+    box.appendChild(choiceRow('Günlük ekran süresi sınırı', 'dailyMin', [[0, 'Kapalı'], [10, '10 dk'], [15, '15 dk'], [20, '20 dk'], [30, '30 dk']]));
+    const used = document.createElement('p');
+    used.className = 'note';
+    used.textContent = t('Bugün {n} dakika oynandı.', { n: Math.round(Progress.todayMin()) });
+    box.appendChild(used);
+
+    box.appendChild(sep('🎮 Oyun'));
+    box.appendChild(choiceRow('Isınma ve soğuma hareketleri', 'warmup', [[true, 'Açık'], [false, 'Kapalı']]));
+    box.appendChild(choiceRow('Müzik', 'music', [[true, '🎵 Açık'], [false, 'Kapalı']]));
+    box.appendChild(choiceRow('Öğrenme modu (yıldızlarda)', 'learn', [['off', 'Kapalı'], ['numbers', '🔢 Sayılar'], ['letters', '🔤 Harfler'], ['colors', '🎨 Renkler']]));
+    box.appendChild(choiceRow('İki oyuncu (Yandan + kamera)', 'twoPlayer', [[false, 'Kapalı'], [true, '👨‍👧 Açık']]));
+
+    box.appendChild(sep('🎚️ Hareket hassasiyeti'));
+    const hint = document.createElement('p');
+    hint.className = 'note';
+    hint.textContent = t('Bir hareket zor algılanıyorsa sağa, kendiliğinden tetikleniyorsa sola çekin.');
+    box.appendChild(hint);
+    for (const [key, label] of SENS) {
+      const row = document.createElement('div');
+      row.className = 'sens-row';
+      const l = document.createElement('label');
+      l.htmlFor = 'sens-' + key;
+      l.textContent = t(label);
+      const r = document.createElement('input');
+      r.type = 'range';
+      r.id = 'sens-' + key;
+      r.min = '0.6';
+      r.max = '1.6';
+      r.step = '0.1';
+      r.value = String(S.sens[key] || 1);
+      const val = document.createElement('span');
+      const fmt = v => (v < 0.95 ? t('Az') : v > 1.05 ? t('Çok') : t('Normal')) + ` (${Number(v).toFixed(1)})`;
+      val.textContent = fmt(r.value);
+      r.addEventListener('input', () => { val.textContent = fmt(r.value); Settings.set({ sens: { [key]: Number(r.value) } }); });
+      row.append(l, r, val);
+      box.appendChild(row);
+    }
+    const reset = document.createElement('button');
+    reset.className = 'small';
+    reset.textContent = t('Hassasiyetleri sıfırla');
+    reset.addEventListener('click', () => { Settings.set({ sens: { ...Settings.DEF.sens } }); render(); });
+    box.appendChild(reset);
+
+    box.appendChild(sep('⭐ İlerleme'));
+    const prog = document.createElement('p');
+    prog.className = 'note';
+    prog.textContent = t('Kumbara: {bank} yıldız · Oynanan tur: {r} · En yüksek puan: {b}', { bank: Progress.bank, r: Progress.rounds, b: Progress.best });
+    box.appendChild(prog);
+
+    const links = document.createElement('p');
+    links.className = 'note';
+    links.innerHTML = `<a href="privacy.html" target="_blank" rel="noopener">${t('Gizlilik politikası')}</a>`;
+    box.appendChild(links);
+  }
+
+  return { render };
+})();
+</script>
+  <script>
 // Koşu Yolu modu: arkadan bakışlı, 3 şeritli yol (Subway Surfers tarzı).
 // Engeller ileriden gelir: bulut (eğil/üfle), su birikintisi ya da kar yığını (zıpla),
 // top (vur), büyük engel (sağa/sola kaç). Yolda toplanacak meyve ve yıldızlar var.
@@ -1598,7 +2489,8 @@ window.Runner = {
 
     let F = 1, horizon = 0, cx = 0, groundBase = 0;
     let items = [], decos = [];
-    let dist = 0, spawnT = 2, lastKind = '';
+    let dist = 0, spawnT = 2, lastKind = '', spawnN = 0;
+    const BALLOONS = ['#ff4d6d', '#4cb3ff', '#ffd23f', '#6bd66b', '#9b5de5', '#ff9f1c'];
     let laneTarget = 0, laneX = 0;
     let rainT = 0;
 
@@ -1641,7 +2533,28 @@ window.Runner = {
     function spawn(speedF) {
       const myLane = Math.round(laneTarget);
       const anyLane = () => pick([-1, 0, 1]);
-      if (Math.random() < 0.4) {
+      spawnN++;
+      spawnT = rand(2.3, 3.1) / speedF;
+      // öğrenme görevi: üç şeritte üç etiketli yıldız, doğru olanın şeridine geç
+      if (spawnN % 3 === 0) {
+        const task = env.makeTask(3);
+        if (task) {
+          task.options.forEach((opt, i) => items.push({ kind: 'gem', star: true, task, opt, label: opt.label, color: opt.color, lane: i - 1, z: ZMAX, high: false, got: false, gotT: 0, hintTask: i === 0 }));
+          return;
+        }
+      }
+      const r = Math.random();
+      if (r < 0.12) { // balonlar: alkışla patlat
+        const l = Math.random() < 0.7 ? myLane : anyLane();
+        for (let i = 0; i < 2; i++) items.push({ kind: 'balloon', lane: l, z: ZMAX + i * 3, y: rand(1.0, 1.3), color: pick(BALLOONS), state: 'come', hinted: i > 0, y0: 0 });
+        return;
+      }
+      if (r < 0.19) { // yıldız sırası havada: kollarını açıp uç
+        const l = Math.random() < 0.7 ? myLane : anyLane();
+        for (let i = 0; i < 5; i++) items.push({ kind: 'gem', star: true, fly: true, lane: l, z: ZMAX + i * 1.8, high: true, got: false, gotT: 0, hintFly: i === 0 });
+        return;
+      }
+      if (r < 0.5) {
         // sadece toplanacaklar: bir şeritte sıra; yarısı yıldız (2 puan)
         const l = Math.random() < 0.6 ? myLane : anyLane();
         const star = Math.random() < 0.55;
@@ -1660,7 +2573,6 @@ window.Runner = {
           for (let i = 0; i < 3; i++) items.push({ kind: 'gem', star, lane: l2, z: ZMAX + 1 + i * 2.2, high: false, got: false, gotT: 0 });
         }
       }
-      spawnT = rand(2.3, 3.1) / speedF;
     }
 
     // ---------- güncelleme ----------
@@ -1703,14 +2615,22 @@ window.Runner = {
         o.z -= v * dt;
         if (o.kind === 'gem') {
           if (o.got) { o.gotT += dt; continue; }
-          // yüksek yıldız için uyarı (yalnız sıranın ilki)
+          // uyarılar (sıranın ilki)
           if (o.hintStar && o.lane === cur && o.z < HINT_Z && !o.hinted) { o.hinted = true; env.hint('star'); }
+          if (o.hintFly && o.lane === cur && o.z < HINT_Z && !o.hinted) { o.hinted = true; env.hint('fly'); }
+          if (o.hintTask && o.z < HINT_Z + 4 && !o.hinted) { o.hinted = true; env.hint('task', o.task.prompt); }
           // yüksekteki: zıplayarak ya da elleri uzatarak; alçaktaki: üstünden geçince
           if (prevZ > 0.5 && o.z <= 0.5 && o.lane === cur && (!o.high || P.jumpH > 0.3 * env.U || env.reaching())) {
             o.got = true;
             const gx = sx(o.lane * LANE_W, 0), gy = sy(gemY(o), 0);
-            if (o.star) env.catchStar(gx, gy); else env.collect(gx, gy);
+            if (o.star) env.catchStar(gx, gy, o); else env.collect(gx, gy);
           }
+          continue;
+        }
+        if (o.kind === 'balloon') {
+          if (o.state === 'popped') { o.popT = (o.popT || 0) + dt; continue; }
+          if (o.lane === cur && o.z < HINT_Z && !o.hinted) { o.hinted = true; env.hint('balloon'); }
+          if (o.z < -0.3) o.y0 += dt * 1.5; // patlamadı: yükselip gider
           continue;
         }
         if (o.squash > 0) o.squash = Math.max(0, o.squash - dt * 2);
@@ -1732,7 +2652,7 @@ window.Runner = {
         }
         if (prevZ > 0 && o.z <= 0) resolve(o, cur, ps);
       }
-      items = items.filter(o => o.z > -1.2 && o.z < ZMAX + 30 && (o.y || 0) < 8 && !(o.got && o.gotT > 0.6));
+      items = items.filter(o => o.z > -1.2 && o.z < ZMAX + 30 && (o.y || 0) < 8 && !(o.got && o.gotT > 0.6) && !(o.popT > 0.3));
     }
 
     function resolve(o, cur, ps) {
@@ -1781,6 +2701,19 @@ window.Runner = {
         env.burst(ps.x, groundBase, 6, 'dust', ['#d9c7a3', '#c9b48c']);
         env.addText('Hoppala! 🙃', ps.x, textY, '#8a6d3b');
       }
+    }
+
+    // Alkış: bu şeritteki yakın balon patlar
+    function onClap() {
+      const cur = lane();
+      const b = items.filter(o => o.kind === 'balloon' && o.state === 'come' && o.lane === cur && o.z > -0.5 && o.z < 8).sort((a, c) => a.z - c.z)[0];
+      if (!b) return;
+      env.popBalloon(sx(b.lane * LANE_W, b.z), sy(b.y + b.y0, b.z), b.color, () => { b.state = 'popped'; b.popT = 0; });
+    }
+
+    // Görevin diğer yıldızları kaybolur
+    function dropTask(id) {
+      items = items.filter(o => !(o.task && o.task.id === id && !o.got));
     }
 
     // Üfleme: bu şeritteki yaklaşan bulut uçup gider
@@ -1905,9 +2838,14 @@ window.Runner = {
           ctx.fillStyle = 'rgba(0, 0, 0, .12)';
           ctx.beginPath(); ctx.ellipse(x, sy(0, o.z), 0.2 * k, 0.05 * k, 0, 0, Math.PI * 2); ctx.fill();
         }
-        if (o.star) Stars.draw(ctx, x, y, 0.22 * k, env.look.starColor, env.time);
+        if (o.star) Stars.draw(ctx, x, y, (o.task ? 0.28 : 0.22) * k, o.color || env.look.starColor, env.time, o.label);
         else ctx.fillText(GEMS[env.season], x, y);
         ctx.globalAlpha = 1;
+        return;
+      }
+      if (o.kind === 'balloon') {
+        if (o.state === 'popped') return;
+        env.drawBalloon(x, sy(o.y + o.y0, o.z) + Math.sin(env.time * 2 + o.z) * 0.04 * k, 0.2 * k, o.color);
         return;
       }
       if (o.kind === 'cloud') {
@@ -2013,7 +2951,7 @@ window.Runner = {
         air: P.jumpH > 0.5 && P.flipT <= 0, flipK: P.flipT > 0 ? 1 - P.flipT / env.FLIP_DUR : -1,
         // şerit değiştirirken gidilen yöne doğru yatar
         wobble: (P.wobbleT > 0 ? Math.sin(P.wobbleT * 25) * 0.15 * (P.wobbleT / 0.8) : 0) + Math.max(-0.3, Math.min(0.3, (laneTarget - laneX) * 0.35)),
-        wetK: Math.min(1, P.wetT), snowy: P.snowT > 0, reach: env.reaching(),
+        wetK: Math.min(1, P.wetT), snowy: P.snowT > 0, reach: env.reaching(), ...env.poseFlags(),
         look: env.look, season: env.season, time: env.time, shadowY: groundBase,
       });
     }
@@ -2030,97 +2968,260 @@ window.Runner = {
 
     function debug() {
       return items.filter(o => o.kind !== 'gem').map(o => ({ type: o.kind, lane: o.lane, z: o.z, state: o.state }));
+      // not: balonlar 'balloon' türünde listelenir
     }
 
     layout();
     reset();
     return {
-      layout, reset, update, draw, onBlow, setLane, moveLane, debug,
+      layout, reset, update, draw, onBlow, onClap, dropTask, setLane, moveLane, debug,
+      // oyuncunun ekrandaki yeri ve dünya→ekran dönüşümü (oyun motoru için)
+      screen() { const ps = playerScreen(); return { x: ps.x, top: ps.feet - kidPx() }; },
+      project(x, z, y) { return { x: sx(x * LANE_W, z), y: sy(y, z), k: sc(z) }; },
+      busy(zmax) { return items.some(o => o.kind !== 'gem' && o.z > 0 && o.z < zmax); },
       get lane() { return lane(); },
-      get gems() { return items.filter(o => o.kind === 'gem').map(o => ({ lane: o.lane, z: o.z, high: o.high, star: !!o.star, got: o.got })); },
+      get gems() { return items.filter(o => o.kind === 'gem').map(o => ({ lane: o.lane, z: o.z, high: o.high, star: !!o.star, got: o.got, fly: !!o.fly, task: o.task ? { target: o.opt === o.task.target, label: o.label } : null })); },
     };
   },
 };
 </script>
   <script>
 // Kameradan vücut hareketlerini algılar (MediaPipe Pose + Face Landmarker).
-// Çıktılar: eğilme (sürekli durum), zıplama, tekme ve üfleme (tek seferlik olaylar).
+// Kişi başına bir "izleyici" vardır (iki oyunculu mod için en fazla 2 kişi).
+// Sürekli durumlar: eğilme, uzanma, kolları açma, tek ayak, şerit.
+// Tek seferlik olaylar: zıplama, tekme, alkış, üfleme.
 window.PoseInput = (() => {
   const MP_VER = '0.10.14';
   const CDN = `https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${MP_VER}`;
   const MODEL = 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task';
   const FACE_MODEL = 'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task';
   const CALIB_FRAMES = 30;
-  const BLOW_ON = 0.4;    // dudak büzme / yanak şişirme skoru (0–1) bu değeri geçerse "üflüyor"
 
-  // Eşikler, kalibrasyonda ölçülen gövde boyuna (omuz→kalça) oranla verilir.
-  const DUCK_ON = 0.35;   // omuz/burun bu kadar aşağı inerse "eğildi"
-  const DUCK_OFF = 0.20;
-  const JUMP_RISE = 0.15; // kalça ve omuz bu kadar yükselirse "zıpladı"
-  const KNEE_UP = 0.35;   // diz, kalçanın bu kadar altına kadar kalkarsa "tekme"
-  const ANKLE_DIFF = 0.45;
-  const LANE_ON = 0.9;    // kalça, omuz genişliğinin bu katı kadar yana kayarsa şerit değişir
-  const LANE_OFF = 0.55;
-  const LEAN_ON = 0.25;   // omuzlar, kalçaya göre gövde boyunun bu katı kadar yana yatarsa şerit değişir (~15°)
-  const LEAN_OFF = 0.12;
-
-  const state = {
-    visible: false,
-    lastSeen: 0,
-    duck: false,
-    calibrated: false,
-    calibProgress: 0,
-    label: '',
-    rearCamera: false,
-    lane: 0,
-    armsUp: false,    // el başın üstünde: yüksek yıldıza zıplamadan uzanma          // koşu yolu: -1 sol, 0 orta, 1 sağ (çocuğun kendi sağı/solu)
-    zoom: null,
-    faceSeen: false,
-    blowScore: 0,
+  // Temel eşikler (gövde boyu = omuz→kalça, ya da omuz genişliği oranında).
+  // Ayarlardaki hassasiyet (s) ile bölünür: s büyüdükçe daha küçük hareket yeter.
+  const BASE = {
+    DUCK_ON: 0.35, DUCK_OFF: 0.20,   // omuz/burun inişi (gövde boyu)
+    JUMP_RISE: 0.15,                 // kalça+omuz yükselişi (gövde boyu)
+    KNEE_UP: 0.35, ANKLE_DIFF: 0.45, // tekme
+    LANE_ON: 0.9, LANE_OFF: 0.55,    // yana adım (omuz genişliği)
+    LEAN_ON: 0.25, LEAN_OFF: 0.12,   // yana eğilme (~15°)
+    REACH: 0.08,                     // bilek burnun bu kadar üstünde (gövde boyu)
+    BLOW_ON: 0.4,                    // yüz: dudak büzme/yanak şişirme skoru
+    CLAP_NEAR: 0.55, CLAP_FAR: 1.1,  // bilekler arası (omuz genişliği)
+    OPEN: 2.2,                       // kollar açık: bilekler arası (omuz genişliği)
+    ONE_LEG: 0.5,                    // tek ayak: diz kalçanın bu kadar altına kadar kalkar (gövde boyu)
   };
+  let sens = { duck: 1, jump: 1, kick: 1, lane: 1, lean: 1, reach: 1, blow: 1, clap: 1, open: 1, balance: 1 };
+  const s = k => Math.max(0.4, Math.min(2, sens[k] || 1));
 
-  let landmarker = null;
-  let video = null;
-  let overlay = null;
-  let octx = null;
-  let stream = null;
+  let landmarker = null, faceLm = null;
+  let video = null, overlay = null, octx = null, stream = null;
   let lastVideoTime = -1;
-  let base = null;
-  let samples = [];
-  let jumpQ = false, kickQ = false;
-  let jumpArmed = true, kickArmed = true;
-  let lastJumpAt = 0, lastKickAt = 0;
-  let flashLabel = '', flashUntil = 0;
-  let stepLane = 0, leanLane = 0;
-  let zoomCaps = null;
-  let currentDeviceId = null;
-  let faceLm = null, faceCanvas = null, fctx = null;
-  let frameN = 0, blowFrames = 0, blowQ = false, lastBlowAt = 0;
+  let zoomCaps = null, currentDeviceId = null, rearCamera = false, zoom = null;
+  let multi = false;
+  let faceCanvas = null, fctx = null, frameN = 0;
   const MIN_GAP = 45, MAX_GAP = 110; // ms: saniyede ~22 ile ~9 algılama arası
   let detectGap = MIN_GAP, lastDetectAt = 0, costAvg = 15;
 
   const BONES = [[11, 12], [11, 23], [12, 24], [23, 24], [11, 13], [13, 15], [12, 14], [14, 16],
     [23, 25], [25, 27], [24, 26], [26, 28]];
 
+  // ---------- kişi başına izleyici ----------
+  function createTracker(id) {
+    const state = {
+      id, visible: false, lastSeen: 0, calibrated: false, calibProgress: 0, label: '',
+      duck: false, lane: 0, leaning: false, armsUp: false, armsOpen: false, oneLeg: false,
+      x: id === 0 ? 0.4 : 0.6, // görüntüdeki yatay yer (iki kişiyi ayırmak için)
+      faceSeen: false, blowScore: 0,
+    };
+    let base = null, samples = [];
+    let jumpQ = false, kickQ = false, clapQ = false, blowQ = false;
+    let jumpArmed = true, kickArmed = true, clapArmed = true;
+    let lastJumpAt = 0, lastKickAt = 0, lastClapAt = 0, lastBlowAt = 0;
+    let stepLane = 0, leanLane = 0, blowFrames = 0;
+    let flashLabel = '', flashUntil = 0;
+
+    function recalibrate() {
+      base = null;
+      samples = [];
+      Object.assign(state, { calibrated: false, calibProgress: 0, duck: false, lane: 0, leaning: false, armsUp: false, armsOpen: false, oneLeg: false });
+      stepLane = leanLane = 0;
+      jumpQ = kickQ = clapQ = blowQ = false;
+    }
+
+    function lost() {
+      state.visible = false;
+      state.armsUp = state.armsOpen = state.oneLeg = false;
+      if (!base) { samples = []; state.calibProgress = 0; }
+    }
+
+    function analyse(lm, now) {
+      const v = i => (lm[i].visibility == null ? 1 : lm[i].visibility);
+      if (Math.min(v(11), v(12), v(23), v(24)) < 0.5) return lost();
+      const sh = (lm[11].y + lm[12].y) / 2;
+      const hip = (lm[23].y + lm[24].y) / 2;
+      const nose = lm[0].y;
+      const torso = hip - sh;
+      if (torso < 0.05) return lost();
+      const hipX = (lm[23].x + lm[24].x) / 2;
+      const shW = Math.abs(lm[11].x - lm[12].x);
+      const lean0 = (lm[11].x + lm[12].x) / 2 - hipX; // omuz ortası − kalça ortası (yatay)
+      state.visible = true;
+      state.lastSeen = now;
+      state.x = hipX;
+
+      // Kalibrasyon: dik dururken ortalama duruşu kaydet.
+      if (!base) {
+        const prev = samples[samples.length - 1];
+        if (prev && Math.abs(prev.sh - sh) > 0.08 * torso) samples = []; // kıpırdadı, baştan
+        samples.push({ sh, hip, nose, torso, hipX, shW, lean0 });
+        state.calibProgress = samples.length / CALIB_FRAMES;
+        if (samples.length >= CALIB_FRAMES) {
+          const avg = k => samples.reduce((a, q) => a + q[k], 0) / samples.length;
+          base = { sh: avg('sh'), hip: avg('hip'), nose: avg('nose'), torso: avg('torso'), hipX: avg('hipX'), shW: Math.max(0.04, avg('shW')), lean0: avg('lean0') };
+          state.calibrated = true;
+        }
+        return;
+      }
+
+      const T = base.torso, SW = base.shW;
+      const wv = i => v(i) > 0.5;
+
+      // Uzanma: bileklerden biri burnun belirgin şekilde üstünde
+      const wristUp = i => wv(i) && lm[i].y < nose - BASE.REACH / s('reach') * T;
+      state.armsUp = wristUp(15) || wristUp(16);
+
+      // Kolları açma (kuş gibi): bilekler omuz hizasında ve birbirinden çok uzak
+      if (wv(15) && wv(16)) {
+        const spread = Math.abs(lm[15].x - lm[16].x) / SW;
+        const level = i => Math.abs(lm[i].y - sh) < 0.45 * T;
+        state.armsOpen = spread > BASE.OPEN / s('open') && level(15) && level(16);
+        // Alkış: bilekler birbirine yaklaştı (önce açıktı)
+        const d = Math.hypot(lm[15].x - lm[16].x, lm[15].y - lm[16].y) / SW;
+        const handsUp = lm[15].y < hip && lm[16].y < hip;
+        if (clapArmed && handsUp && d < BASE.CLAP_NEAR * s('clap') && now - lastClapAt > 350) {
+          clapQ = true;
+          clapArmed = false;
+          lastClapAt = now;
+          flash(t('Alkış 👏'), now);
+        }
+        if (d > BASE.CLAP_FAR) clapArmed = true;
+      } else {
+        state.armsOpen = false;
+      }
+
+      // Şerit: yana adım (kalça kayar) ya da yana eğilme (omuzlar kalçaya göre yatar).
+      // Görüntü aynalı değil: çocuk kendi sağına gidince x küçülür.
+      const side = -(hipX - base.hipX) / SW;
+      stepLane = hyst(stepLane, side, BASE.LANE_ON / s('lane'), BASE.LANE_OFF / s('lane'));
+      const lean = -(lean0 - base.lean0) / T;
+      leanLane = hyst(leanLane, lean, BASE.LEAN_ON / s('lean'), BASE.LEAN_OFF / s('lean'));
+      state.lane = stepLane || leanLane;
+      state.leaning = stepLane === 0 && leanLane !== 0;
+      if (Math.abs(lean) < 0.06) base.lean0 += (lean0 - base.lean0) * 0.02;
+
+      // Eğilme: omuzlar ya da burun belirgin şekilde aşağı indi mi?
+      const drop = Math.max(sh - base.sh, (nose - base.nose) * 0.8) / T;
+      if (!state.duck && drop > BASE.DUCK_ON / s('duck')) state.duck = true;
+      else if (state.duck && drop < BASE.DUCK_OFF / s('duck')) state.duck = false;
+
+      // Zıplama: kalça VE omuz birlikte yükseldi mi?
+      const rise = Math.min(base.hip - hip, base.sh - sh) / T;
+      if (rise > BASE.JUMP_RISE / s('jump') && jumpArmed && !state.duck && now - lastJumpAt > 600) {
+        jumpQ = true;
+        jumpArmed = false;
+        lastJumpAt = now;
+        flash(t('Zıpladı ⬆️'), now);
+      }
+      if (rise < 0.06) jumpArmed = true;
+
+      // Tek ayak: bir diz kalkık, öbür bacak düz (denge görevi)
+      const kneeUp = i => wv(i) && lm[i].y < hip + BASE.ONE_LEG / s('balance') * T;
+      state.oneLeg = (kneeUp(25) !== kneeUp(26)) && drop < BASE.DUCK_OFF && rise < 0.1;
+
+      // Tekme: bir diz kalçaya doğru kalktı ya da ayak bilekleri arasında büyük yükseklik farkı var.
+      const kUp = BASE.KNEE_UP * s('kick');
+      let kick = false;
+      if (wv(25) && lm[25].y < hip + kUp * torso) kick = true;
+      if (wv(26) && lm[26].y < hip + kUp * torso) kick = true;
+      if (wv(27) && wv(28) && Math.abs(lm[27].y - lm[28].y) > BASE.ANKLE_DIFF / s('kick') * torso) kick = true;
+      if (drop > BASE.DUCK_OFF || rise > 0.1) kick = false; // çömelme/zıplama tekme sayılmasın
+      if (kick && kickArmed && now - lastKickAt > 500) {
+        kickQ = true;
+        kickArmed = false;
+        lastKickAt = now;
+        flash(t('Tekme 🦶'), now);
+      }
+      if (!kick) kickArmed = true;
+
+      // Çocuk biraz yer değiştirirse referansı yavaşça güncelle.
+      if (!state.duck && !kick && Math.abs(drop) < 0.1 && Math.abs(rise) < 0.08) {
+        const a = 0.02;
+        base.sh += (sh - base.sh) * a;
+        base.hip += (hip - base.hip) * a;
+        base.nose += (nose - base.nose) * a;
+        base.torso += (torso - base.torso) * a;
+      }
+    }
+
+    function blowScore(score, now) {
+      state.blowScore = score;
+      blowFrames = score > BASE.BLOW_ON / s('blow') ? blowFrames + 1 : 0;
+      if (blowFrames >= 2 && now - lastBlowAt > 800) {
+        blowQ = true;
+        lastBlowAt = now;
+        blowFrames = 0;
+        flash(t('Üfledi 💨'), now);
+      }
+    }
+
+    function flash(text, now) { flashLabel = text; flashUntil = now + 600; }
+
+    function updateLabel(now) {
+      if (!state.visible) state.label = t('Görünmüyor 👀');
+      else if (!state.calibrated) state.label = t('Dik dur 🧍');
+      else if (now < flashUntil) state.label = flashLabel;
+      else if (state.duck) state.label = t('Eğildi ⬇️');
+      else if (state.armsOpen) state.label = t('Kanatlar açık 🕊️');
+      else if (state.armsUp) state.label = t('Uzandı 🙌');
+      else if (state.oneLeg) state.label = t('Tek ayak 🦩');
+      else if (state.leaning) state.label = state.lane > 0 ? t('Sağa eğildi ↗️') : t('↖️ Sola eğildi');
+      else if (state.lane) state.label = state.lane > 0 ? t('Sağda ➡️') : t('⬅️ Solda');
+      else state.label = t('Ayakta 🧍');
+    }
+
+    return {
+      state, analyse, lost, recalibrate, updateLabel, blowScore,
+      consumeJump() { const r = jumpQ; jumpQ = false; return r; },
+      consumeKick() { const r = kickQ; kickQ = false; return r; },
+      consumeClap() { const r = clapQ; clapQ = false; return r; },
+      consumeBlow() { const r = blowQ; blowQ = false; return r; },
+    };
+  }
+
+  const trackers = [createTracker(0), createTracker(1)];
+  const P1 = trackers[0];
+
+  // ---------- kamera ve modeller ----------
   async function init(videoEl, overlayEl, onStatus) {
     video = videoEl;
     overlay = overlayEl;
     octx = overlay.getContext('2d');
 
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      throw new Error('Bu tarayıcı kameraya erişemiyor. Sayfayı https:// ya da localhost üzerinden açın.');
+      throw new Error(t('Bu tarayıcı kameraya erişemiyor. Sayfayı https:// ya da localhost üzerinden açın.'));
     }
-    onStatus('Kamera açılıyor…');
+    onStatus(t('Kamera açılıyor…'));
     await openCamera(null);
 
     if (!landmarker) {
-      onStatus('Hareket algılayıcı yükleniyor… (ilk seferde biraz sürebilir)');
+      onStatus(t('Hareket algılayıcı yükleniyor… (ilk seferde biraz sürebilir)'));
       const vision = await import(`${CDN}/vision_bundle.mjs`);
       const fileset = await vision.FilesetResolver.forVisionTasks(`${CDN}/wasm`);
       const opts = delegate => ({
         baseOptions: { modelAssetPath: MODEL, delegate },
         runningMode: 'VIDEO',
-        numPoses: 1,
+        numPoses: multi ? 2 : 1,
         minPoseDetectionConfidence: 0.5,
         minPosePresenceConfidence: 0.5,
         minTrackingConfidence: 0.5,
@@ -2131,7 +3232,7 @@ window.PoseInput = (() => {
         landmarker = await vision.PoseLandmarker.createFromOptions(fileset, opts('CPU'));
       }
       // Yüz modeli sadece üflemeyi algılamak için; yüklenemezse oyun onsuz devam eder.
-      onStatus('Yüz algılayıcı yükleniyor…');
+      onStatus(t('Yüz algılayıcı yükleniyor…'));
       const faceOpts = delegate => ({
         baseOptions: { modelAssetPath: FACE_MODEL, delegate },
         runningMode: 'VIDEO',
@@ -2144,7 +3245,7 @@ window.PoseInput = (() => {
         try {
           faceLm = await vision.FaceLandmarker.createFromOptions(fileset, faceOpts('CPU'));
         } catch (e2) {
-          console.warn('Yüz algılayıcı yüklenemedi', e2);
+          console.warn('face landmarker', e2);
           faceLm = null;
         }
       }
@@ -2156,7 +3257,7 @@ window.PoseInput = (() => {
   // 4:3 oran istenir (16:9 çoğu telefonda görüntüyü kırpar) ve zoom en düşüğe çekilir.
   // Çözünürlük düşük tutulur: algılama için yeterli, tablette işlemciyi yormaz.
   async function openCamera(deviceId) {
-    if (stream) stream.getTracks().forEach(t => t.stop());
+    if (stream) stream.getTracks().forEach(tr => tr.stop());
     const pick = deviceId ? { deviceId: { exact: deviceId } } : { facingMode: 'user' };
     try {
       stream = await navigator.mediaDevices.getUserMedia({
@@ -2172,9 +3273,9 @@ window.PoseInput = (() => {
     const caps = track.getCapabilities ? track.getCapabilities() : {};
     zoomCaps = caps.zoom && caps.zoom.max > caps.zoom.min ? caps.zoom : null;
     if (zoomCaps) await setZoom(zoomCaps.min);
-    const settings = track.getSettings ? track.getSettings() : {};
-    currentDeviceId = settings.deviceId || deviceId || null;
-    state.rearCamera = settings.facingMode === 'environment';
+    const st = track.getSettings ? track.getSettings() : {};
+    currentDeviceId = st.deviceId || deviceId || null;
+    rearCamera = st.facingMode === 'environment';
     video.srcObject = stream;
     await video.play();
     lastVideoTime = -1;
@@ -2184,7 +3285,7 @@ window.PoseInput = (() => {
     if (!zoomCaps || !stream) return;
     try {
       await stream.getVideoTracks()[0].applyConstraints({ advanced: [{ zoom: z }] });
-      state.zoom = z;
+      zoom = z;
     } catch (e) { /* desteklenmiyorsa yok say */ }
   }
 
@@ -2192,7 +3293,7 @@ window.PoseInput = (() => {
     try {
       const devs = await navigator.mediaDevices.enumerateDevices();
       return devs.filter(d => d.kind === 'videoinput')
-        .map((d, i) => ({ id: d.deviceId, label: d.label || `Kamera ${i + 1}` }));
+        .map((d, i) => ({ id: d.deviceId, label: d.label || `${t('Kamera')} ${i + 1}` }));
     } catch (e) {
       return [];
     }
@@ -2204,24 +3305,15 @@ window.PoseInput = (() => {
   }
 
   function stop() {
-    if (stream) stream.getTracks().forEach(t => t.stop());
+    if (stream) stream.getTracks().forEach(tr => tr.stop());
     stream = null;
     if (video) video.srcObject = null;
-    state.visible = false;
+    trackers.forEach(tk => tk.lost());
   }
 
-  function recalibrate() {
-    base = null;
-    samples = [];
-    state.calibrated = false;
-    state.calibProgress = 0;
-    state.duck = false;
-    state.lane = 0;
-    state.leaning = false;
-    stepLane = leanLane = 0;
-    jumpQ = kickQ = blowQ = false;
-  }
+  function recalibrate() { trackers.forEach(tk => tk.recalibrate()); }
 
+  // ---------- her karede ----------
   function update(now) {
     if (!landmarker || !video || video.readyState < 2) return;
     if (video.currentTime === lastVideoTime) return;
@@ -2236,105 +3328,41 @@ window.PoseInput = (() => {
     } catch (e) {
       return;
     }
-    const lm = res && res.landmarks && res.landmarks[0];
-    if (lm) analyse(lm, now);
-    else state.visible = false;
-    if (lm && state.visible && state.calibrated) detectBlow(lm, now);
-    updateLabel(now);
-    draw(lm);
+    const all = (res && res.landmarks) || [];
+    const hipX = lm => (lm[23].x + lm[24].x) / 2;
+    let assign = [null, null];
+    if (!multi || all.length < 2) {
+      // tek kişi: en yakın izleyiciye (tek oyunculuda hep 1. oyuncu)
+      if (all.length) {
+        let lm = all[0];
+        if (!multi && all.length > 1) { // birden çok kişi: 1. oyuncuya en yakın olanı seç
+          lm = all.slice().sort((a, b) => Math.abs(hipX(a) - P1.state.x) - Math.abs(hipX(b) - P1.state.x))[0];
+        }
+        const i = multi && trackers[1].state.calibrated && Math.abs(hipX(lm) - trackers[1].state.x) < Math.abs(hipX(lm) - P1.state.x) ? 1 : 0;
+        assign[i] = lm;
+      }
+    } else {
+      // iki kişi: önceki yerlerine göre eşleştir; ilk seferde ekranda sağdaki (görüntüde x küçük) 1. oyuncu
+      const [a, b] = all;
+      const keep = Math.abs(hipX(a) - P1.state.x) + Math.abs(hipX(b) - trackers[1].state.x);
+      const swap = Math.abs(hipX(b) - P1.state.x) + Math.abs(hipX(a) - trackers[1].state.x);
+      let first = keep <= swap ? [a, b] : [b, a];
+      if (!P1.state.calibrated && !trackers[1].state.calibrated) first = hipX(a) <= hipX(b) ? [a, b] : [b, a];
+      assign = first;
+    }
+    trackers.forEach((tk, i) => {
+      if (assign[i]) tk.analyse(assign[i], now); else tk.lost();
+    });
+    if (assign[0] && P1.state.visible && P1.state.calibrated) detectBlow(assign[0], now);
+    trackers.forEach(tk => tk.updateLabel(now));
+    draw(assign);
     // Algılama uzun sürüyorsa (yavaş cihaz) aralığı aç, hızlıysa daralt.
     const took = performance.now() - t0;
     costAvg = costAvg * 0.9 + took * 0.1;
     detectGap = Math.max(MIN_GAP, Math.min(MAX_GAP, costAvg * 2.5));
   }
 
-  function analyse(lm, now) {
-    const v = i => (lm[i].visibility == null ? 1 : lm[i].visibility);
-    if (Math.min(v(11), v(12), v(23), v(24)) < 0.5) {
-      state.visible = false;
-      if (!base) { samples = []; state.calibProgress = 0; }
-      return;
-    }
-    const sh = (lm[11].y + lm[12].y) / 2;
-    const hip = (lm[23].y + lm[24].y) / 2;
-    const nose = lm[0].y;
-    const torso = hip - sh;
-    if (torso < 0.05) { state.visible = false; return; }
-    const hipX = (lm[23].x + lm[24].x) / 2;
-    const shW = Math.abs(lm[11].x - lm[12].x);
-    const lean0 = (lm[11].x + lm[12].x) / 2 - hipX; // omuz ortası − kalça ortası (yatay)
-    state.visible = true;
-    state.lastSeen = now;
-
-    // Kalibrasyon: dik dururken ortalama duruşu kaydet.
-    if (!base) {
-      const prev = samples[samples.length - 1];
-      if (prev && Math.abs(prev.sh - sh) > 0.08 * torso) samples = []; // kıpırdadı, baştan
-      samples.push({ sh, hip, nose, torso, hipX, shW, lean0 });
-      state.calibProgress = samples.length / CALIB_FRAMES;
-      if (samples.length >= CALIB_FRAMES) {
-        const avg = k => samples.reduce((a, s) => a + s[k], 0) / samples.length;
-        base = { sh: avg('sh'), hip: avg('hip'), nose: avg('nose'), torso: avg('torso'), hipX: avg('hipX'), shW: Math.max(0.04, avg('shW')), lean0: avg('lean0') };
-        state.calibrated = true;
-      }
-      return;
-    }
-
-    const T = base.torso;
-    // Uzanma: bileklerden biri burnun belirgin şekilde üstünde
-    const wristUp = i => v(i) > 0.5 && lm[i].y < nose - 0.08 * T;
-    state.armsUp = wristUp(15) || wristUp(16);
-
-    // Şerit (koşu yolu): görüntü aynalı değil, çocuk kendi sağına gidince x küçülür
-    // İki yol: yana adım (kalça kayar) ya da yana eğilme (omuzlar kalçaya göre yatar).
-    const side = -(hipX - base.hipX) / base.shW;
-    stepLane = hyst(stepLane, side, LANE_ON, LANE_OFF);
-    const lean = -(lean0 - base.lean0) / T;
-    leanLane = hyst(leanLane, lean, LEAN_ON, LEAN_OFF);
-    state.lane = stepLane || leanLane;
-    state.leaning = stepLane === 0 && leanLane !== 0;
-    if (Math.abs(lean) < 0.06) base.lean0 += (lean0 - base.lean0) * 0.02; // dik dururken referansı tazele
-
-    // Eğilme: omuzlar ya da burun belirgin şekilde aşağı indi mi?
-    const drop = Math.max(sh - base.sh, (nose - base.nose) * 0.8) / T;
-    if (!state.duck && drop > DUCK_ON) state.duck = true;
-    else if (state.duck && drop < DUCK_OFF) state.duck = false;
-
-    // Zıplama: kalça VE omuz birlikte yükseldi mi?
-    const rise = Math.min(base.hip - hip, base.sh - sh) / T;
-    if (rise > JUMP_RISE && jumpArmed && !state.duck && now - lastJumpAt > 600) {
-      jumpQ = true;
-      jumpArmed = false;
-      lastJumpAt = now;
-      flash('Zıpladı ⬆️', now);
-    }
-    if (rise < 0.06) jumpArmed = true;
-
-    // Tekme: bir diz kalçaya doğru kalktı ya da ayak bilekleri arasında büyük yükseklik farkı var.
-    let kick = false;
-    if (v(25) > 0.5 && lm[25].y < hip + KNEE_UP * torso) kick = true;
-    if (v(26) > 0.5 && lm[26].y < hip + KNEE_UP * torso) kick = true;
-    if (v(27) > 0.5 && v(28) > 0.5 && Math.abs(lm[27].y - lm[28].y) > ANKLE_DIFF * torso) kick = true;
-    if (drop > DUCK_OFF || rise > 0.1) kick = false; // çömelme/zıplama tekme sayılmasın
-    if (kick && kickArmed && now - lastKickAt > 500) {
-      kickQ = true;
-      kickArmed = false;
-      lastKickAt = now;
-      flash('Tekme 🦶', now);
-    }
-    if (!kick) kickArmed = true;
-
-    // Çocuk biraz yer değiştirirse referansı yavaşça güncelle.
-    if (!state.duck && !kick && Math.abs(drop) < 0.1 && Math.abs(rise) < 0.08) {
-      const a = 0.02;
-      base.sh += (sh - base.sh) * a;
-      base.hip += (hip - base.hip) * a;
-      base.nose += (nose - base.nose) * a;
-      base.torso += (torso - base.torso) * a;
-    }
-  }
-
-  // Üfleme: pozdan kafanın yerini bul, o bölgeyi büyütüp yüz modeline ver
+  // Üfleme (1. oyuncu): pozdan kafanın yerini bul, o bölgeyi büyütüp yüz modeline ver
   // (çocuk uzakta olduğu için tüm karede yüz çok küçük kalır).
   function detectBlow(lm, now) {
     if (!faceLm) return;
@@ -2343,7 +3371,7 @@ window.PoseInput = (() => {
     const earW = Math.abs(lm[7].x - lm[8].x) * vw;
     const shW = Math.abs(lm[11].x - lm[12].x) * vw;
     const size = Math.max(earW * 2.6, shW * 0.9, 48);
-    let sx = lm[0].x * vw - size / 2, sy = lm[0].y * vh - size * 0.55;
+    const sx = lm[0].x * vw - size / 2, sy = lm[0].y * vh - size * 0.55;
     if (!faceCanvas) {
       faceCanvas = document.createElement('canvas');
       faceCanvas.width = faceCanvas.height = 256;
@@ -2364,18 +3392,10 @@ window.PoseInput = (() => {
       return;
     }
     const bs = res && res.faceBlendshapes && res.faceBlendshapes[0];
-    if (!bs) { state.faceSeen = false; state.blowScore = 0; blowFrames = 0; return; }
-    state.faceSeen = true;
+    if (!bs) { P1.state.faceSeen = false; P1.blowScore(0, now); return; }
+    P1.state.faceSeen = true;
     const get = n => (bs.categories.find(c => c.categoryName === n) || { score: 0 }).score;
-    const score = Math.max(get('mouthPucker'), get('mouthFunnel'), get('cheekPuff'));
-    state.blowScore = score;
-    blowFrames = score > BLOW_ON ? blowFrames + 1 : 0;
-    if (blowFrames >= 2 && now - lastBlowAt > 800) {
-      blowQ = true;
-      lastBlowAt = now;
-      blowFrames = 0;
-      flash('Üfledi 💨', now);
-    }
+    P1.blowScore(Math.max(get('mouthPucker'), get('mouthFunnel'), get('cheekPuff')), now);
   }
 
   // Eşik + geri dönüş payı: küçük kıpırdanmalar şeridi oynatmasın
@@ -2387,58 +3407,53 @@ window.PoseInput = (() => {
     return cur;
   }
 
-  function flash(text, now) { flashLabel = text; flashUntil = now + 600; }
-
-  function updateLabel(now) {
-    if (!state.visible) state.label = 'Görünmüyor 👀';
-    else if (!state.calibrated) state.label = 'Dik dur 🧍';
-    else if (now < flashUntil) state.label = flashLabel;
-    else if (state.duck) state.label = 'Eğildi ⬇️';
-    else if (state.armsUp) state.label = 'Uzandı 🙌';
-    else if (state.leaning) state.label = state.lane > 0 ? 'Sağa eğildi ↗️' : '↖️ Sola eğildi';
-    else if (state.lane) state.label = state.lane > 0 ? 'Sağda ➡️' : '⬅️ Solda';
-    else state.label = 'Ayakta 🧍';
-  }
-
-  function draw(lm) {
+  function draw(assign) {
     const w = video.videoWidth || 640;
     const h = video.videoHeight || 480;
     if (overlay.width !== w) { overlay.width = w; overlay.height = h; }
     octx.clearRect(0, 0, w, h);
-    if (!lm) return;
-    const color = !state.visible ? '#ff6b6b' : state.duck ? '#ffd23f' : '#6bff95';
-    octx.lineWidth = Math.max(3, w / 120);
-    octx.strokeStyle = color;
-    octx.lineCap = 'round';
-    for (const [a, b] of BONES) {
-      octx.beginPath();
-      octx.moveTo(lm[a].x * w, lm[a].y * h);
-      octx.lineTo(lm[b].x * w, lm[b].y * h);
-      octx.stroke();
-    }
-    octx.fillStyle = '#fff';
-    for (const i of [0, 11, 12, 23, 24, 25, 26, 27, 28]) {
-      octx.beginPath();
-      octx.arc(lm[i].x * w, lm[i].y * h, w / 110, 0, Math.PI * 2);
-      octx.fill();
-    }
+    assign.forEach((lm, i) => {
+      if (!lm) return;
+      const st = trackers[i].state;
+      const color = !st.visible ? '#ff6b6b' : st.duck ? '#ffd23f' : i === 0 ? '#6bff95' : '#7fc8ff';
+      octx.lineWidth = Math.max(3, w / 120);
+      octx.strokeStyle = color;
+      octx.lineCap = 'round';
+      for (const [a, b] of BONES) {
+        octx.beginPath();
+        octx.moveTo(lm[a].x * w, lm[a].y * h);
+        octx.lineTo(lm[b].x * w, lm[b].y * h);
+        octx.stroke();
+      }
+      octx.fillStyle = '#fff';
+      for (const j of [0, 11, 12, 15, 16, 23, 24, 25, 26, 27, 28]) {
+        octx.beginPath();
+        octx.arc(lm[j].x * w, lm[j].y * h, w / 110, 0, Math.PI * 2);
+        octx.fill();
+      }
+    });
   }
 
   return {
-    init,
-    stop,
-    update,
-    recalibrate,
-    listCameras,
-    switchCamera,
-    setZoom,
+    init, stop, update, recalibrate, listCameras, switchCamera, setZoom,
     get zoomCaps() { return zoomCaps; },
     get currentDeviceId() { return currentDeviceId; },
-    state,
-    consumeJump() { const j = jumpQ; jumpQ = false; return j; },
-    consumeKick() { const k = kickQ; kickQ = false; return k; },
-    consumeBlow() { const b = blowQ; blowQ = false; return b; },
+    get rearCamera() { return rearCamera; },
+    get zoom() { return zoom; },
     get faceReady() { return !!faceLm; },
+    setSensitivity(v) { sens = Object.assign({}, sens, v); },
+    setMulti(on) {
+      if (multi === !!on) return;
+      multi = !!on;
+      if (landmarker) { try { landmarker.setOptions({ numPoses: multi ? 2 : 1 }); } catch (e) { /* yoksay */ } }
+    },
+    tracker: i => trackers[i],
+    // 1. oyuncu kısayolları (eski arayüz)
+    state: P1.state,
+    consumeJump: () => P1.consumeJump(),
+    consumeKick: () => P1.consumeKick(),
+    consumeBlow: () => P1.consumeBlow(),
+    consumeClap: () => P1.consumeClap(),
   };
 })();
 </script>
@@ -2453,6 +3468,7 @@ window.BlowMic = (() => {
   const HOLD = 0.18;      // en az bu kadar saniye sürmeli
 
   const state = { active: false, level: 0 };
+  let sens = 1; // ayarlardan: büyüdükçe daha hafif üfleme yeter
   let an = null, buf = null, stream = null;
   let floor = null, calib = [];
   let hot = 0, q = false, lastAt = 0, lastT = 0;
@@ -2511,7 +3527,7 @@ window.BlowMic = (() => {
     // sessizken ortam seviyesini yavaşça takip et
     if (over < 6) floor += (db - floor) * 0.02;
 
-    const blowing = !ignore && over > LEVEL_DB && flat > FLATNESS;
+    const blowing = !ignore && over > LEVEL_DB / sens && flat > FLATNESS;
     hot = blowing ? hot + dt : Math.max(0, hot - dt * 2);
     if (hot > HOLD && now - lastAt > 900) {
       q = true;
@@ -2526,6 +3542,7 @@ window.BlowMic = (() => {
     update,
     state,
     consume() { const b = q; q = false; return b; },
+    setSensitivity(v) { sens = Math.max(0.4, Math.min(2, v || 1)); },
   };
 })();
 </script>
@@ -2606,9 +3623,10 @@ window.BlowMic = (() => {
   const WET_DUR = 5;
   const GRAVITY = 6;     // U / s²
   const JUMP_V = 3.1;    // U / s
+  const FLY_H = 1.05;    // kollar açıkken uçma yüksekliği (U)
   const CLOUD_BOTTOM = 0.7; // bulutun alt kenarı zeminden bu kadar yukarıda (U)
 
-  let mode = 'menu'; // menu | calib | countdown | play | paused
+  let mode = 'menu'; // menu | loading | calib | routine | countdown | play | paused | ended
   let useCamera = false;
   let score = 0;
   let scroll = 0;
@@ -2628,56 +3646,112 @@ window.BlowMic = (() => {
   let lostT = 0;
   let time = 0;
 
-  const player = {
-    x: 0, jumpH: 0, vy: 0, crouch: 0, runPhase: 0,
-    kickT: 0, wobbleT: 0, surpriseT: 0, wantDuck: false,
-    flipT: 0, blowT: 0, wetT: 0, snowT: 0, reachT: 0,
-  };
+  // tur, hikâye, görevler
+  let roundT = 0, roundLen = 0, finale = null, banked = false;
+  let stats = { stars: 0, obstacles: 0, balloons: 0, frogs: 0, balance: 0, tasks: 0 };
+  let challenge = null, challengeTimer = 35;
+  let taskSeq = 0, spawnCount = 0;
+  let twoP = false, look2 = null;
+
+  function makePlayer(id) {
+    return {
+      id, x: 0, jumpH: 0, vy: 0, crouch: 0, runPhase: 0, kickT: 0, wobbleT: 0, surpriseT: 0,
+      wantDuck: false, flipT: 0, blowT: 0, wetT: 0, snowT: 0, reachT: 0, clapT: 0, flapT: 0,
+      fly: false, oneLeg: false, lastCrouch: -9, frogReady: false, active: id === 0,
+    };
+  }
+  const player = makePlayer(0);
+  const player2 = makePlayer(1);
+  const actors = () => (twoP && player2.active ? [player, player2] : [player]);
+  function resetPlayer(p) { Object.assign(p, makePlayer(p.id)); }
+
+  // Uzanma: eller yukarı, zıplamadan yüksek yıldızı yakalar
+  const reaching = (p = player) => p.reachT > 0 && p.jumpH <= 0.5 && p.crouch < 0.3;
+  // Oyuncunun ekrandaki yeri (yazılar ve efektler için)
+  function screenOf(p) {
+    if (style === 'runner') return runner.screen();
+    return { x: p.x, top: girlGeom(p).top };
+  }
+  // Her engelin her oyuncu için ayrı sonucu var (iki oyunculu mod)
+  const R = (o, p) => { o.res = o.res || {}; return o.res[p.id] || (o.res[p.id] = { done: false, hit: false, cleared: false }); };
 
   // ---------- Girdi ----------
-  const keys = { duck: false };
-  let touchDuck = false;
+  const keys = { duck: false, fly: false, balance: false };
+  let touchDuck = false, touchFly = false, touchBalance = false;
 
-  function doJump() {
+  function doJump(p = player) {
     if (mode !== 'play') return;
-    if (player.jumpH > 0.5 || player.flipT > 0) return;
-    player.vy = JUMP_V * U;
-    player.jumpH = 0.01;
-    Sound.jump();
+    if (p.jumpH > 0.5 || p.flipT > 0) return;
+    let v = JUMP_V;
+    // kurbağa zıplaması: çömeldikten hemen sonra zıplayınca daha yüksek + bonus
+    if (p.frogReady && time - p.lastCrouch < 0.9) {
+      v *= 1.25;
+      p.frogReady = false;
+      stats.frogs++;
+      bumpScore(1);
+      Sound.frog();
+      const sc = screenOf(p);
+      addText(t('🐸 Kurbağa zıplaması! +1'), sc.x, sc.top - 0.35 * U, '#2e8b3a', 0.2);
+      if (pendingMilestone) milestone();
+    } else {
+      Sound.jump();
+    }
+    p.vy = v * U;
+    p.jumpH = 0.01;
     // Yaklaşan su birikintisi ya da top varsa "atlandı" say (çocuklar için cömert zamanlama).
     for (const o of obstacles) {
-      if ((o.type !== 'puddle' && o.type !== 'ball') || o.state !== 'come') continue;
-      const dx = o.x - player.x;
-      if (dx > -0.3 * U && dx < 1.7 * U) o.cleared = true;
+      if ((o.type !== 'puddle' && o.type !== 'ball') || o.state === 'kicked') continue;
+      const dx = o.x - p.x;
+      if (dx > -0.3 * U && dx < 1.7 * U) R(o, p).cleared = true;
     }
   }
 
-  function doKick() {
+  function doKick(p = player) {
     if (mode !== 'play') return;
-    if (player.kickT > 0 || player.flipT > 0) return;
-    player.kickT = KICK_DUR;
+    if (p.kickT > 0 || p.flipT > 0) return;
+    p.kickT = KICK_DUR;
     Sound.whoosh();
   }
 
-  // Üfleme: ağızdan rüzgâr çıkar; yaklaşan bulut varsa uçup gider.
-  // Uzanma: eller yukarı, zıplamadan yüksek yıldızı yakalar
-  function doReach() {
-    if (mode !== 'play' || player.flipT > 0) return;
-    player.reachT = Math.max(player.reachT, 0.6);
+  function doReach(p = player) {
+    if (mode !== 'play' || p.flipT > 0) return;
+    p.reachT = Math.max(p.reachT, 0.6);
   }
-  const reaching = () => player.reachT > 0 && player.jumpH <= 0.5 && player.crouch < 0.3;
+
+  // Alkış: öndeki balonu patlatır
+  function doClap(p = player) {
+    if (mode !== 'play' || p.clapT > 0) return;
+    p.clapT = 0.45;
+    Sound.flap();
+    if (style === 'runner') { runner.onClap(); return; }
+    const b = obstacles
+      .filter(o => o.type === 'balloon' && !o.popped && !o.escaped && o.x - p.x > -0.4 * U && o.x - p.x < 1.8 * U)
+      .sort((a, c) => a.x - c.x)[0];
+    if (b) popBalloon(b.x, balloonY(b), b.color, () => { b.popped = true; });
+  }
+
+  function popBalloon(x, y, color, mark) {
+    mark();
+    stats.balloons++;
+    bumpScore(1);
+    Sound.pop();
+    burst(x, y, 16, 'confetti', [color, '#ffffff', '#ffd23f']);
+    addText(t('Patladı! 🎈 +1'), x, y - 0.3 * U, '#e2468f', 0.2);
+    if (pendingMilestone) milestone();
+  }
 
   function moveLane(d) {
     if (mode === 'play' && style === 'runner' && player.flipT <= 0) runner.moveLane(d);
   }
 
-  function doBlow() {
+  // Üfleme: ağızdan rüzgâr çıkar; yaklaşan bulut varsa uçup gider.
+  function doBlow(p = player) {
     if (mode !== 'play') return;
-    if (player.blowT > 0 || player.flipT > 0) return;
-    player.blowT = BLOW_DUR;
+    if (p.blowT > 0 || p.flipT > 0) return;
+    p.blowT = BLOW_DUR;
     Sound.wind();
     if (style === 'runner') { runner.onBlow(); return; }
-    const g = girlGeom(player);
+    const g = girlGeom(p);
     for (let i = 0; i < 16; i++) {
       addP({
         kind: 'wind', x: g.headX + 0.14 * U, y: g.headY + 0.06 * U + rand(-0.08, 0.08) * U,
@@ -2686,14 +3760,14 @@ window.BlowMic = (() => {
       });
     }
     for (const o of obstacles) {
-      if (o.type !== 'cloud' || o.hit || o.done || o.blown) continue;
-      const dx = o.x - player.x;
-      if (dx > -0.2 * U && dx < 3.8 * U) {
+      if (o.type !== 'cloud' || o.blown) continue;
+      const dx = o.x - p.x;
+      if (dx > -0.2 * U && dx < 3.8 * U && !R(o, p).done && !R(o, p).hit) {
         o.blown = true;
         o.done = true;
         o.vx = 3.2 * U;
         o.vy = -1.3 * U;
-        success('Bulutu uçurdun!', o.x, cloudY() - 0.2 * U);
+        success(t('Bulutu uçurdun!'), o.x, cloudY() - 0.2 * U);
         break;
       }
     }
@@ -2701,6 +3775,7 @@ window.BlowMic = (() => {
 
   window.addEventListener('keydown', e => {
     if (e.repeat) return;
+    if (e.target && /input|select|textarea/i.test(e.target.tagName)) return;
     const k = e.key.toLowerCase();
     if (k === 'arrowdown' || k === 's') keys.duck = true;
     else if (k === 'arrowup' || k === 'w' || k === ' ') { doJump(); e.preventDefault(); }
@@ -2709,23 +3784,31 @@ window.BlowMic = (() => {
     else if (k === 'arrowright' || k === 'd' || k === 'k') doKick();
     else if (k === 'b' || k === 'u') doBlow();
     else if (k === 'r' || k === 'y') doReach();
+    else if (k === 'c') doClap();
+    else if (k === 'f') keys.fly = true;
+    else if (k === 't') keys.balance = true;
     else if (k === 'p' || k === 'escape') togglePause();
   });
   window.addEventListener('keyup', e => {
     const k = e.key.toLowerCase();
     if (k === 'arrowdown' || k === 's') keys.duck = false;
+    if (k === 'f') keys.fly = false;
+    if (k === 't') keys.balance = false;
   });
 
   function holdButton(el, on, off) {
     el.addEventListener('pointerdown', e => { e.preventDefault(); el.classList.add('on'); on(); });
     const end = () => { el.classList.remove('on'); if (off) off(); };
-    ['pointerup', 'pointerleave', 'pointercancel'].forEach(t => el.addEventListener(t, end));
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach(tp => el.addEventListener(tp, end));
   }
   holdButton($('tDuck'), () => { touchDuck = true; }, () => { touchDuck = false; });
-  holdButton($('tJump'), doJump);
-  holdButton($('tKick'), doKick);
-  holdButton($('tBlow'), doBlow);
-  holdButton($('tReach'), doReach);
+  holdButton($('tJump'), () => doJump());
+  holdButton($('tKick'), () => doKick());
+  holdButton($('tBlow'), () => doBlow());
+  holdButton($('tReach'), () => doReach());
+  holdButton($('tClap'), () => doClap());
+  holdButton($('tFly'), () => { touchFly = true; }, () => { touchFly = false; });
+  holdButton($('tBalance'), () => { touchBalance = true; }, () => { touchBalance = false; });
   holdButton($('tLeft'), () => moveLane(-1));
   holdButton($('tRight'), () => moveLane(1));
 
@@ -2742,8 +3825,82 @@ window.BlowMic = (() => {
     else swipeDuckT = 0.7;
   });
 
+  // ---------- Hikâye: her mevsim bir kayıp hayvan ----------
+  const ANIMALS = {
+    spring: { e: '🐣', tr: 'civciv', acc: 'civcivi', en: 'chick' },
+    summer: { e: '🐢', tr: 'kaplumbağa', acc: 'kaplumbağayı', en: 'turtle' },
+    autumn: { e: '🦔', tr: 'kirpi', acc: 'kirpiyi', en: 'hedgehog' },
+    winter: { e: '🐧', tr: 'penguen', acc: 'pengueni', en: 'penguin' },
+  };
+  const animal = () => ANIMALS[season];
+  const animalName = acc => (I18N.lang === 'en' ? animal().en : acc ? animal().acc : animal().tr);
+  const cap = s => s.charAt(0).toLocaleUpperCase(I18N.lang === 'en' ? 'en' : 'tr') + s.slice(1);
+
+  // ---------- Öğrenme görevleri ----------
+  const LETTERS = {
+    tr: 'A B C Ç D E F G H I İ J K L M N O Ö P R S Ş T U Ü V Y Z'.split(' '),
+    en: 'A B C D E F G H I J K L M N O P Q R S T U V W X Y Z'.split(' '),
+  };
+  const LEARN_COLORS = [['Kırmızı', '#ff4d4d'], ['Mavi', '#4cb3ff'], ['Sarı', '#ffd23f'], ['Yeşil', '#6bd66b'],
+    ['Mor', '#9b5de5'], ['Turuncu', '#ff9f1c'], ['Pembe', '#ff5fa2']];
+  const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+  // n seçenekli bir görev üretir: hedef + çeldiriciler
+  function makeTask(n) {
+    const kind = Settings.get().learn;
+    if (kind === 'off') return null;
+    let pool;
+    if (kind === 'numbers') pool = Array.from({ length: 10 }, (_, i) => ({ label: String(i + 1), say: String(i + 1) }));
+    else if (kind === 'letters') pool = LETTERS[I18N.lang === 'en' ? 'en' : 'tr'].map(v => ({ label: v, say: v }));
+    else pool = LEARN_COLORS.map(([name, c]) => ({ label: null, color: c, say: t(name) }));
+    const options = shuffle(pool.slice()).slice(0, n);
+    const target = options[0];
+    shuffle(options);
+    const x = target.say;
+    const prompt = kind === 'numbers' ? t('{x} sayısını yakala!', { x })
+      : kind === 'letters' ? t('{x} harfini yakala!', { x })
+        : t('{x} yıldızı yakala!', { x: I18N.lang === 'en' ? x.toLowerCase() : x });
+    return { id: ++taskSeq, options, target, prompt };
+  }
+
+  // Görev yıldızı yakalandı: doğruysa +3, değilse nazikçe +1
+  function taskCaught(item, x, y) {
+    const task = item.task;
+    if (task.done) return;
+    task.done = true;
+    if (item.opt === task.target) {
+      stats.tasks++;
+      bumpScore(3);
+      addText(t('✔️ Doğru! +3'), x, y - 0.3 * U, '#2e8b3a', 0.26);
+      burst(x, y, 18, 'star', ['#ffd23f', '#6bd66b', '#ffffff']);
+      Sound.fanfare();
+      Sound.speak(t('Doğru! {x}!', { x: task.target.say }));
+    } else {
+      bumpScore(1);
+      addText(t('Bu {x} 🙂 +1', { x: item.opt.say }), x, y - 0.3 * U, '#8a5a2b', 0.2);
+      Sound.starDing();
+      Sound.speak(t('Bu {x}. Biz {y} arıyorduk.', { x: item.opt.say, y: task.target.say }));
+    }
+    if (pendingMilestone) milestone();
+    // aynı görevin diğer yıldızları kaybolur
+    obstacles = obstacles.filter(o => !(o.task === task && o !== item));
+    if (style === 'runner') runner.dropTask(task.id);
+  }
+
   // ---------- Ekran akışı ----------
   function show(id, on) { $(id).classList.toggle('hidden', !on); }
+  const OVERLAYS = ['startScreen', 'calibScreen', 'pauseScreen', 'routineScreen', 'certScreen', 'restScreen', 'wardrobeScreen', 'parentScreen'];
+  function only(...ids) { OVERLAYS.forEach(id => show(id, ids.includes(id))); }
+
+  function makeLook2() {
+    // 2. oyuncu: karşı cinsiyet, farklı renkler
+    const l = JSON.parse(JSON.stringify(look));
+    l.gender = look.gender === 'girl' ? 'boy' : 'girl';
+    l.crown = false;
+    const C = Kid.CLOTH, shift = c => C[(C.indexOf(c) + 4 + C.length) % C.length] || c;
+    for (const sn of Seasons.LIST) for (const k in l[sn]) if (typeof l[sn][k] === 'string' && l[sn][k][0] === '#') l[sn][k] = shift(l[sn][k]);
+    return l;
+  }
 
   function resetGame() {
     score = 0;
@@ -2756,26 +3913,247 @@ window.BlowMic = (() => {
     hint = null;
     speedF = 1;
     lostT = 0;
+    roundT = 0;
+    finale = null;
+    banked = false;
+    challenge = null;
+    challengeTimer = 35;
+    spawnCount = 0;
+    pendingMilestone = false;
+    stats = { stars: 0, obstacles: 0, balloons: 0, frogs: 0, balance: 0, tasks: 0 };
+    const S = Settings.get();
+    roundLen = (S.roundMin || 0) * 60;
+    twoP = useCamera && style === 'side' && !!S.twoPlayer;
+    PoseInput.setMulti(twoP);
+    look2 = makeLook2();
     if (runner) runner.reset();
-    Object.assign(player, { jumpH: 0, vy: 0, crouch: 0, kickT: 0, wobbleT: 0, surpriseT: 0, flipT: 0, blowT: 0, wetT: 0, snowT: 0, reachT: 0 });
+    resetPlayer(player);
+    resetPlayer(player2);
+    updateRoundBar();
+  }
+
+  function updateRoundBar() {
+    show('roundBar', roundLen > 0 && mode !== 'menu');
+    if (!roundLen) return;
+    $('roundAnimal').textContent = animal().e;
+    $('roundKid').style.left = Math.min(100, (roundT / roundLen) * 100) + '%';
+  }
+
+  // Kalibrasyon ya da dokunmatik başlangıçtan sonra: önce ısınma (açıksa), sonra geri sayım
+  function beginPlay() {
+    if (Settings.get().warmup) startRoutine('warm', startCountdown);
+    else startCountdown();
   }
 
   function startCountdown() {
-    show('startScreen', false);
-    show('calibScreen', false);
-    show('pauseScreen', false);
+    only();
     show('hud', true);
     show('btnRecal', useCamera);
     show('touchControls', !useCamera);
     show('tLeft', style === 'runner');
     show('tRight', style === 'runner');
+    show('tBalance', false);
     show('camBox', useCamera);
     $('camBox').classList.remove('large');
     mode = 'countdown';
     countdown = 3.4;
     lastCount = 0;
-    Sound.speak('Hazır mısın? Başlıyoruz!');
+    updateRoundBar();
+    Sound.speak(roundLen ? t('Kayıp {acc} bulmaya gidiyoruz!', { acc: animalName(true) }) : t('Hazır mısın? Başlıyoruz!'));
+    requestWake();
   }
+
+  // ---------- Isınma / soğuma ----------
+  const ROUTINES = {
+    warm: [['reach', 'Kollarını yukarı uzat! 🙌', 6], ['leanL', 'Sola eğil ↖️', 5], ['leanR', 'Sağa eğil ↗️', 5],
+      ['jump', 'Yerinde zıpla! ⬆️', 6], ['squat', 'Çömel ve kalk ⬇️', 6], ['open', 'Kollarını aç, kuş ol 🕊️', 6]],
+    cool: [['breath', 'Derin nefes al… 🌬️', 6], ['open', 'Kollarını yavaşça aç 🕊️', 5],
+      ['hug', 'Kendine sarıl 🤗', 5], ['squat', 'Yavaşça yere dokun 🙇', 5]],
+  };
+  let routine = null;
+  function startRoutine(kind, then) {
+    routine = { kind, steps: ROUTINES[kind], i: -1, t: 0, then };
+    mode = 'routine';
+    only('routineScreen');
+    show('hud', false);
+    show('touchControls', false);
+    show('camBox', useCamera);
+    $('camBox').classList.remove('large');
+    $('routineTitle').textContent = kind === 'warm' ? t('🤸 Isınma zamanı!') : t('🧘 Soğuma zamanı');
+    nextRoutineStep();
+  }
+  function nextRoutineStep() {
+    routine.i++;
+    routine.t = 0;
+    if (routine.i >= routine.steps.length) return endRoutine();
+    const text = t(routine.steps[routine.i][1]);
+    $('routineText').textContent = text;
+    $('routineDots').textContent = routine.steps.map((_, i) => (i < routine.i ? '●' : i === routine.i ? '◉' : '○')).join(' ');
+    Sound.speak(text.replace(/[^\p{L}\s!.,…]/gu, '').trim());
+  }
+  function endRoutine() {
+    if (!routine) return;
+    const f = routine.then;
+    routine = null;
+    show('routineScreen', false);
+    if (f) f();
+  }
+  function updateRoutine(dt) {
+    routine.t += dt;
+    const dur = routine.steps[routine.i][2];
+    $('routineBar').style.width = Math.min(100, (routine.t / dur) * 100) + '%';
+    if (routine.t >= dur) nextRoutineStep();
+  }
+  $('btnRoutineSkip').addEventListener('click', endRoutine);
+
+  // ---------- Tur sonu: kayıp hayvan gelir, sertifika ----------
+  function startFinale() {
+    finale = { t: 0, x: W + U, z: 26, found: false };
+    hint = { type: 'story', t: 3, text: t('Kayıp {name} geliyor! 👀', { name: animalName(false) }) };
+    Sound.speak(t('Bak! Kayıp {name} geliyor!', { name: animalName(false) }));
+  }
+  function updateFinale(dt) {
+    finale.t += dt;
+    if (style === 'side') finale.x += (player.x + 1.1 * U - finale.x) * Math.min(1, dt * 1.6);
+    else finale.z = Math.max(1.8, 26 - finale.t * 8);
+    if (finale.t > 2.6 && !finale.found) {
+      finale.found = true;
+      Sound.fanfare();
+      Sound.speak(t('Buldun! {name} çok mutlu!', { name: cap(animalName(false)) }));
+      const sc = screenOf(player);
+      for (let i = 0; i < 12; i++) addP({ kind: 'heart', x: sc.x + rand(0.2, 1.4) * U, y: sc.top + rand(0, 0.6) * U, vx: rand(-0.3, 0.3) * U, vy: -rand(0.6, 1.2) * U, life: 0, max: 1.6, size: rand(0.06, 0.1) * U, color: '#ff4d6d' });
+    }
+    if (finale.t >= 5.2) endRound('done');
+  }
+
+  function bankScore() {
+    if (banked) return;
+    banked = true;
+    Progress.addBank(score);
+    Progress.roundDone(score);
+  }
+
+  function endRound(reason) {
+    mode = 'ended';
+    finale = null;
+    hint = null;
+    challenge = null;
+    releaseWake();
+    bankScore();
+    show('hud', false);
+    show('touchControls', false);
+    const after = () => showCertificate(reason);
+    if (Settings.get().warmup && reason !== 'rest') startRoutine('cool', after);
+    else after();
+  }
+
+  function showCertificate(reason) {
+    mode = 'ended';
+    only('certScreen');
+    show('hud', false);
+    show('touchControls', false);
+    show('camBox', false);
+    drawCertificate($('certCanvas'));
+    updateBankLabel();
+    show('certRest', reason === 'rest');
+    Sound.fanfare();
+    Sound.speak(t('Tebrikler! {n} puan topladın!', { n: score }));
+  }
+
+  function drawCertificate(cv) {
+    const w = 1200, h = 800;
+    cv.width = w;
+    cv.height = h;
+    const c = cv.getContext('2d');
+    const g = c.createLinearGradient(0, 0, w, h);
+    g.addColorStop(0, '#fff8e6');
+    g.addColorStop(1, '#ffe6f2');
+    c.fillStyle = g;
+    c.fillRect(0, 0, w, h);
+    c.strokeStyle = '#e2468f';
+    c.lineWidth = 16;
+    c.strokeRect(24, 24, w - 48, h - 48);
+    c.strokeStyle = '#ffd23f';
+    c.lineWidth = 6;
+    c.strokeRect(52, 52, w - 104, h - 104);
+    const font = (sz, wgt = 800) => `${wgt} ${sz}px 'Baloo 2', 'Comic Sans MS', sans-serif`;
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    c.fillStyle = '#e2468f';
+    c.font = font(64);
+    c.fillText(t('🏅 Süper Hareket Sertifikası'), w / 2, 140);
+    const name = (Settings.get().childName || '').trim() || t('Süper Kahraman');
+    c.fillStyle = '#3b2a4a';
+    c.font = font(88);
+    c.fillText(name, w / 2, 250);
+    c.font = font(36, 600);
+    const line = roundLen
+      ? t('Kayıp {name} buldu ve {n} puan topladı!', { name: animalName(true), n: score })
+      : t('{n} puan topladı!', { n: score });
+    c.fillText(line, w / 2, 330);
+    // istatistikler
+    const rows = [['⭐', t('Yıldız'), stats.stars], ['🚧', t('Geçilen engel'), stats.obstacles], ['🎈', t('Balon'), stats.balloons],
+      ['🐸', t('Kurbağa zıplaması'), stats.frogs], ['🦩', t('Denge'), stats.balance], ['🧠', t('Doğru cevap'), stats.tasks]]
+      .filter(r => r[2] > 0 || r[0] === '⭐' || r[0] === '🚧');
+    c.font = font(34, 600);
+    c.textAlign = 'left';
+    rows.forEach((r, i) => {
+      const x = 420 + (i % 2) * 300, y = 420 + Math.floor(i / 2) * 64;
+      c.fillText(`${r[0]} ${r[1]}: ${r[2]}`, x, y);
+    });
+    // karakter ve hayvan
+    Kid.draw(c, { x: 220, bottom: 690, s: 330, crouch: 0, runPhase: 0, kickA: 0, air: false, flipK: -1, wobble: 0,
+      surprise: false, blowing: false, reach: true, wetK: 0, snowy: false, look, season, time: 0, shadowY: 690 });
+    c.textAlign = 'center';
+    c.font = '150px sans-serif';
+    if (roundLen) c.fillText(animal().e, w - 200, 600);
+    c.font = font(28, 600);
+    c.fillStyle = '#7a5c8f';
+    c.fillText(`${Seasons.INFO[season].icon} ${t(Seasons.INFO[season].name)} · ${new Date().toLocaleDateString(I18N.lang === 'en' ? 'en-GB' : 'tr-TR')}`, w / 2, 720);
+    // karaktere kurdele etiketi
+    c.fillStyle = '#ffd23f';
+    c.beginPath(); c.arc(w - 200, 230, 70, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#3b2a4a';
+    c.font = font(56);
+    c.fillText(String(score), w - 200, 222);
+    c.font = font(22, 600);
+    c.fillText(t('puan'), w - 200, 268);
+  }
+
+  $('btnCertSave').addEventListener('click', () => {
+    const cv = $('certCanvas');
+    const name = `sertifika-${new Date().toISOString().slice(0, 10)}.png`;
+    cv.toBlob(b => {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(b);
+      a.download = name;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+    });
+  });
+  $('btnCertAgain').addEventListener('click', () => {
+    if (Progress.limitReached(Settings.get().dailyMin)) return showRest();
+    if (useCamera) { resetGame(); beginPlay(); } else { resetGame(); beginPlay(); }
+  });
+  $('btnCertMenu').addEventListener('click', goMenu);
+
+  // ---------- Günlük ekran süresi ----------
+  function showRest() {
+    only('restScreen');
+    $('restUsed').textContent = t('Bugün {n} dakika oynandı.', { n: Math.round(Progress.todayMin()) });
+  }
+  $('btnRestMore').addEventListener('click', () => ParentGate.ask(() => { Progress.addBonus(10); only('startScreen'); }));
+  $('btnRestMenu').addEventListener('click', () => only('startScreen'));
+
+  // ---------- Ekran açık kalsın (oyun sırasında) ----------
+  let wakeLock = null;
+  function requestWake() {
+    try {
+      if (navigator.wakeLock && !wakeLock) navigator.wakeLock.request('screen').then(l => { wakeLock = l; l.addEventListener('release', () => { wakeLock = null; }); }).catch(() => {});
+    } catch (e) { /* desteklenmiyor */ }
+  }
+  function releaseWake() { try { if (wakeLock) wakeLock.release(); } catch (e) { /* yoksay */ } wakeLock = null; }
 
   // Ayar ekranındaki kamera listesi ve zoom kaydırıcısı
   async function refreshCamControls() {
@@ -2785,7 +4163,7 @@ window.BlowMic = (() => {
     for (const c of cams) {
       const o = document.createElement('option');
       o.value = c.id;
-      o.textContent = /ultra|geniş|wide|0[.,]5/i.test(c.label) ? `${c.label} ⭐ geniş açı` : c.label;
+      o.textContent = /ultra|geniş|wide|0[.,]5/i.test(c.label) ? `${c.label} ⭐ ${t('geniş açı')}` : c.label;
       sel.appendChild(o);
     }
     if (PoseInput.currentDeviceId) sel.value = PoseInput.currentDeviceId;
@@ -2796,10 +4174,10 @@ window.BlowMic = (() => {
     if (z) {
       const r = $('zoomRange');
       r.min = z.min; r.max = z.max; r.step = z.step || 0.1;
-      r.value = PoseInput.state.zoom ?? z.min;
+      r.value = PoseInput.zoom ?? z.min;
       $('zoomVal').textContent = Number(r.value).toFixed(1) + 'x';
     }
-    $('camBox').classList.toggle('rear', PoseInput.state.rearCamera);
+    $('camBox').classList.toggle('rear', PoseInput.rearCamera);
   }
 
   $('camSelect').addEventListener('change', async e => {
@@ -2820,14 +4198,12 @@ window.BlowMic = (() => {
     mode = 'calib';
     refreshCamControls();
     PoseInput.recalibrate();
-    show('startScreen', false);
-    show('pauseScreen', false);
+    only('calibScreen');
     show('hud', false);
     show('touchControls', false);
-    show('calibScreen', true);
     show('camBox', true);
     $('camBox').classList.add('large');
-    Sound.speak('Kameraya bak ve dik dur.');
+    Sound.speak(t('Kameraya bak ve dik dur.'));
   }
 
   // Mikrofon isteğe bağlı: izin verilmezse oyun üflemeyi sadece yüzden algılar.
@@ -2835,18 +4211,21 @@ window.BlowMic = (() => {
     try {
       await BlowMic.init(Sound.context());
     } catch (e) {
-      console.warn('Mikrofon açılamadı', e);
+      console.warn('mic', e);
     }
   }
 
   function goMenu() {
+    if (score > 0 && (mode === 'play' || mode === 'paused' || mode === 'countdown')) bankScore();
     mode = 'menu';
+    releaseWake();
     BlowMic.stop();
     if (useCamera) PoseInput.stop();
     useCamera = false;
     resetGame();
-    ['hud', 'touchControls', 'camBox', 'calibScreen', 'pauseScreen'].forEach(id => show(id, false));
-    show('startScreen', true);
+    ['hud', 'touchControls', 'camBox'].forEach(id => show(id, false));
+    only('startScreen');
+    updateBankLabel();
   }
 
   function togglePause() {
@@ -2860,21 +4239,27 @@ window.BlowMic = (() => {
     }
   }
 
-  $('btnCamera').addEventListener('click', async () => {
+  function firstTouch() {
     Sound.unlock();
+    Music.start(season);
+  }
+
+  $('btnCamera').addEventListener('click', async () => {
+    firstTouch();
+    if (Progress.limitReached(Settings.get().dailyMin)) return showRest();
     show('startError', false);
     useCamera = true;
     resetGame();
-    show('startScreen', false);
-    show('calibScreen', true);
+    only('calibScreen');
     show('camBox', true);
     $('camBox').classList.add('large');
-    $('calibTitle').textContent = 'Hazırlanıyoruz…';
+    $('calibTitle').textContent = t('Hazırlanıyoruz…');
     $('calibBar').style.width = '0%';
     mode = 'loading';
     try {
       await PoseInput.init($('cam'), $('camOverlay'), msg => { $('calibText').textContent = msg; });
-      $('calibText').textContent = 'Mikrofon açılıyor… (bulutu üflemek için)';
+      PoseInput.setMulti(twoP);
+      $('calibText').textContent = t('Mikrofon açılıyor… (bulutu üflemek için)');
       await startMic();
       if (mode === 'loading') goCalib();
     } catch (err) {
@@ -2882,22 +4267,23 @@ window.BlowMic = (() => {
       goMenu();
       const name = err && err.name;
       const msg = name === 'NotAllowedError' || name === 'SecurityError'
-        ? 'Kamera izni verilmedi. Adres çubuğundaki kamera simgesinden izin verip tekrar deneyin.'
+        ? t('Kamera izni verilmedi. Adres çubuğundaki kamera simgesinden izin verip tekrar deneyin.')
         : name === 'NotFoundError' || name === 'OverconstrainedError'
-          ? 'Bu cihazda kamera bulunamadı. Kameranın takılı ve açık olduğundan emin olun (Windows: Ayarlar → Gizlilik → Kamera).'
+          ? t('Bu cihazda kamera bulunamadı. Kameranın takılı ve açık olduğundan emin olun (Windows: Ayarlar → Gizlilik → Kamera).')
           : name === 'NotReadableError' || name === 'AbortError'
-            ? 'Kamera başka bir uygulama tarafından kullanılıyor (Zoom, Teams, Skype vb.). O uygulamayı kapatıp tekrar deneyin.'
-            : 'Kamera başlatılamadı: ' + (err && err.message ? err.message : err);
-      $('startError').textContent = msg + ' İsterseniz "Dokunarak Oyna" ile oynayabilirsiniz.';
+            ? t('Kamera başka bir uygulama tarafından kullanılıyor (Zoom, Teams, Skype vb.). O uygulamayı kapatıp tekrar deneyin.')
+            : t('Kamera başlatılamadı: ') + (err && err.message ? err.message : err);
+      $('startError').textContent = msg + ' ' + t('İsterseniz "Dokunarak Oyna" ile oynayabilirsiniz.');
       show('startError', true);
     }
   });
 
   $('btnTouch').addEventListener('click', () => {
-    Sound.unlock();
+    firstTouch();
+    if (Progress.limitReached(Settings.get().dailyMin)) return showRest();
     useCamera = false;
     resetGame();
-    startCountdown();
+    beginPlay();
     startMic();
   });
 
@@ -2906,10 +4292,16 @@ window.BlowMic = (() => {
     ctx, player, Sound, KICK_DUR, FLIP_DUR, WET_DUR,
     get W() { return W; }, get H() { return H; }, get U() { return U; }, get groundY() { return groundY; },
     get time() { return time; }, get season() { return season; }, get look() { return look; }, get bg() { return bg; },
-    addP, addText, burst, success, collect, catchStar, drawSun, reaching,
+    addP, addText, burst, success, collect, drawSun,
+    reaching: () => reaching(player),
+    poseFlags: () => ({ fly: player.fly && player.jumpH > 0.2 * U, clap: player.clapT > 0, oneLeg: player.oneLeg }),
+    catchStar: (x, y, o) => { if (o && o.task) taskCaught(o, x, y); else { stats.stars++; catchStar(x, y); } },
+    popBalloon: (x, y, color, mark) => popBalloon(x, y, color, mark),
+    drawBalloon: (x, y, r, color) => drawBalloonAt(x, y, r, color),
+    makeTask,
     drawCloud: (x, y, w, h, _k, storm) => drawCloudBody(x, y, w, h, storm),
     flash: v => { flash = Math.max(flash, v); },
-    hint: type => { hint = { type, t: 2.2 }; Sound.speak(hintFor(type).say); },
+    hint: (type, text) => showHint(type, text),
   });
 
   function renderStyleButtons() {
@@ -2946,30 +4338,65 @@ window.BlowMic = (() => {
     for (const sn of Seasons.LIST) {
       const b = document.createElement('button');
       b.className = 'season' + (sn === season ? ' on' : '');
-      b.innerHTML = `<span>${Seasons.INFO[sn].icon}</span>${Seasons.INFO[sn].name}`;
-      b.addEventListener('click', () => { setSeason(sn); renderSeasonButtons(); });
+      b.innerHTML = `<span>${Seasons.INFO[sn].icon}</span>${t(Seasons.INFO[sn].name)}`;
+      b.addEventListener('click', () => { setSeason(sn); Music.setSeason(sn); renderSeasonButtons(); });
       row.appendChild(b);
     }
   }
   renderSeasonButtons();
 
+  function updateBankLabel() {
+    $('bankLabel').textContent = t('⭐ Kumbara: {n}', { n: Progress.bank });
+  }
+  updateBankLabel();
+
   const Wardrobe = window.Wardrobe.create({
     getLook: () => look,
     setLook: l => { look = l; Kid.save(l); },
     getSeason: () => season,
-    setSeason: sn => { setSeason(sn); renderSeasonButtons(); },
+    setSeason: sn => { setSeason(sn); Music.setSeason(sn); renderSeasonButtons(); },
+    onBuy: () => { Sound.fanfare(); updateBankLabel(); },
   });
   $('btnWardrobe').addEventListener('click', () => {
-    Sound.unlock();
+    firstTouch();
     wardrobeOpen = true;
-    show('startScreen', false);
-    show('wardrobeScreen', true);
+    only('wardrobeScreen');
     Wardrobe.render();
   });
   $('btnWardrobeDone').addEventListener('click', () => {
     wardrobeOpen = false;
-    show('wardrobeScreen', false);
-    show('startScreen', true);
+    only('startScreen');
+    updateBankLabel();
+  });
+
+  // Ebeveyn ayarları (kilitli)
+  $('btnParent').addEventListener('click', () => {
+    firstTouch();
+    ParentGate.ask(() => { only('parentScreen'); Parent.render(); });
+  });
+  $('btnParentDone').addEventListener('click', () => only('startScreen'));
+
+  function applySettings(S) {
+    I18N.set(S.lang);
+    PoseInput.setSensitivity(S.sens);
+    BlowMic.setSensitivity(S.sens.blow);
+    Music.setEnabled(S.music);
+    renderSeasonButtons();
+    renderStyleButtons();
+    updateBankLabel();
+  }
+  Settings.onChange(applySettings);
+  applySettings(Settings.get());
+
+  // Uygulama olarak yükleme düğmesi (tarayıcı destekliyorsa)
+  let installEvt = null;
+  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; show('btnInstall', true); });
+  $('btnInstall').addEventListener('click', async () => {
+    if (!installEvt) return;
+    installEvt.prompt();
+    try { await installEvt.userChoice; } catch (e) { /* yoksay */ }
+    installEvt = null;
+    show('btnInstall', false);
   });
 
   $('btnCalibCancel').addEventListener('click', goMenu);
@@ -2983,6 +4410,7 @@ window.BlowMic = (() => {
   });
   document.addEventListener('visibilitychange', () => {
     if (document.hidden && (mode === 'play' || mode === 'countdown')) togglePause();
+    if (!document.hidden && mode === 'play') requestWake();
   });
 
   // ---------- Puan ve efektler ----------
@@ -3005,6 +4433,7 @@ window.BlowMic = (() => {
     }
   }
 
+  let pendingMilestone = false;
   function bumpScore(n = 1) {
     const before = score;
     score += n;
@@ -3016,16 +4445,15 @@ window.BlowMic = (() => {
     s.classList.add('pop');
   }
 
-  let pendingMilestone = false;
   function milestone() {
     pendingMilestone = false;
     burst(W / 2, H * 0.3, 60, 'confetti', ['#ff5fa2', '#4cb3ff', '#ffd23f', '#6bd66b', '#b57bff']);
-    addText(`${Math.floor(score / 10) * 10} puan! 🎉`, W / 2, H * 0.35, '#b57bff', 0.3);
+    addText(t('{n} puan! 🎉', { n: Math.floor(score / 10) * 10 }), W / 2, H * 0.35, '#b57bff', 0.3);
     Sound.fanfare();
-    Sound.speak(`Harikasın! ${score} puan topladın!`);
+    Sound.speak(t('Harikasın! {n} puan topladın!', { n: score }));
   }
 
-  // Koşu yolunda toplanan meyve/yıldız: konuşmasız, kısa ses
+  // Koşu yolunda toplanan meyve: konuşmasız, kısa ses
   function collect(x, y) {
     bumpScore();
     addText('+1', x, y, '#e2468f', 0.18);
@@ -3043,7 +4471,9 @@ window.BlowMic = (() => {
     if (pendingMilestone) milestone();
   }
 
+  // Engel başarıyla geçildi
   function success(msg, x, y) {
+    stats.obstacles++;
     bumpScore();
     addText(msg, x, y);
     burst(x, y, 10, 'star', ['#ffd23f', '#ffb347', '#fff38a']);
@@ -3055,9 +4485,13 @@ window.BlowMic = (() => {
     }
   }
 
-  // ---------- Engeller ----------
-  // bulut: eğil ya da üfle · top: vur (tekme) · su birikintisi: zıpla
-  // Yıldız grubu: alçak olanlar üstünden geçince, yüksekler zıplayınca ya da uzanınca yakalanır
+  // ---------- Engeller (yandan mod) ----------
+  // bulut: eğil ya da üfle · top: vur · su birikintisi: zıpla · yıldız: yakala
+  // balon: alkışla · yıldız yayı: kollarını aç, uç · görev yıldızları: doğru olanı yakala
+  const BALLOON_COLORS = ['#ff4d6d', '#4cb3ff', '#ffd23f', '#6bd66b', '#9b5de5', '#ff9f1c'];
+  const starY = o => groundY - (o.h != null ? o.h : o.high ? 1.3 : 0.55) * U;
+  const balloonY = o => o.y0 + Math.sin(time * 2 + o.x * 0.01) * 0.06 * U - (o.rise || 0);
+
   function spawnStars() {
     const high = Math.random() < 0.5;
     const n = 2 + Math.floor(Math.random() * 2);
@@ -3065,11 +4499,35 @@ window.BlowMic = (() => {
       obstacles.push({ type: 'star', x: W + U + i * 0.7 * U, high, got: false, gotT: 0, done: false, hinted: !high || i > 0, state: 'come' });
     }
   }
-  const starY = high => groundY - (high ? 1.3 : 0.55) * U;
+  // kuş gibi uçarak toplanan yüksek yıldız yayı
+  function spawnArc() {
+    for (let i = 0; i < 5; i++) {
+      obstacles.push({ type: 'star', fly: true, x: W + U + i * 0.6 * U, high: true, h: 1.35 + 0.35 * Math.sin(Math.PI * i / 4), got: false, gotT: 0, done: false, hinted: i > 0, state: 'come' });
+    }
+  }
+  function spawnBalloons() {
+    const n = 2 + Math.floor(Math.random() * 2);
+    for (let i = 0; i < n; i++) {
+      obstacles.push({ type: 'balloon', x: W + U + i * 0.85 * U, y0: groundY - rand(0.95, 1.35) * U, color: BALLOON_COLORS[Math.floor(rand(0, BALLOON_COLORS.length))], popped: false, popT: 0, escaped: false, rise: 0, hinted: i > 0, done: false, state: 'come' });
+    }
+  }
+  // öğrenme görevi: aynı yerde biri alçak biri yüksek iki etiketli yıldız
+  function spawnTask() {
+    const task = makeTask(2);
+    if (!task) return spawnStars();
+    task.options.forEach((opt, i) => {
+      obstacles.push({ type: 'star', task, opt, label: opt.label, color: opt.color, x: W + U, high: i === 1, got: false, gotT: 0, done: false, hinted: i > 0, state: 'come' });
+    });
+  }
 
   function spawn() {
-    if (Math.random() < 0.35) { spawnStars(); return; }
-    const types = ['cloud', 'ball', 'puddle'].filter(t => t !== lastTypes[0]);
+    spawnCount++;
+    if (Settings.get().learn !== 'off' && spawnCount % 3 === 0) return spawnTask();
+    const r = Math.random();
+    if (r < 0.2) return spawnStars();
+    if (r < 0.32) return spawnBalloons();
+    if (r < 0.39) return spawnArc();
+    const types = ['cloud', 'ball', 'puddle'].filter(tp => tp !== lastTypes[0]);
     const type = types[Math.floor(Math.random() * types.length)];
     lastTypes.unshift(type);
     lastTypes.length = Math.min(lastTypes.length, 2);
@@ -3077,47 +4535,53 @@ window.BlowMic = (() => {
     if (type === 'cloud') {
       obstacles.push({ type, x, w: 1.25 * U, h: 0.5 * U, hit: false, blown: false, done: false, stormT: 0, hinted: false, wob: rand(0, 6), by: 0, vx: 0, vy: 0, spin: 0 });
     } else if (type === 'ball') {
-      const r = 0.16 * U;
-      obstacles.push({ type, x, y: groundY - r, r, state: 'come', rot: 0, vx: 0, vy: 0, cleared: false, done: false, hinted: false, life: 0 });
+      const r0 = 0.16 * U;
+      obstacles.push({ type, x, y: groundY - r0, r: r0, state: 'come', rot: 0, vx: 0, vy: 0, done: false, hinted: false, life: 0 });
     } else {
-      obstacles.push({ type, x, w: 1.0 * U, state: 'come', cleared: false, done: false, hinted: false });
+      obstacles.push({ type, x, w: 1.0 * U, state: 'come', done: false, hinted: false });
     }
   }
 
   function updateObstacles(dt, v, moving) {
-    const g = girlGeom(player);
-    const textY = g.top - 0.2 * U;
     for (const o of obstacles) {
-      if (o.type === 'cloud') updateCloud(o, dt, v, moving, g, textY);
-      else if (o.type === 'ball') updateBall(o, dt, v, moving, textY);
+      if (o.type === 'cloud') updateCloud(o, dt, v, moving);
+      else if (o.type === 'ball') updateBall(o, dt, v, moving);
       else if (o.type === 'star') updateStar(o, dt, v, moving);
-      else updatePuddle(o, dt, v, moving, textY);
+      else if (o.type === 'balloon') updateBalloon(o, dt, v, moving);
+      else updatePuddle(o, dt, v, moving);
     }
-    obstacles = obstacles.filter(o => o.x > -2 * U && o.x < W + 4 * U && !(o.type === 'ball' && o.life > 4) && !(o.got && o.gotT > 0.5));
+    obstacles = obstacles.filter(o => o.x > -2 * U && o.x < W + 6 * U && !(o.type === 'ball' && o.life > 4)
+      && !(o.got && o.gotT > 0.5) && !(o.popped && o.popT > 0.3) && !(o.escaped && o.rise > H));
   }
+
+  function lastActorX() { return Math.min(...actors().map(p => p.x)); }
 
   function updateStar(o, dt, v, moving) {
     if (o.got) { o.gotT += dt; return; }
     if (moving) o.x -= v * dt;
-    if (o.done || Math.abs(o.x - player.x) > 0.3 * U) return;
-    const ok = !o.high || player.jumpH > 0.3 * U || reaching();
-    if (ok) {
+    if (o.done) return;
+    for (const p of actors()) {
+      if (Math.abs(o.x - p.x) > 0.3 * U) continue;
+      // alçaktaki: üstünden geçerken (çok yüksekte değilken); yüksekteki: zıplayarak, uçarak ya da uzanarak
+      const ok = o.high ? (p.jumpH > 0.3 * U || reaching(p)) : p.jumpH < 0.5 * U;
+      if (!ok) continue;
       o.got = true;
       o.done = true;
-      catchStar(o.x, starY(o.high));
-    } else if (o.x < player.x - 0.2 * U) {
-      o.done = true; // kaçtı, sorun değil
+      if (o.task) taskCaught(o, o.x, starY(o));
+      else { stats.stars++; catchStar(o.x, starY(o)); }
+      return;
     }
+    if (o.x < lastActorX() - 0.25 * U) o.done = true; // kaçtı, sorun değil
   }
 
-  function drawSideStar(o) {
-    const y = starY(o.high) - (o.got ? o.gotT * 2 * U : 0) + Math.sin(time * 3 + o.x * 0.02) * 0.05 * U;
-    ctx.globalAlpha = o.got ? Math.max(0, 1 - o.gotT / 0.5) : 1;
-    Stars.draw(ctx, o.x, y, 0.17 * U, look.starColor, time);
-    ctx.globalAlpha = 1;
+  function updateBalloon(o, dt, v, moving) {
+    if (o.popped) { o.popT += dt; return; }
+    if (moving) o.x -= v * dt;
+    if (!o.escaped && o.x < lastActorX() - 0.5 * U) o.escaped = true; // patlamadı: yavaşça uçup gider
+    if (o.escaped) o.rise += dt * 0.8 * U;
   }
 
-  function updateCloud(o, dt, v, moving, g, textY) {
+  function updateCloud(o, dt, v, moving) {
     if (o.blown) {
       // üflenen bulut dönerek uzaklaşır
       o.x += o.vx * dt;
@@ -3137,64 +4601,76 @@ window.BlowMic = (() => {
         });
       }
     }
-    const dx = Math.abs(o.x - player.x);
-    if (!o.hit && !o.done && dx < o.w * 0.35 + 0.12 * U && g.top < groundY - CLOUD_BOTTOM * U) {
-      o.hit = true;
-      o.stormT = 2.2;
-      flash = 1;
-      player.surpriseT = 1.2;
-      player.wobbleT = 0.6;
-      if (season === 'winter') {
-        player.snowT = Math.max(player.snowT, 3);
-        Sound.wind();
-        addText('Kar fırtınası! ❄️', player.x, textY, '#5b6b8c');
-      } else {
-        player.wetT = Math.max(player.wetT, 3);
-        Sound.thunder();
-        addText('Fırtına! ⛈️', player.x, textY, '#5b6b8c');
+    for (const p of actors()) {
+      const r = R(o, p);
+      if (r.done || r.hit) continue;
+      const g = girlGeom(p);
+      const textY = g.top - 0.2 * U;
+      const dx = Math.abs(o.x - p.x);
+      if (dx < o.w * 0.35 + 0.12 * U && g.top < groundY - CLOUD_BOTTOM * U) {
+        r.hit = true;
+        o.hit = true;
+        o.stormT = 2.2;
+        flash = 1;
+        p.surpriseT = 1.2;
+        p.wobbleT = 0.6;
+        if (season === 'winter') {
+          p.snowT = Math.max(p.snowT, 3);
+          Sound.wind();
+          addText(t('Kar fırtınası! ❄️'), p.x, textY, '#5b6b8c');
+        } else {
+          p.wetT = Math.max(p.wetT, 3);
+          Sound.thunder();
+          addText(t('Fırtına! ⛈️'), p.x, textY, '#5b6b8c');
+        }
+      } else if (o.x < p.x - 0.6 * U) {
+        r.done = true;
+        success(t('Süper eğildin!'), p.x, textY);
       }
-    }
-    if (!o.hit && !o.done && o.x < player.x - 0.6 * U) {
-      o.done = true;
-      success('Süper eğildin!', player.x, textY);
     }
   }
 
-  function updateBall(o, dt, v, moving, textY) {
+  function updateBall(o, dt, v, moving) {
     if (o.state === 'come') {
       if (moving) {
         o.x -= v * dt;
         o.rot -= (v / o.r) * dt; // sola yuvarlanır
       }
-      const dx = o.x - player.x;
-      if (player.jumpH > 0.3 * U && Math.abs(dx) < 0.4 * U) o.cleared = true;
-      // vuruş: top havaya uçar
-      if (player.kickT > 0 && dx > -0.2 * U && dx < 1.1 * U) {
-        o.state = 'kicked';
-        o.done = true;
-        o.vx = 3.6 * U;
-        o.vy = -3.4 * U;
-        Sound.kickBall();
-        burst(o.x, o.y, 8, 'star', ['#ffd23f', '#fff38a']);
-        success('Süper vuruş!', o.x, o.y - 0.6 * U);
-        return;
-      }
-      // vuramazsa: topa çarpar ve bir takla atar
-      if (!o.cleared && Math.abs(dx) < 0.3 * U && player.jumpH < 0.25 * U) {
-        o.state = 'bounce';
-        o.done = true;
-        o.vx = 1.8 * U;
-        o.vy = -2.4 * U;
-        player.flipT = FLIP_DUR;
-        player.kickT = 0;
-        player.surpriseT = FLIP_DUR + 0.3;
-        Sound.boing();
-        burst(player.x, groundY, 6, 'dust', ['#d9c7a3', '#c9b48c']);
-        addText('Takla! 🤸', player.x, textY - 0.3 * U, '#b5338a');
-      }
-      if (o.cleared && !o.done && dx < -0.5 * U) {
-        o.done = true;
-        success('Harika zıpladın!', player.x, textY);
+      for (const p of actors()) {
+        const r = R(o, p);
+        if (r.done) continue;
+        const dx = o.x - p.x;
+        const textY = girlGeom(p).top - 0.2 * U;
+        if (p.jumpH > 0.3 * U && Math.abs(dx) < 0.4 * U) r.cleared = true;
+        // vuruş: top havaya uçar
+        if (p.kickT > 0 && dx > -0.2 * U && dx < 1.1 * U) {
+          o.state = 'kicked';
+          o.done = true;
+          o.vx = 3.6 * U;
+          o.vy = -3.4 * U;
+          Sound.kickBall();
+          burst(o.x, o.y, 8, 'star', ['#ffd23f', '#fff38a']);
+          success(t('Süper vuruş!'), o.x, o.y - 0.6 * U);
+          return;
+        }
+        // vuramazsa: topa çarpar ve bir takla atar
+        if (!r.cleared && Math.abs(dx) < 0.3 * U && p.jumpH < 0.25 * U) {
+          o.state = 'bounce';
+          o.done = true;
+          o.vx = 1.8 * U;
+          o.vy = -2.4 * U;
+          p.flipT = FLIP_DUR;
+          p.kickT = 0;
+          p.surpriseT = FLIP_DUR + 0.3;
+          Sound.boing();
+          burst(p.x, groundY, 6, 'dust', ['#d9c7a3', '#c9b48c']);
+          addText(t('Takla! 🤸'), p.x, textY - 0.3 * U, '#b5338a');
+          return;
+        }
+        if (r.cleared && dx < -0.5 * U) {
+          r.done = true;
+          success(t('Harika zıpladın!'), p.x, textY);
+        }
       }
     } else {
       o.life += dt;
@@ -3214,30 +4690,33 @@ window.BlowMic = (() => {
     }
   }
 
-  function updatePuddle(o, dt, v, moving, textY) {
+  function updatePuddle(o, dt, v, moving) {
     if (moving) o.x -= v * dt;
-    if (o.state !== 'come') return;
-    const dx = o.x - player.x;
-    if (player.jumpH > 0.2 * U && Math.abs(dx) < 0.45 * U) o.cleared = true;
-    // zıplamazsa: şlap! su sıçrar, karakter ıslanır
-    if (!o.cleared && Math.abs(dx) < 0.3 * U && player.jumpH < 0.15 * U) {
-      o.state = 'splashed';
-      o.done = true;
-      player.surpriseT = 1;
-      const snow = season === 'winter';
-      if (snow) { player.snowT = WET_DUR; Sound.whoosh(); Sound.thump(); } else { player.wetT = WET_DUR; Sound.splash(); }
-      for (let i = 0; i < 26; i++) {
-        addP({
-          kind: 'drop', x: player.x + rand(-0.3, 0.3) * U, y: groundY,
-          vx: rand(-1.2, 1.2) * U, vy: rand(-3.6, -1.8) * U, life: 0, max: 1.2,
-          size: rand(0.025, 0.05) * U, color: snow ? (i % 2 ? '#ffffff' : '#e3eefa') : (i % 2 ? '#5ec8ff' : '#a9e2ff'),
-        });
+    for (const p of actors()) {
+      const r = R(o, p);
+      if (r.done) continue;
+      const dx = o.x - p.x;
+      const textY = girlGeom(p).top - 0.2 * U;
+      if (p.jumpH > 0.2 * U && Math.abs(dx) < 0.45 * U) r.cleared = true;
+      // zıplamazsa: şlap! su sıçrar, karakter ıslanır
+      if (!r.cleared && Math.abs(dx) < 0.3 * U && p.jumpH < 0.15 * U) {
+        r.done = true;
+        o.state = 'splashed';
+        p.surpriseT = 1;
+        const snow = season === 'winter';
+        if (snow) { p.snowT = WET_DUR; Sound.whoosh(); Sound.thump(); } else { p.wetT = WET_DUR; Sound.splash(); }
+        for (let i = 0; i < 26; i++) {
+          addP({
+            kind: 'drop', x: p.x + rand(-0.3, 0.3) * U, y: groundY,
+            vx: rand(-1.2, 1.2) * U, vy: rand(-3.6, -1.8) * U, life: 0, max: 1.2,
+            size: rand(0.025, 0.05) * U, color: snow ? (i % 2 ? '#ffffff' : '#e3eefa') : (i % 2 ? '#5ec8ff' : '#a9e2ff'),
+          });
+        }
+        addText(snow ? t('Pof! Karlandık ❄️') : t('Şlap! Islandık 💦'), p.x, textY, '#2a7fc2');
+      } else if (r.cleared && dx < -0.6 * U) {
+        r.done = true;
+        success(t('Harika zıpladın!'), p.x, textY);
       }
-      addText(snow ? 'Pof! Karlandık ❄️' : 'Şlap! Islandık 💦', player.x, textY, '#2a7fc2');
-    }
-    if (o.cleared && !o.done && dx < -0.6 * U) {
-      o.done = true;
-      success('Harika zıpladın!', player.x, textY);
     }
   }
 
@@ -3248,39 +4727,103 @@ window.BlowMic = (() => {
     snowdrift: { text: '❄️ ZIPLA! ⬆️', say: 'Kar yığını! Zıpla!', color: '#2a7fc2' },
     block: { text: '⬅️ KENARA GEÇ ➡️', say: 'Önünde engel var! Sağa ya da sola geç!', color: '#8a5a2b' },
     star: { text: '⭐ ZIPLA ⬆️ ya da UZAN 🙌', say: 'Yıldız! Zıpla ya da uzan!', color: '#e09b00' },
+    balloon: { text: '🎈 ALKIŞLA! 👏', say: 'Balon geliyor! Alkışla!', color: '#e2468f' },
+    fly: { text: '🕊️ KOLLARINI AÇ, UÇ!', say: 'Kollarını aç ve kuş gibi uç!', color: '#2a7fc2' },
+    task: { text: '', say: '', color: '#6b3fb5' },
+    story: { text: '', say: '', color: '#e2468f' },
   };
-  const hintFor = type => HINTS[type === 'puddle' && season === 'winter' ? 'snowdrift' : type];
+  const hintFor = type => HINTS[type === 'puddle' && season === 'winter' ? 'snowdrift' : type] || HINTS.star;
+  function showHint(type, text) {
+    hint = { type, t: text ? 3.5 : 2.2, text };
+    Sound.speak(text || t(hintFor(type).say));
+  }
+  function hintKey(o) { return o.task ? 'task' : o.fly ? 'fly' : o.type; }
 
   function cloudY() { return groundY - (CLOUD_BOTTOM + 0.25) * U; }
+
+  // ---------- Denge görevi: tek ayak üstünde dur ----------
+  function startChallenge() {
+    challenge = { have: 0, need: 3, t: 0, max: 12 };
+    hint = null;
+    show('tBalance', !useCamera);
+    Sound.speak(t('Tek ayak üstünde dur! Leylek gibi!'));
+  }
+  function updateChallenge(dt) {
+    if (!challenge) {
+      challengeTimer -= dt;
+      const near = style === 'runner' ? runner.busy(14) : obstacles.some(o => o.type !== 'star' && o.x - player.x > -U && o.x - player.x < 4 * U);
+      if (challengeTimer <= 0 && !near) startChallenge();
+      return;
+    }
+    challenge.t += dt;
+    const ok = actors().some(p => p.oneLeg);
+    challenge.have = ok ? challenge.have + dt : Math.max(0, challenge.have - dt * 0.5);
+    const sc = screenOf(player);
+    if (challenge.have >= challenge.need) {
+      stats.balance++;
+      bumpScore(3);
+      addText(t('🦩 Harika denge! +3'), sc.x, sc.top - 0.3 * U, '#e2468f', 0.26);
+      burst(W / 2, H * 0.3, 40, 'confetti', ['#ff8fc2', '#ffd23f', '#4cb3ff']);
+      Sound.fanfare();
+      Sound.speak(t('Harika denge!'));
+      if (pendingMilestone) milestone();
+      endChallenge();
+    } else if (challenge.t > challenge.max) {
+      addText(t('Sonra yine deneriz 🙂'), sc.x, sc.top - 0.3 * U, '#7a5c8f', 0.2);
+      endChallenge();
+    }
+  }
+  function endChallenge() {
+    challenge = null;
+    challengeTimer = 40;
+    show('tBalance', false);
+    touchBalance = false;
+  }
 
   // ---------- Güncelleme ----------
   function update(dt, now) {
     time += dt;
+    const S = Settings.get();
 
+    // kamera girdileri (iki oyuncuda her kişi kendi karakterini oynatır)
     if (useCamera) {
       PoseInput.update(now);
-      if (PoseInput.consumeJump()) doJump();
-      if (PoseInput.consumeKick()) doKick();
-      if (PoseInput.consumeBlow()) doBlow();
-      $('camState').textContent = PoseInput.state.label + (BlowMic.state.active ? ' 🎤' : '');
+      const pl = [player, player2];
+      for (let i = 0; i < (twoP ? 2 : 1); i++) {
+        const tr = PoseInput.tracker(i), p = pl[i];
+        if (i === 1 && tr.state.calibrated && !p.active && mode === 'play') {
+          p.active = true;
+          addText(t('2. oyuncu katıldı! 👋'), W * 0.14, H * 0.35, '#2a7fc2', 0.22);
+        }
+        if (!p.active) continue;
+        if (tr.consumeJump()) doJump(p);
+        if (tr.consumeKick()) doKick(p);
+        if (tr.consumeClap()) doClap(p);
+        if (i === 0 && tr.consumeBlow()) doBlow(p);
+      }
+      let label = PoseInput.state.label;
+      if (twoP) label = `1: ${label} · 2: ${PoseInput.tracker(1).state.label}`;
+      $('camState').textContent = label + (BlowMic.state.active ? ' 🎤' : '');
     }
     BlowMic.update(now, Sound.busy() || mode !== 'play');
-    if (BlowMic.consume()) doBlow();
+    if (BlowMic.consume()) doBlow(player);
 
     if (mode === 'calib') {
       const st = PoseInput.state;
       $('calibBar').style.width = Math.round(clamp(st.calibProgress, 0, 1) * 100) + '%';
       if (!st.visible) {
         $('calibIcon').textContent = '👀';
-        $('calibTitle').textContent = 'Seni göremiyorum';
-        $('calibText').textContent = 'Kameradan geri çekil. Başından dizlerine kadar görünmen yeterli. Sığmıyorsan aşağıdan geniş açılı kamerayı seç.';
+        $('calibTitle').textContent = t('Seni göremiyorum');
+        $('calibText').textContent = t('Kameradan geri çekil. Başından dizlerine kadar görünmen yeterli. Sığmıyorsan aşağıdan geniş açılı kamerayı seç.');
       } else {
         $('calibIcon').textContent = '🧍‍♀️';
-        $('calibTitle').textContent = 'Harika! Kıpırdamadan dur…';
-        $('calibText').textContent = 'Kollarını yanına koy ve dik dur.';
+        $('calibTitle').textContent = t('Harika! Kıpırdamadan dur…');
+        $('calibText').textContent = twoP ? t('İki oyuncu: yan yana durun, ikiniz de dik durun. 2. oyuncu sonradan da katılabilir.') : t('Kollarını yanına koy ve dik dur.');
       }
-      if (st.calibrated) startCountdown();
+      if (st.calibrated) beginPlay();
     }
+
+    if (mode === 'routine' && routine) updateRoutine(dt);
 
     if (mode === 'countdown') {
       countdown -= dt;
@@ -3298,70 +4841,46 @@ window.BlowMic = (() => {
 
     // Hız: seçilen tempo × puanla yavaşça artan çarpan (en fazla %15)
     speedF = SPEEDS[speedKey] * (1 + Math.min(0.15, score * 0.003));
-    const v = mode === 'menu' || mode === 'loading' || mode === 'calib' || mode === 'countdown'
-      ? 0.6 * U
-      : moving ? speedF * U : 0;
+    const idle = ['menu', 'loading', 'calib', 'countdown', 'routine', 'ended'].includes(mode);
+    const v = idle ? 0.6 * U : moving ? speedF * U : 0;
     scroll += v * dt;
 
-    // oyuncu
-    player.x = W * 0.26;
-    if (swipeDuckT > 0) swipeDuckT -= dt;
-    player.wantDuck = keys.duck || touchDuck || swipeDuckT > 0 || (useCamera && PoseInput.state.duck && mode === 'play');
-    const flipping = player.flipT > 0;
-    const target = flipping ? 1 : player.wantDuck && player.jumpH <= 0 ? 1 : 0;
-    player.crouch += (target - player.crouch) * Math.min(1, dt * 14);
-    if (flipping) {
-      // takla: küçük bir sıçrayışla havada tam tur
-      player.flipT = Math.max(0, player.flipT - dt);
-      const k = 1 - player.flipT / FLIP_DUR;
-      player.jumpH = 0.6 * U * Math.sin(Math.PI * k);
-      player.vy = 0;
-      if (player.flipT === 0) {
-        player.jumpH = 0;
-        burst(player.x, groundY, 5, 'dust', ['#d9c7a3', '#c9b48c']);
-      }
-    } else if (player.jumpH > 0) {
-      let g = GRAVITY * U;
-      // atlanan su birikintisinin / topun üstünde biraz süzül
-      const assist = obstacles.some(o => (o.type === 'puddle' || o.type === 'ball') && o.cleared && o.state === 'come' &&
-        o.x - player.x > -0.55 * U && o.x - player.x < 0.8 * U);
-      if (assist && player.jumpH < 0.45 * U) player.vy = Math.max(player.vy, (0.45 * U - player.jumpH) * 4);
-      else if (assist && player.vy < 0) g *= 0.25;
-      player.vy -= g * dt;
-      player.jumpH += player.vy * dt;
-      if (player.jumpH <= 0) {
-        player.jumpH = 0;
-        player.vy = 0;
-        burst(player.x, groundY, 5, 'dust', ['#d9c7a3', '#c9b48c']);
+    // süre: günlük sınır ve tur sonu
+    if (mode === 'play' && moving) {
+      Progress.addPlay(dt);
+      if (Progress.limitReached(S.dailyMin) && !finale) { endRound('rest'); return; }
+      if (roundLen > 0) {
+        roundT += dt;
+        updateRoundBar();
+        if (!finale && roundT >= roundLen - 6) startFinale();
       }
     }
-    player.runPhase += dt * (v > 0 ? 9 * (v / U) : 0);
-    if (player.kickT > 0) player.kickT = Math.max(0, player.kickT - dt);
-    if (player.wobbleT > 0) player.wobbleT = Math.max(0, player.wobbleT - dt);
-    if (player.surpriseT > 0) player.surpriseT = Math.max(0, player.surpriseT - dt);
-    if (player.blowT > 0) player.blowT = Math.max(0, player.blowT - dt);
-    if (useCamera && mode === 'play' && PoseInput.state.armsUp) player.reachT = Math.max(player.reachT, 0.25);
-    if (player.reachT > 0) player.reachT = Math.max(0, player.reachT - dt);
-    if (player.snowT > 0) player.snowT = Math.max(0, player.snowT - dt);
-    if (player.wetT > 0) {
-      player.wetT = Math.max(0, player.wetT - dt);
-      // ıslak: saçtan ve elbiseden damlalar
-      if (style === 'side' && Math.random() < dt * 10) {
-        const g = girlGeom(player);
-        addP({
-          kind: 'drop', x: player.x + rand(-0.18, 0.18) * U, y: rand(g.top + 0.05 * U, g.hipY), vx: 0, vy: 0.3 * U,
-          life: 0, max: 0.8, size: 0.022 * U, color: '#5ec8ff',
-        });
-      }
+    if (finale && mode === 'play') updateFinale(dt);
+    if (mode !== 'play') { /* görev ve finale beklemede */ } else if (moving && !finale) updateChallenge(dt);
+
+    // oyuncular
+    player.x = W * 0.26;
+    player2.x = W * 0.12;
+    if (swipeDuckT > 0) swipeDuckT -= dt;
+    for (const p of [player, player2]) {
+      if (!p.active && p !== player) continue;
+      const tr = useCamera ? PoseInput.tracker(p.id).state : null;
+      const camOn = !!tr && mode === 'play';
+      const mine = p === player;
+      p.wantDuck = (mine && (keys.duck || touchDuck || swipeDuckT > 0)) || (camOn && tr.duck);
+      p.fly = mode === 'play' && !p.wantDuck && ((mine && (keys.fly || touchFly)) || (camOn && tr.armsOpen));
+      p.oneLeg = !!challenge && ((mine && (keys.balance || touchBalance)) || (camOn && tr.oneLeg));
+      if (camOn && tr.armsUp) p.reachT = Math.max(p.reachT, 0.25);
+      stepPlayer(p, dt, v);
     }
 
     // engeller
+    const canSpawn = !challenge && !finale;
     if (style === 'runner') {
       if (useCamera && mode === 'play' && PoseInput.state.calibrated) runner.setLane(PoseInput.state.lane);
-      const menuish = mode !== 'play' && mode !== 'paused';
-      runner.update(dt, { moving: moving || menuish, spawning: mode === 'play' && moving, speedF: menuish ? 0.7 : speedF });
+      runner.update(dt, { moving: moving || idle, spawning: mode === 'play' && moving && canSpawn, speedF: idle ? 0.7 : speedF });
     } else if (mode === 'play') {
-      if (moving) {
+      if (moving && canSpawn) {
         spawnTimer -= dt;
         if (spawnTimer <= 0) {
           spawn();
@@ -3369,17 +4888,14 @@ window.BlowMic = (() => {
         }
       }
       updateObstacles(dt, v, moving);
-      // uyarı
+      // uyarı (1. oyuncuya göre)
       for (const o of obstacles) {
         const dx = o.x - player.x;
         if (!o.hinted && dx > 0 && dx < 3.4 * U && !o.done) {
           o.hinted = true;
-          hint = { type: o.type, t: 2.2 };
-          Sound.speak(hintFor(o.type).say);
+          showHint(hintKey(o), o.task ? o.task.prompt : null);
         }
       }
-    } else if (mode === 'paused') {
-      // hiçbir şey
     }
     if (hint) { hint.t -= dt; if (hint.t <= 0) hint = null; }
 
@@ -3398,9 +4914,62 @@ window.BlowMic = (() => {
     }
     particles = particles.filter(p => p.life < p.max);
     updateAmbient(dt, style === 'runner' ? 0 : v);
-    for (const t of texts) t.t += dt;
-    texts = texts.filter(t => t.t < t.max);
+    for (const tx of texts) tx.t += dt;
+    texts = texts.filter(tx => tx.t < tx.max);
     flash = Math.max(0, flash - dt * 2.5);
+  }
+
+  function stepPlayer(p, dt, v) {
+    const flipping = p.flipT > 0;
+    const target = flipping ? 1 : p.wantDuck && p.jumpH <= 0 ? 1 : 0;
+    p.crouch += (target - p.crouch) * Math.min(1, dt * 14);
+    if (p.crouch > 0.7 && !flipping) { p.lastCrouch = time; p.frogReady = true; }
+    if (flipping) {
+      // takla: küçük bir sıçrayışla havada tam tur
+      p.flipT = Math.max(0, p.flipT - dt);
+      const k = 1 - p.flipT / FLIP_DUR;
+      p.jumpH = 0.6 * U * Math.sin(Math.PI * k);
+      p.vy = 0;
+      if (p.flipT === 0) {
+        p.jumpH = 0;
+        burst(style === 'runner' ? runner.screen().x : p.x, groundY, 5, 'dust', ['#d9c7a3', '#c9b48c']);
+      }
+    } else if (p.fly) {
+      // kuş gibi uçma: kollar açık oldukça havada süzülür
+      p.jumpH += (FLY_H * U - p.jumpH) * Math.min(1, dt * 3);
+      p.vy = 0;
+      p.flapT -= dt;
+      if (p.flapT <= 0) { p.flapT = 0.5; Sound.flap(); }
+    } else if (p.jumpH > 0) {
+      let g = GRAVITY * U;
+      // atlanan su birikintisinin / topun üstünde biraz süzül
+      const assist = obstacles.some(o => (o.type === 'puddle' || o.type === 'ball') && o.state !== 'kicked' &&
+        R(o, p).cleared && !R(o, p).done && o.x - p.x > -0.55 * U && o.x - p.x < 0.8 * U);
+      if (assist && p.jumpH < 0.45 * U) p.vy = Math.max(p.vy, (0.45 * U - p.jumpH) * 4);
+      else if (assist && p.vy < 0) g *= 0.25;
+      p.vy -= g * dt;
+      p.jumpH += p.vy * dt;
+      if (p.jumpH <= 0) {
+        p.jumpH = 0;
+        p.vy = 0;
+        if (style === 'side') burst(p.x, groundY, 5, 'dust', ['#d9c7a3', '#c9b48c']);
+      }
+    }
+    p.runPhase += dt * (v > 0 ? 9 * (v / U) : 0);
+    for (const k of ['kickT', 'wobbleT', 'surpriseT', 'blowT', 'reachT', 'clapT', 'snowT']) {
+      if (p[k] > 0) p[k] = Math.max(0, p[k] - dt);
+    }
+    if (p.wetT > 0) {
+      p.wetT = Math.max(0, p.wetT - dt);
+      // ıslak: saçtan ve elbiseden damlalar
+      if (style === 'side' && Math.random() < dt * 10) {
+        const g = girlGeom(p);
+        addP({
+          kind: 'drop', x: p.x + rand(-0.18, 0.18) * U, y: rand(g.top + 0.05 * U, g.hipY), vx: 0, vy: 0.3 * U,
+          life: 0, max: 0.8, size: 0.022 * U, color: '#5ec8ff',
+        });
+      }
+    }
   }
 
   // ---------- Mevsim parçacıkları ----------
@@ -3755,17 +5324,105 @@ window.BlowMic = (() => {
     return Kid.geom(p.x, groundY - p.jumpH, U, p.crouch);
   }
 
-  function drawPlayer(p) {
+  function drawPlayer(p, lk = look) {
     Kid.draw(ctx, {
       x: p.x, bottom: groundY - p.jumpH, s: U, crouch: p.crouch, runPhase: p.runPhase,
       kickA: p.kickT > 0 ? Math.sin(Math.PI * (1 - p.kickT / KICK_DUR)) : 0,
-      air: p.jumpH > 0.5 && p.flipT <= 0,
+      air: p.jumpH > 0.5 && p.flipT <= 0 && !p.fly,
       flipK: p.flipT > 0 ? 1 - p.flipT / FLIP_DUR : -1,
       wobble: p.wobbleT > 0 ? Math.sin(p.wobbleT * 25) * 0.15 * (p.wobbleT / 0.8) : 0,
-      surprise: p.surpriseT > 0, blowing: p.blowT > 0, reach: reaching(),
+      surprise: p.surpriseT > 0, blowing: p.blowT > 0, reach: reaching(p),
+      fly: p.fly && p.jumpH > 0.2 * U, clap: p.clapT > 0, oneLeg: p.oneLeg,
       wetK: Math.min(1, p.wetT), snowy: p.snowT > 0,
-      look, season, time, shadowY: groundY,
+      look: lk, season, time, shadowY: groundY,
     });
+    if (p.id === 1) { // 2. oyuncu etiketi
+      ctx.font = `800 ${Math.round(0.14 * U)}px 'Baloo 2', sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#2a7fc2';
+      ctx.fillText('2', p.x, groundY + 0.28 * U);
+    }
+  }
+
+  function drawSideStar(o) {
+    const y = starY(o) - (o.got ? o.gotT * 2 * U : 0) + Math.sin(time * 3 + o.x * 0.02) * 0.05 * U;
+    ctx.globalAlpha = o.got ? Math.max(0, 1 - o.gotT / 0.5) : 1;
+    Stars.draw(ctx, o.x, y, (o.task ? 0.2 : 0.17) * U, o.color || look.starColor, time, o.label);
+    ctx.globalAlpha = 1;
+  }
+
+  function drawBalloonAt(x, y, r, color) {
+    // ip
+    ctx.strokeStyle = 'rgba(60, 60, 80, .55)';
+    ctx.lineWidth = Math.max(1, r * 0.06);
+    ctx.beginPath();
+    ctx.moveTo(x, y + r * 1.15);
+    ctx.quadraticCurveTo(x - r * 0.3, y + r * 1.7, x + r * 0.1, y + r * 2.4);
+    ctx.stroke();
+    // balon
+    const g = ctx.createRadialGradient(x - r * 0.35, y - r * 0.4, r * 0.1, x, y, r * 1.2);
+    g.addColorStop(0, '#ffffff');
+    g.addColorStop(0.25, color);
+    g.addColorStop(1, color);
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.ellipse(x, y, r * 0.85, r * 1.05, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(x - r * 0.12, y + r * 1.15); ctx.lineTo(x + r * 0.12, y + r * 1.15); ctx.lineTo(x, y + r * 1.0); ctx.fill();
+    ctx.fillStyle = 'rgba(255, 255, 255, .6)';
+    ctx.beginPath(); ctx.ellipse(x - r * 0.3, y - r * 0.45, r * 0.16, r * 0.26, -0.5, 0, Math.PI * 2); ctx.fill();
+  }
+
+  function drawSideBalloon(o) {
+    if (o.popped) return;
+    drawBalloonAt(o.x, balloonY(o), 0.2 * U, o.color);
+  }
+
+  // Kayıp hayvan geliyor (tur sonu)
+  function drawFinale() {
+    if (!finale) return;
+    const e = animal().e;
+    const bounce = Math.abs(Math.sin(time * 8)) * 0.12 * U;
+    let x, y, size;
+    if (style === 'side') { x = finale.x; y = groundY - 0.3 * U - bounce; size = 0.7 * U; }
+    else { const pr = runner.project(0, finale.z, 0.35); x = pr.x; y = pr.y - bounce; size = 0.9 * pr.k; }
+    ctx.font = `${Math.round(size)}px sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(e, x, y);
+  }
+
+  // Isınma / soğuma: ekranın ortasında büyük karakter hareketi gösterir
+  function drawRoutineKid() {
+    if (!routine || routine.i < 0) return;
+    const [pose] = routine.steps[routine.i];
+    const tt = routine.t;
+    const s = U * 1.35;
+    const o = {
+      x: W / 2, bottom: groundY, s, crouch: 0, runPhase: 0, kickA: 0, air: false, flipK: -1, wobble: 0,
+      surprise: false, blowing: false, reach: false, fly: false, clap: false, oneLeg: false,
+      wetK: 0, snowy: false, look, season, time, shadowY: groundY,
+    };
+    if (pose === 'reach' || pose === 'breath') o.reach = pose === 'reach' || Math.sin(tt * 1.2) > 0;
+    if (pose === 'leanL') o.wobble = -0.3 * (0.6 + 0.4 * Math.sin(tt * 3));
+    if (pose === 'leanR') o.wobble = 0.3 * (0.6 + 0.4 * Math.sin(tt * 3));
+    if (pose === 'jump') { const j = Math.abs(Math.sin(tt * 4)); o.bottom = groundY - j * 0.35 * s; o.air = j > 0.3; }
+    if (pose === 'squat') o.crouch = 0.5 + 0.5 * Math.sin(tt * (routine.kind === 'cool' ? 1.2 : 2.6));
+    if (pose === 'open') o.fly = true;
+    if (pose === 'hug') o.clap = true;
+    Kid.draw(ctx, o);
+  }
+
+  function drawChallenge() {
+    if (!challenge) return;
+    const y = Math.max(0.45 * U, H * 0.2);
+    bubble(t('🦩 Tek ayak üstünde dur!'), y, '#e2468f', true);
+    const w = Math.min(W * 0.4, 4 * U), h = 0.12 * U;
+    const x = W / 2 - w / 2, by = y + 0.4 * U;
+    ctx.fillStyle = 'rgba(255, 255, 255, .85)';
+    roundRect(x, by, w, h, h / 2);
+    ctx.fill();
+    ctx.fillStyle = '#ff5fa2';
+    const k = Math.min(1, challenge.have / challenge.need);
+    if (k > 0.02) { roundRect(x, by, w * k, h, h / 2); ctx.fill(); }
   }
 
   // ---------- Parçacıklar, yazılar, uyarılar ----------
@@ -3800,6 +5457,14 @@ window.BlowMic = (() => {
         ctx.quadraticCurveTo(p.x - p.size * 0.4, p.y - p.size * 0.35, p.x, p.y);
         ctx.arc(p.x, p.y - p.size * 0.15, p.size * 0.15, Math.PI / 2, Math.PI / 2 - 4 - p.rot * 0.2, true);
         ctx.stroke();
+      } else if (p.kind === 'heart') {
+        ctx.fillStyle = p.color;
+        const r0 = p.size;
+        ctx.beginPath();
+        ctx.moveTo(p.x, p.y + r0 * 0.9);
+        ctx.bezierCurveTo(p.x - r0 * 1.6, p.y - r0 * 0.2, p.x - r0 * 0.5, p.y - r0 * 1.2, p.x, p.y - r0 * 0.4);
+        ctx.bezierCurveTo(p.x + r0 * 0.5, p.y - r0 * 1.2, p.x + r0 * 1.6, p.y - r0 * 0.2, p.x, p.y + r0 * 0.9);
+        ctx.fill();
       } else if (p.kind === 'dust') {
         ctx.fillStyle = p.color;
         ctx.beginPath(); circle(p.x, p.y, p.size * (1 + p.life * 2)); ctx.fill();
@@ -3849,17 +5514,27 @@ window.BlowMic = (() => {
 
   // ---------- Ana çizim ----------
   function draw() {
+    if (mode === 'routine') {
+      drawBackground();
+      drawRoutineKid();
+      drawParticles();
+      drawAmbient();
+      return;
+    }
     if (style === 'runner') {
       runner.draw();
     } else {
       drawBackground();
       for (const o of obstacles) if (o.type === 'puddle') drawPuddle(o);
       for (const o of obstacles) if (o.type === 'ball' && o.state === 'come') drawBall(o);
+      if (twoP && player2.active) drawPlayer(player2, look2);
       drawPlayer(player);
       for (const o of obstacles) if (o.type === 'ball' && o.state !== 'come') drawBall(o);
       for (const o of obstacles) if (o.type === 'cloud') drawCloudObstacle(o);
+      for (const o of obstacles) if (o.type === 'balloon') drawSideBalloon(o);
       for (const o of obstacles) if (o.type === 'star') drawSideStar(o);
     }
+    drawFinale();
     drawParticles();
     drawAmbient();
     drawTexts();
@@ -3871,14 +5546,17 @@ window.BlowMic = (() => {
 
     const topY = Math.max(0.45 * U, H * 0.2);
     if (mode === 'play' && useCamera && lostT > 1) {
-      bubble('Seni göremiyorum 👀 Kameraya gel!', H * 0.4, '#e2468f', true);
+      bubble(t('Seni göremiyorum 👀 Kameraya gel!'), H * 0.4, '#e2468f', true);
+    } else if (challenge && mode === 'play') {
+      drawChallenge();
     } else if (hint && mode === 'play') {
-      bubble(hintFor(hint.type).text, topY, hintFor(hint.type).color, true);
+      const hf = hintFor(hint.type);
+      bubble(hint.text || t(hf.text), topY, hf.color, true);
     }
 
     if (mode === 'countdown') {
       const n = Math.ceil(countdown - 0.4);
-      const label = n >= 1 ? String(n) : 'BAŞLA!';
+      const label = n >= 1 ? String(n) : t('BAŞLA!');
       const frac = (countdown - 0.4) % 1;
       const sc = n >= 1 ? 1 + frac * 0.4 : 1.1;
       ctx.save();
@@ -3907,9 +5585,10 @@ window.BlowMic = (() => {
     else if (useCamera) {
       // molada algılanan hareketler devam edince tetiklenmesin
       PoseInput.update(now);
-      PoseInput.consumeJump();
-      PoseInput.consumeKick();
-      PoseInput.consumeBlow();
+      for (const i of [0, 1]) {
+        const tr = PoseInput.tracker(i);
+        tr.consumeJump(); tr.consumeKick(); tr.consumeClap(); tr.consumeBlow();
+      }
     }
     if (mode === 'paused') { BlowMic.update(now, true); BlowMic.consume(); }
     draw();
@@ -3922,17 +5601,34 @@ window.BlowMic = (() => {
   window.__game = {
     get state() {
       return {
-        mode, score,
-        style,
+        mode, score, style, stats: { ...stats }, roundT, roundLen,
+        finale: finale ? { ...finale } : null,
+        challenge: challenge ? { ...challenge } : null,
+        twoP, p2: { active: player2.active, jumpH: player2.jumpH, x: player2.x },
         lane: runner.lane,
         runnerItems: runner.debug(),
         gems: runner.gems,
-        obstacles: obstacles.map(o => ({ type: o.type, dx: (o.x - player.x) / U, state: o.state || (o.hit ? 'hit' : o.blown ? 'blown' : 'come'), high: o.high, got: o.got })),
+        hint: hint ? { type: hint.type, text: hint.text } : null,
+        obstacles: obstacles.map(o => ({
+          type: o.type, dx: (o.x - player.x) / U,
+          state: o.state === 'come' || !o.state ? (o.hit ? 'hit' : o.blown ? 'blown' : 'come') : o.state,
+          high: o.high, got: o.got, fly: !!o.fly, task: o.task ? { target: o.opt === o.task.target, label: o.label } : null,
+          popped: o.popped, escaped: o.escaped,
+        })),
         player: { ...player },
       };
     },
+    // testlerde hızlı ilerletmek için
+    setRoundTime(sec) { roundT = sec; },
+    startChallengeNow() { challengeTimer = 0; },
   };
 })();
 </script>
+  <script>
+    // Çevrimdışı çalışma ve hızlı açılış için (yalnızca http/https üzerinden)
+    if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+      window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+    }
+  </script>
 </body>
 </html>

@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Mağaza görselleri</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
+<style>html, body { margin: 0; background: #fff; } canvas { display: block; }</style>
+</head>
+<body>
+<!--
+  Simge ve mağaza görsellerini oyunun kendi çizimleriyle üretir.
+  Kullanım: graphics.html?kind=icon&size=512  |  kind=maskable  |  kind=feature (1024x500)
+  Sayfanın ekran görüntüsü alınarak PNG yapılır (README'deki "Görselleri yeniden üretme" bölümüne bakın).
+-->
+<canvas id="c"></canvas>
+<script src="../js/i18n.js"></script>
+<script src="../js/stars.js"></script>
+<script src="../js/kid.js"></script>
+<script>
+  const q = new URLSearchParams(location.search);
+  const kind = q.get('kind') || 'icon';
+  const size = +(q.get('size') || 512);
+  const W = kind === 'feature' ? 1024 : size, H = kind === 'feature' ? 500 : size;
+  const cv = document.getElementById('c');
+  cv.width = W; cv.height = H;
+  const ctx = cv.getContext('2d');
+
+  function cloud(x, y, w, h, face) {
+    const r = h * 0.5;
+    ctx.beginPath();
+    for (const [dx, dy, k] of [[-0.3, 0.1, 0.8], [-0.1, -0.15, 1], [0.15, -0.1, 0.9], [0.33, 0.1, 0.7]]) {
+      ctx.moveTo(x + w * dx + r * k, y + h * dy);
+      ctx.arc(x + w * dx, y + h * dy, r * k, 0, Math.PI * 2);
+    }
+    ctx.moveTo(x + w * 0.45, y + h * 0.15);
+    ctx.ellipse(x, y + h * 0.15, w * 0.45, h * 0.3, 0, 0, Math.PI * 2);
+    ctx.fillStyle = '#ffffff';
+    ctx.fill();
+    if (!face) return;
+    ctx.fillStyle = '#3b2a4a';
+    ctx.beginPath(); ctx.arc(x - w * 0.12, y, h * 0.07, 0, 7); ctx.arc(x + w * 0.08, y, h * 0.07, 0, 7); ctx.fill();
+    ctx.strokeStyle = '#3b2a4a'; ctx.lineWidth = h * 0.05; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.arc(x - w * 0.02, y + h * 0.08, h * 0.12, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
+  }
+
+  function ball(x, y, r) {
+    const cols = ['#ff4d6d', '#ffd23f', '#4cb3ff', '#ffffff', '#6bd66b', '#ffffff'];
+    for (let i = 0; i < 6; i++) {
+      ctx.fillStyle = cols[i];
+      ctx.beginPath(); ctx.moveTo(x, y); ctx.arc(x, y, r, i * Math.PI / 3 + 0.3, (i + 1) * Math.PI / 3 + 0.3); ctx.closePath(); ctx.fill();
+    }
+    ctx.fillStyle = 'rgba(255,255,255,.55)';
+    ctx.beginPath(); ctx.ellipse(x - r * 0.35, y - r * 0.4, r * 0.28, r * 0.16, -0.6, 0, 7); ctx.fill();
+  }
+
+  function scene() {
+    const g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, '#5cc0ff');
+    g.addColorStop(1, '#d9f3ff');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#8fd977';
+    ctx.beginPath(); ctx.moveTo(0, H * 0.78);
+    for (let x = 0; x <= W; x += 8) ctx.lineTo(x, H * 0.74 - Math.sin(x / W * Math.PI * 2) * H * 0.04);
+    ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.fill();
+    ctx.fillStyle = '#6cbf4f';
+    ctx.fillRect(0, H * 0.86, W, H * 0.14);
+  }
+
+  const look = Kid.load();
+  look.gender = 'girl';
+  if (kind === 'feature') {
+    scene();
+    cloud(W * 0.12, H * 0.2, 180, 70, true);
+    cloud(W * 0.88, H * 0.16, 130, 50, false);
+    for (let i = 0; i < 4; i++) Stars.draw(ctx, W * 0.74 + i * 62, H * (0.4 - 0.14 * Math.sin(Math.PI * i / 3)), 26, 'gold', i);
+    ball(W * 0.9, H * 0.8, 34);
+    Kid.draw(ctx, { x: W * 0.6, bottom: H * 0.72, s: 240, crouch: 0, runPhase: 0, kickA: 0, air: false, flipK: -1, wobble: 0,
+      surprise: false, blowing: false, fly: true, wetK: 0, snowy: false, look, season: 'summer', time: 0.3, shadowY: H * 0.88 });
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.font = "800 54px 'Baloo 2', sans-serif";
+    ctx.lineWidth = 10; ctx.strokeStyle = '#ffffff';
+    const title = 'Bulut, Top ve Su', title2 = 'Macerası';
+    ctx.strokeText(title, 40, H * 0.5); ctx.strokeText(title2, 40, H * 0.62);
+    ctx.fillStyle = '#e2468f';
+    ctx.fillText(title, 40, H * 0.5); ctx.fillText(title2, 40, H * 0.62);
+    ctx.font = "700 26px 'Baloo 2', sans-serif";
+    ctx.fillStyle = '#3b2a4a';
+    ctx.fillText('Kamerayla hareket et, oyna! 🏃', 40, H * 0.76);
+  } else {
+    // simge: maskable için içerik ortadaki güvenli alanda (%80) kalır
+    const pad = kind === 'maskable' ? 0.1 : 0;
+    const g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, '#4fb6ff');
+    g.addColorStop(1, '#bfeaff');
+    ctx.fillStyle = g;
+    if (kind === 'maskable') ctx.fillRect(0, 0, W, H);
+    else { const r = W * 0.22; ctx.beginPath(); ctx.roundRect(0, 0, W, H, r); ctx.fill(); }
+    ctx.save();
+    ctx.translate(W * pad, H * pad);
+    const S = W * (1 - 2 * pad);
+    ctx.fillStyle = '#7fcb5a';
+    ctx.beginPath(); ctx.ellipse(S * 0.5, S * 1.02, S * 0.75, S * 0.28, 0, 0, Math.PI * 2); ctx.fill();
+    cloud(S * 0.36, S * 0.34, S * 0.5, S * 0.22, true);
+    Stars.draw(ctx, S * 0.72, S * 0.24, S * 0.15, 'gold', 0.4);
+    ball(S * 0.68, S * 0.74, S * 0.14);
+    ctx.restore();
+  }
+  document.title = 'hazır';
+</script>
+</body>
+</html>

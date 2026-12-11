@@ -2,7 +2,11 @@
 
 Kullanım:  python3 tek_dosya_olustur.py
 Çıktı:     bulut-ve-kaya-macerasi.html
+
+Not: Tek dosya, internetsiz çalışma (service worker) ve uygulama simgesi gibi
+yalnızca bir web adresinden yayınlanınca çalışan özellikleri içermez.
 """
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).parent
@@ -13,11 +17,16 @@ html = html.replace(
     '<link rel="stylesheet" href="style.css">',
     "<style>\n" + (ROOT / "style.css").read_text(encoding="utf-8") + "</style>",
 )
-for name in ["audio", "stars", "kid", "seasons", "wardrobe", "runner", "pose", "blow", "game"]:
-    html = html.replace(
-        f'<script src="js/{name}.js"></script>',
-        "<script>\n" + (ROOT / "js" / f"{name}.js").read_text(encoding="utf-8") + "</script>",
-    )
-assert 'src="js/' not in html and "style.css" not in html, "birleştirilemeyen dosya kaldı"
+
+
+def inline(match):
+    src = (ROOT / match.group(1)).read_text(encoding="utf-8")
+    return "<script>\n" + src.replace("</script", "<\\/script") + "</script>"
+
+
+html = re.sub(r'<script src="(js/[\w.-]+\.js)"></script>', inline, html)
+# yalnızca yayınlanmış sürümde anlamlı olan bağlantılar
+html = re.sub(r'\s*<link rel="(manifest|icon|apple-touch-icon)"[^>]*>', "", html)
+assert 'src="js/' not in html and 'href="style.css"' not in html, "birleştirilemeyen dosya kaldı"
 OUT.write_text(html, encoding="utf-8")
 print(f"{OUT.name} oluşturuldu ({OUT.stat().st_size // 1024} KB)")

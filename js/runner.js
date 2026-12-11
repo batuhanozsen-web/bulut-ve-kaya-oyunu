@@ -17,7 +17,8 @@ window.Runner = {
 
     let F = 1, horizon = 0, cx = 0, groundBase = 0;
     let items = [], decos = [];
-    let dist = 0, spawnT = 2, lastKind = '';
+    let dist = 0, spawnT = 2, lastKind = '', spawnN = 0;
+    const BALLOONS = ['#ff4d6d', '#4cb3ff', '#ffd23f', '#6bd66b', '#9b5de5', '#ff9f1c'];
     let laneTarget = 0, laneX = 0;
     let rainT = 0;
 
@@ -60,7 +61,28 @@ window.Runner = {
     function spawn(speedF) {
       const myLane = Math.round(laneTarget);
       const anyLane = () => pick([-1, 0, 1]);
-      if (Math.random() < 0.4) {
+      spawnN++;
+      spawnT = rand(2.3, 3.1) / speedF;
+      // öğrenme görevi: üç şeritte üç etiketli yıldız, doğru olanın şeridine geç
+      if (spawnN % 3 === 0) {
+        const task = env.makeTask(3);
+        if (task) {
+          task.options.forEach((opt, i) => items.push({ kind: 'gem', star: true, task, opt, label: opt.label, color: opt.color, lane: i - 1, z: ZMAX, high: false, got: false, gotT: 0, hintTask: i === 0 }));
+          return;
+        }
+      }
+      const r = Math.random();
+      if (r < 0.12) { // balonlar: alkışla patlat
+        const l = Math.random() < 0.7 ? myLane : anyLane();
+        for (let i = 0; i < 2; i++) items.push({ kind: 'balloon', lane: l, z: ZMAX + i * 3, y: rand(1.0, 1.3), color: pick(BALLOONS), state: 'come', hinted: i > 0, y0: 0 });
+        return;
+      }
+      if (r < 0.19) { // yıldız sırası havada: kollarını açıp uç
+        const l = Math.random() < 0.7 ? myLane : anyLane();
+        for (let i = 0; i < 5; i++) items.push({ kind: 'gem', star: true, fly: true, lane: l, z: ZMAX + i * 1.8, high: true, got: false, gotT: 0, hintFly: i === 0 });
+        return;
+      }
+      if (r < 0.5) {
         // sadece toplanacaklar: bir şeritte sıra; yarısı yıldız (2 puan)
         const l = Math.random() < 0.6 ? myLane : anyLane();
         const star = Math.random() < 0.55;
@@ -79,7 +101,6 @@ window.Runner = {
           for (let i = 0; i < 3; i++) items.push({ kind: 'gem', star, lane: l2, z: ZMAX + 1 + i * 2.2, high: false, got: false, gotT: 0 });
         }
       }
-      spawnT = rand(2.3, 3.1) / speedF;
     }
 
     // ---------- güncelleme ----------
@@ -122,14 +143,22 @@ window.Runner = {
         o.z -= v * dt;
         if (o.kind === 'gem') {
           if (o.got) { o.gotT += dt; continue; }
-          // yüksek yıldız için uyarı (yalnız sıranın ilki)
+          // uyarılar (sıranın ilki)
           if (o.hintStar && o.lane === cur && o.z < HINT_Z && !o.hinted) { o.hinted = true; env.hint('star'); }
+          if (o.hintFly && o.lane === cur && o.z < HINT_Z && !o.hinted) { o.hinted = true; env.hint('fly'); }
+          if (o.hintTask && o.z < HINT_Z + 4 && !o.hinted) { o.hinted = true; env.hint('task', o.task.prompt); }
           // yüksekteki: zıplayarak ya da elleri uzatarak; alçaktaki: üstünden geçince
           if (prevZ > 0.5 && o.z <= 0.5 && o.lane === cur && (!o.high || P.jumpH > 0.3 * env.U || env.reaching())) {
             o.got = true;
             const gx = sx(o.lane * LANE_W, 0), gy = sy(gemY(o), 0);
-            if (o.star) env.catchStar(gx, gy); else env.collect(gx, gy);
+            if (o.star) env.catchStar(gx, gy, o); else env.collect(gx, gy);
           }
+          continue;
+        }
+        if (o.kind === 'balloon') {
+          if (o.state === 'popped') { o.popT = (o.popT || 0) + dt; continue; }
+          if (o.lane === cur && o.z < HINT_Z && !o.hinted) { o.hinted = true; env.hint('balloon'); }
+          if (o.z < -0.3) o.y0 += dt * 1.5; // patlamadı: yükselip gider
           continue;
         }
         if (o.squash > 0) o.squash = Math.max(0, o.squash - dt * 2);
@@ -151,7 +180,7 @@ window.Runner = {
         }
         if (prevZ > 0 && o.z <= 0) resolve(o, cur, ps);
       }
-      items = items.filter(o => o.z > -1.2 && o.z < ZMAX + 30 && (o.y || 0) < 8 && !(o.got && o.gotT > 0.6));
+      items = items.filter(o => o.z > -1.2 && o.z < ZMAX + 30 && (o.y || 0) < 8 && !(o.got && o.gotT > 0.6) && !(o.popT > 0.3));
     }
 
     function resolve(o, cur, ps) {
@@ -200,6 +229,19 @@ window.Runner = {
         env.burst(ps.x, groundBase, 6, 'dust', ['#d9c7a3', '#c9b48c']);
         env.addText('Hoppala! 🙃', ps.x, textY, '#8a6d3b');
       }
+    }
+
+    // Alkış: bu şeritteki yakın balon patlar
+    function onClap() {
+      const cur = lane();
+      const b = items.filter(o => o.kind === 'balloon' && o.state === 'come' && o.lane === cur && o.z > -0.5 && o.z < 8).sort((a, c) => a.z - c.z)[0];
+      if (!b) return;
+      env.popBalloon(sx(b.lane * LANE_W, b.z), sy(b.y + b.y0, b.z), b.color, () => { b.state = 'popped'; b.popT = 0; });
+    }
+
+    // Görevin diğer yıldızları kaybolur
+    function dropTask(id) {
+      items = items.filter(o => !(o.task && o.task.id === id && !o.got));
     }
 
     // Üfleme: bu şeritteki yaklaşan bulut uçup gider
@@ -324,9 +366,14 @@ window.Runner = {
           ctx.fillStyle = 'rgba(0, 0, 0, .12)';
           ctx.beginPath(); ctx.ellipse(x, sy(0, o.z), 0.2 * k, 0.05 * k, 0, 0, Math.PI * 2); ctx.fill();
         }
-        if (o.star) Stars.draw(ctx, x, y, 0.22 * k, env.look.starColor, env.time);
+        if (o.star) Stars.draw(ctx, x, y, (o.task ? 0.28 : 0.22) * k, o.color || env.look.starColor, env.time, o.label);
         else ctx.fillText(GEMS[env.season], x, y);
         ctx.globalAlpha = 1;
+        return;
+      }
+      if (o.kind === 'balloon') {
+        if (o.state === 'popped') return;
+        env.drawBalloon(x, sy(o.y + o.y0, o.z) + Math.sin(env.time * 2 + o.z) * 0.04 * k, 0.2 * k, o.color);
         return;
       }
       if (o.kind === 'cloud') {
@@ -432,7 +479,7 @@ window.Runner = {
         air: P.jumpH > 0.5 && P.flipT <= 0, flipK: P.flipT > 0 ? 1 - P.flipT / env.FLIP_DUR : -1,
         // şerit değiştirirken gidilen yöne doğru yatar
         wobble: (P.wobbleT > 0 ? Math.sin(P.wobbleT * 25) * 0.15 * (P.wobbleT / 0.8) : 0) + Math.max(-0.3, Math.min(0.3, (laneTarget - laneX) * 0.35)),
-        wetK: Math.min(1, P.wetT), snowy: P.snowT > 0, reach: env.reaching(),
+        wetK: Math.min(1, P.wetT), snowy: P.snowT > 0, reach: env.reaching(), ...env.poseFlags(),
         look: env.look, season: env.season, time: env.time, shadowY: groundBase,
       });
     }
@@ -449,14 +496,19 @@ window.Runner = {
 
     function debug() {
       return items.filter(o => o.kind !== 'gem').map(o => ({ type: o.kind, lane: o.lane, z: o.z, state: o.state }));
+      // not: balonlar 'balloon' türünde listelenir
     }
 
     layout();
     reset();
     return {
-      layout, reset, update, draw, onBlow, setLane, moveLane, debug,
+      layout, reset, update, draw, onBlow, onClap, dropTask, setLane, moveLane, debug,
+      // oyuncunun ekrandaki yeri ve dünya→ekran dönüşümü (oyun motoru için)
+      screen() { const ps = playerScreen(); return { x: ps.x, top: ps.feet - kidPx() }; },
+      project(x, z, y) { return { x: sx(x * LANE_W, z), y: sy(y, z), k: sc(z) }; },
+      busy(zmax) { return items.some(o => o.kind !== 'gem' && o.z > 0 && o.z < zmax); },
       get lane() { return lane(); },
-      get gems() { return items.filter(o => o.kind === 'gem').map(o => ({ lane: o.lane, z: o.z, high: o.high, star: !!o.star, got: o.got })); },
+      get gems() { return items.filter(o => o.kind === 'gem').map(o => ({ lane: o.lane, z: o.z, high: o.high, star: !!o.star, got: o.got, fly: !!o.fly, task: o.task ? { target: o.opt === o.task.target, label: o.label } : null })); },
     };
   },
 };

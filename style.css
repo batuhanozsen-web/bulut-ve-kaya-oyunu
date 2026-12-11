@@ -197,11 +197,13 @@ h2 { margin: 0 0 6px; font-size: clamp(22px, 5vh, 36px); color: #e2468f; }
   align-items: flex-end;
   pointer-events: none;
 }
-#touchControls .left, #touchControls .right { display: flex; gap: 12px; }
+#touchControls .left, #touchControls .right, #touchControls .mid { display: flex; gap: clamp(6px, 1.2vw, 12px); }
+#touchControls .mid { align-self: center; }
+/* 9 düğmeye kadar telefona sığsın: genişliğe göre küçülür */
 .tbtn {
   pointer-events: auto;
-  width: clamp(70px, 17vh, 110px);
-  height: clamp(70px, 17vh, 110px);
+  width: clamp(54px, min(15vh, 9.6vw), 104px);
+  height: clamp(54px, min(15vh, 9.6vw), 104px);
   border-radius: 50%;
   background: rgba(255, 255, 255, .8);
   font-size: clamp(26px, 6vh, 40px);
@@ -212,7 +214,10 @@ h2 { margin: 0 0 6px; font-size: clamp(22px, 5vh, 36px); color: #e2468f; }
   line-height: 1;
   box-shadow: 0 6px 0 rgba(0, 0, 0, .15);
 }
-.tbtn span { font-size: clamp(13px, 2.8vh, 18px); font-weight: 800; margin-top: 2px; }
+.tbtn span { font-size: clamp(11px, min(2.6vh, 1.7vw), 17px); font-weight: 800; margin-top: 2px; }
+.tbtn { font-size: clamp(22px, min(5.5vh, 3.6vw), 38px); }
+#tBalance { width: clamp(80px, 20vh, 130px); height: clamp(80px, 20vh, 130px); background: #fff3a8; animation: pulse 1s ease-in-out infinite; }
+@keyframes pulse { 50% { transform: scale(1.08); } }
 .tbtn:active, .tbtn.on { transform: translateY(4px); box-shadow: 0 2px 0 rgba(0, 0, 0, .15); background: #fff3a8; }
 
 /* ---------- Mevsim seçimi ---------- */
@@ -328,3 +333,57 @@ button:focus-visible { outline: 3px solid #3b2a4a; outline-offset: 2px; }
   box-shadow: 0 2px 0 rgba(0, 0, 0, .1);
 }
 .speed.on { background: #4cb3ff; color: #fff; }
+
+/* ---------- HUD: tur ilerlemesi ---------- */
+.hud-left { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+#roundBar { display: flex; align-items: center; gap: 6px; background: rgba(255, 255, 255, .8); border-radius: 999px; padding: 4px 10px; width: clamp(160px, 26vw, 320px); }
+#roundBar.hidden { display: none; }
+#roundBar .track { position: relative; flex: 1; height: 8px; border-radius: 999px; background: #f1d6e6; }
+#roundKid { position: absolute; top: 50%; transform: translate(-50%, -55%); font-size: 20px; transition: left .3s linear; }
+#roundAnimal { font-size: 22px; }
+
+/* ---------- Başlangıç: kumbara ve ayarlar ---------- */
+.top-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 2px; }
+.top-row h2 { margin: 0; }
+.top-actions { display: flex; gap: 6px; align-items: center; }
+.top-actions .small { margin-top: 0; }
+.bank { font-weight: 800; color: #b07800; background: #fff3c4; border-radius: 999px; padding: 2px 12px 0; font-size: clamp(14px, 2.8vh, 18px); }
+#btnParent { font-size: 20px; padding: 2px 10px; }
+
+/* ---------- Giydirme: kilitli ödüller ---------- */
+.sw, .ch { position: relative; }
+.locked { opacity: .75; }
+.lock { position: absolute; right: -6px; top: -8px; font-size: 11px; font-weight: 800; background: #3b2a4a; color: #fff; border-radius: 999px; padding: 1px 5px; line-height: 1.4; white-space: nowrap; }
+.w-msg { margin: 0; font-weight: 800; color: #c0392b; }
+.w-msg.good { color: #2e8b3a; }
+
+/* ---------- Ebeveyn ayarları ---------- */
+.parent-body { max-height: 64vh; }
+.note { font-size: 14px; color: #6b5a7a; margin: 2px 0; font-family: system-ui, sans-serif; }
+.note a { color: #2a7fc2; }
+.text-in { font: inherit; font-size: 17px; padding: 6px 10px; border-radius: 10px; border: 2px solid #e6d9ee; max-width: 280px; }
+.sens-row { display: grid; grid-template-columns: minmax(120px, 1fr) 2fr minmax(90px, auto); align-items: center; gap: 8px; font-weight: 700; font-size: 14px; color: #6b4f80; }
+.sens-row input { width: 100%; accent-color: #ff5fa2; }
+.sens-row span { font-size: 13px; color: #7a5c8f; }
+@media (max-width: 560px) { .sens-row { grid-template-columns: 1fr; gap: 2px; } }
+
+/* ---------- Ebeveyn kilidi ---------- */
+.gate { z-index: 9; background: rgba(40, 30, 60, .45); }
+.gate .panel { max-width: 420px; }
+.gate-q { font-size: 40px; font-weight: 800; margin: 6px 0 12px; color: #3b2a4a; }
+.gate-q.shake { animation: shake .35s; }
+@keyframes shake { 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
+.gate-answers { justify-content: center; }
+.gate-answers .ch { font-size: 24px; min-width: 64px; }
+
+/* ---------- Isınma / soğuma ---------- */
+.overlay.routine { align-items: flex-start; background: none; pointer-events: none; }
+.routine-panel { pointer-events: auto; max-width: 560px; padding: 10px 18px; }
+.routine-panel h2 { font-size: clamp(18px, 3.6vh, 28px); margin: 0; }
+.routine-text { font-size: clamp(22px, 5vh, 38px); font-weight: 800; margin: 4px 0 8px; color: #3b2a4a; }
+.routine-dots { margin: 6px 0 0; letter-spacing: 4px; color: #ff5fa2; }
+#routineBar { height: 100%; width: 0; background: linear-gradient(90deg, #6bd66b, #4cb3ff); }
+
+/* ---------- Sertifika ---------- */
+.panel.cert { max-width: 860px; display: flex; flex-direction: column; gap: 10px; }
+#certCanvas { width: 100%; max-height: 62vh; object-fit: contain; border-radius: 12px; }

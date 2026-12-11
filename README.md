@@ -17,6 +17,64 @@ Telefon, tablet ve bilgisayar tarayıcısında çalışır; kurulum gerektirmez.
 - Kamerasız oynamak için **Dokunarak Oyna** modu vardır (Eğil / Üfle / Tekme / Zıpla düğmeleri). Bu modda da telefona üflemek çalışır.
 - Klavye: `↓` eğil, `↑` / boşluk zıpla, `→` tekme (Koşu Yolu'nda `←` `→` şerit, `K` tekme), `B` üfle, `R` uzan, `P` mola.
 
+## 🆕 Yenilikler
+
+### 1. ⚙️ Ebeveyn ayarları
+Başlangıç ekranındaki ⚙️ düğmesi bir **ebeveyn kapısı** ile korunur: basit bir toplama sorusu
+("7 + 5 = ?") doğru cevaplanmadan açılmaz. İçinde:
+
+- Çocuğun adı (sertifikada yazar), dil (🇹🇷 Türkçe / 🇬🇧 English)
+- Tur uzunluğu (2 / 3 / 5 dk ya da sonsuz), **günlük oyun sınırı** (bugün oynanan süre görünür)
+- Isınma/soğuma hareketleri, müzik, öğrenme modu, iki kişilik oyun açma/kapama
+- 10 hareket için ayrı **hassasiyet sürgüsü** (eğilme, zıplama, tekme, şerit, eğilerek geçiş, uzanma, üfleme,
+  alkış, kol açma, tek ayak). Sağa çekmek algılamayı kolaylaştırır.
+- Toplam yıldız, tur sayısı, en iyi skor ve gizlilik politikası bağlantısı
+
+Ayarlar cihazda (`localStorage`) saklanır.
+
+### 2. 🐷 Yıldız kumbarası, ödüller ve hikâye
+- Her turda kazanılan puan **kumbaraya** eklenir (başlangıç ekranında görünür).
+- **Giydir** ekranında kilitli ödüller 🔒 kumbaradaki yıldızlarla açılır: 👑 taç, yıldız renkleri,
+  gökkuşağı yıldız, yaz kasketi ve gözlüğü, sonbahar beresi.
+- Oyun **kısa turlar** halindedir. Üstteki çubuk turun ilerleyişini gösterir.
+- **Hikâye:** Her mevsim bir hayvan kaybolmuştur (🐣 civciv, 🐢 kaplumbağa, 🦔 kirpi, 🐧 penguen).
+  Tur ilerledikçe çocuk ona yaklaşır, tur sonunda kavuşurlar (kalpler, kutlama).
+- Tur sonunda çocuğun adıyla bir **📜 sertifika** çıkar: puan, yıldız, geçilen engel. PNG olarak kaydedilebilir.
+
+### 3. 🤸 Yeni hareketler
+| Hareket | Oyunda | Kamera kuralı |
+|---|---|---|
+| 👏 Alkış | 🎈 Balonları patlat | Bilekler omuz genişliğinin ~0,55 katına yaklaşıp sonra ayrılır |
+| 🦅 Kolları yana aç | Kuş gibi **uç**, havadaki yıldız dizisini topla | İki bilek arası omuz genişliğinin 2,2 katını geçer |
+| 🐸 Çömel + zıpla | **Kurbağa zıplaması** (daha yüksek, ekstra puan) | Derin çömelmeden sonra 0,9 sn içinde zıplama |
+| 🦩 Tek ayak | **Denge görevi:** 12 sn içinde 3 sn tek ayakta dur | Bir ayak bileği diğerinden belirgin yukarıda |
+
+- Oyundan önce kısa **ısınma**, sonra **soğuma** hareketleri (atlanabilir).
+- **👫 İki kişilik mod:** Kamera iki kişiyi ayrı izler; ekranda iki çocuk ("2" etiketli) yan yana oynar.
+
+Dokunmatik: 👏 / 🦅 / 🦩 düğmeleri. Klavye: `C` alkış, `F` uç (basılı tut), `T` tek ayak (basılı tut).
+
+### 4. 🔢 Öğrenme modu
+Ebeveyn ayarlarından **sayılar, harfler ya da renkler** seçilir. Bazı yıldızların üstünde sayı/harf yazar
+ya da farklı renktedir. Oyun sesli sorar ("3 sayısını yakala!", "Mavi yıldızı yakala!"). Doğru yıldız +3 puan,
+yanlışı da +1 puan ve nazik bir düzeltme. Arayüz ve sesli yönlendirme **Türkçe ve İngilizce**.
+
+### 5. 📲 Uygulama gibi kurulum, internetsiz oyun, ekran süresi, müzik
+- **PWA:** Telefonda "Ana ekrana ekle" ya da başlangıçtaki 📲 **Uygulama olarak yükle** düğmesiyle uygulama gibi kurulur
+  (tam ekran, yatay, simgeli).
+- **İnternetsiz:** İlk açılıştan sonra oyun ve hareket algılama modeli önbelleğe alınır (`sw.js`).
+- Oyun sırasında ekran kararmaz (Wake Lock).
+- **Günlük sınır** dolunca "😴 Hadi dinlenelim" ekranı çıkar. Ebeveyn kapıdan geçerek +10 dk verebilir.
+- Her mevsim için kendiliğinden üretilen yumuşak **müzik** ve ortam sesleri (kuşlar, rüzgâr, çan).
+
+### 6. 🏪 Google Play hazırlığı
+- `privacy.html`: Türkçe ve İngilizce gizlilik politikası (veri toplanmaz, kamera ve mikrofon cihazda işlenir).
+- `icons/`: uygulama simgeleri (192, 512, maskable).
+- `store/`: 1024×500 öne çıkan görsel, 7 ekran görüntüsü (1920×1080), TR/EN mağaza metinleri (`listing.md`).
+  Görseller `store/graphics.html?kind=icon|maskable|feature&size=512` sayfasından yeniden üretilebilir.
+- **[PLAY_STORE.md](PLAY_STORE.md):** Adım adım yayınlama rehberi (PWABuilder ile Android paketi,
+  Digital Asset Links, Veri güvenliği formu, Aileler politikası, kapalı test, para kazanma seçenekleri).
+
 ## Hız
 
 Başlangıç ekranından seçilir, hatırlanır: 🐢 **Yavaş** (%65), 🐇 **Orta** (%80, varsayılan), 🚀 **Hızlı** (%100).
@@ -114,13 +172,13 @@ python3 -m http.server 8000
 (repo → Settings → Pages → dal ve klasör seçimi) ya da Netlify / Vercel'e sürükle-bırak.
 Sonra adresi telefonda açıp **Kamerayla Oyna**'ya dokunun ve kamera iznini verin.
 
-İnternet bağlantısı gerekir: hareket algılama kütüphanesi (MediaPipe) ve modeli ilk açılışta indirilir.
+İlk açılışta internet gerekir: hareket algılama kütüphanesi (MediaPipe) ve modeli indirilir. Sonra önbellekten internetsiz çalışır.
 
 ### Tek dosyalık sürüm
 
 `bulut-ve-kaya-macerasi.html`, oyunun tüm CSS ve JS'i içine gömülü tek dosyalık halidir.
 Paylaşmak ya da bir yere yüklemek için bu dosya yeterlidir. Bilgisayarda çift tıklayarak açılabilir.
-Telefonda kamera için yine https bir adresten açılması gerekir.
+Telefonda kamera için yine https bir adresten açılması gerekir. Tek dosyada internetsiz çalışma ve uygulama olarak kurma yoktur.
 
 Kaynak dosyalarda (`index.html`, `style.css`, `js/`) değişiklik yaptıktan sonra tek dosyayı yenileyin:
 
@@ -157,18 +215,27 @@ Eşikler `js/pose.js` dosyasının başındaki sabitlerden kolayca ayarlanabilir
 mobile-game/
 ├── bulut-ve-kaya-macerasi.html  tek dosyalık sürüm (otomatik üretilir)
 ├── tek_dosya_olustur.py         tek dosyalık sürümü üreten betik
-├── index.html     ekranlar (başlangıç, ayar, mola) ve kontroller
-├── style.css      arayüz stilleri
+├── index.html          ekranlar (başlangıç, ayar, ebeveyn, sertifika, mola) ve kontroller
+├── style.css           arayüz stilleri
+├── manifest.webmanifest, sw.js  uygulama olarak kurma ve internetsiz çalışma
+├── privacy.html        gizlilik politikası (TR/EN)
+├── PLAY_STORE.md       Google Play yayınlama rehberi
+├── icons/              uygulama simgeleri
+├── store/              mağaza görselleri, ekran görüntüleri, metinler, graphics.html
 └── js/
-    ├── game.js    oyun döngüsü, engeller, kurallar ve efektler
-    ├── kid.js     karakter çizimi, kıyafet seçenekleri ve kaydı
-    ├── seasons.js mevsim renkleri ve önceden çizilen arka plan katmanları
-    ├── wardrobe.js giydirme ekranı
-    ├── runner.js  Koşu Yolu modu (3 şerit, arkadan bakış)
-    ├── stars.js   parlak yıldız çizimi ve renkleri
-    ├── pose.js    kameradan hareket ve yüzden üfleme algılama
-    ├── blow.js    mikrofondan üfleme algılama
-    └── audio.js   ses efektleri (WebAudio) ve Türkçe sesli yönlendirme
+    ├── game.js     oyun döngüsü, engeller, tur, hikâye, öğrenme, sertifika, iki kişilik mod
+    ├── settings.js ayarlar, kumbara/ödüller, günlük süre, ebeveyn kapısı
+    ├── parent.js   ebeveyn ayarları ekranı
+    ├── i18n.js, i18n-en.js  Türkçe/İngilizce metinler
+    ├── kid.js      karakter çizimi, kıyafetler, pozlar (uçma, alkış, tek ayak, taç)
+    ├── seasons.js  mevsim renkleri ve arka plan katmanları
+    ├── wardrobe.js giydirme ekranı ve kilitli ödüller
+    ├── runner.js   Koşu Yolu modu (3 şerit, arkadan bakış)
+    ├── stars.js    parlak yıldız çizimi, renkler, sayı/harf etiketi
+    ├── pose.js     kameradan hareket algılama (1–2 kişi) ve yüzden üfleme
+    ├── blow.js     mikrofondan üfleme algılama
+    ├── music.js    mevsimlik müzik ve ortam sesleri
+    └── audio.js    ses efektleri ve TR/EN sesli yönlendirme
 ```
 
-Tüm grafikler kodla çizilir; ek görsel ya da ses dosyası yoktur.
+Oyun grafikleri ve sesleri kodla üretilir; ek görsel ya da ses dosyası yoktur (mağaza görselleri hariç).

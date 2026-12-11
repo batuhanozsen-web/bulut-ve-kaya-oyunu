@@ -8,6 +8,7 @@ window.BlowMic = (() => {
   const HOLD = 0.18;      // en az bu kadar saniye sürmeli
 
   const state = { active: false, level: 0 };
+  let sens = 1; // ayarlardan: büyüdükçe daha hafif üfleme yeter
   let an = null, buf = null, stream = null;
   let floor = null, calib = [];
   let hot = 0, q = false, lastAt = 0, lastT = 0;
@@ -66,7 +67,7 @@ window.BlowMic = (() => {
     // sessizken ortam seviyesini yavaşça takip et
     if (over < 6) floor += (db - floor) * 0.02;
 
-    const blowing = !ignore && over > LEVEL_DB && flat > FLATNESS;
+    const blowing = !ignore && over > LEVEL_DB / sens && flat > FLATNESS;
     hot = blowing ? hot + dt : Math.max(0, hot - dt * 2);
     if (hot > HOLD && now - lastAt > 900) {
       q = true;
@@ -81,5 +82,6 @@ window.BlowMic = (() => {
     update,
     state,
     consume() { const b = q; q = false; return b; },
+    setSensitivity(v) { sens = Math.max(0.4, Math.min(2, v || 1)); },
   };
 })();

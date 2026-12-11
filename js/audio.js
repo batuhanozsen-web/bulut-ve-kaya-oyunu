@@ -3,7 +3,7 @@ window.Sound = (() => {
   let ac = null;
   let master = null;
   let muted = false;
-  let trVoice = null;
+  let trVoice = null, enVoice = null;
   let busyUntil = 0; // efekt çalarken mikrofon üfleme sanmasın
 
   function ensure() {
@@ -62,6 +62,7 @@ window.Sound = (() => {
     if (!('speechSynthesis' in window)) return;
     const voices = speechSynthesis.getVoices();
     trVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith('tr')) || null;
+    enVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith('en')) || null;
   }
   if ('speechSynthesis' in window) {
     pickVoice();
@@ -73,8 +74,10 @@ window.Sound = (() => {
     try {
       speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(text);
-      u.lang = 'tr-TR';
-      if (trVoice) u.voice = trVoice;
+      const en = window.I18N && I18N.lang === 'en';
+      u.lang = en ? 'en-US' : 'tr-TR';
+      const voice = en ? enVoice : trVoice;
+      if (voice) u.voice = voice;
       u.rate = 1.0;
       u.pitch = 1.25;
       speechSynthesis.speak(u);
@@ -95,6 +98,10 @@ window.Sound = (() => {
     whoosh() { noise(0.18, 1400, 0.2, 'bandpass'); },
     thunder() { noise(1.4, 180, 0.9, 'lowpass'); noise(0.25, 2000, 0.15, 'highpass'); },
     thump() { tone(150, 0.3, 'sine', 0.5, 0, 50); noise(0.15, 400, 0.3); },
+    breeze() { noise(2.2, 400, 0.06, 'lowpass'); },
+    pop() { tone(900, 0.08, 'square', 0.12, 0, 200); noise(0.12, 2500, 0.3, 'highpass'); },
+    flap() { noise(0.12, 900, 0.12, 'bandpass'); },
+    frog() { tone(220, 0.12, 'square', 0.12, 0, 160); tone(260, 0.12, 'square', 0.12, 0.13, 180); },
     wind() { noise(0.7, 700, 0.35, 'bandpass'); tone(500, 0.6, 'sine', 0.08, 0, 900); },
     kickBall() { tone(220, 0.12, 'square', 0.15, 0, 110); noise(0.08, 1500, 0.4, 'bandpass'); tone(600, 0.3, 'triangle', 0.15, 0.05, 1200); },
     boing() { tone(180, 0.45, 'sine', 0.4, 0, 480); tone(480, 0.3, 'sine', 0.2, 0.25, 180); },

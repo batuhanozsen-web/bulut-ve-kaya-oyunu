@@ -33,7 +33,7 @@ window.Stars = (() => {
   }
 
   /** Parlak yıldız: hale, degrade gövde, koyu kenar, parlama ve göz kırpan pırıltı. */
-  function draw(ctx, x, y, r, color, t) {
+  function draw(ctx, x, y, r, color, t, label) {
     const pulse = 1 + Math.sin(t * 5 + x * 0.01) * 0.06;
     r *= pulse;
     const rot = Math.sin(t * 2 + y * 0.01) * 0.15;
@@ -71,6 +71,18 @@ window.Stars = (() => {
     ctx.fill();
     ctx.fillStyle = 'rgba(255, 255, 255, .85)';
     ctx.beginPath(); ctx.ellipse(x - r * 0.22, y - r * 0.3, r * 0.2, r * 0.09, -0.6, 0, Math.PI * 2); ctx.fill();
+
+    // öğrenme modu: yıldızın üstünde sayı ya da harf
+    if (label != null) {
+      ctx.font = `800 ${Math.round(r * 0.95)}px 'Baloo 2', 'Comic Sans MS', sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.lineWidth = Math.max(2, r * 0.16);
+      ctx.strokeStyle = 'rgba(60, 30, 80, .85)';
+      ctx.strokeText(String(label), x, y + r * 0.08);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillText(String(label), x, y + r * 0.08);
+    }
 
     // pırıltı
     const tw = (Math.sin(t * 7 + x) + 1) / 2;

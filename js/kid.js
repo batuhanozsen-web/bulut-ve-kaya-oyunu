@@ -41,9 +41,9 @@ window.Kid = (() => {
   };
 
   const DEFAULT = {
-    gender: 'girl', skin: SKINS[0], hair: HAIRS[0], starColor: 'gold',
+    gender: 'girl', skin: SKINS[0], hair: HAIRS[0], starColor: 'gold', crown: false,
     spring: { coat: '#ffd23f', pants: '#3a5bd9', boots: '#ff4d4d' },
-    summer: { shirt: '#ff5fa2', shorts: '#4cb3ff', hat: 'sun', hatColor: '#ffd23f', glasses: true },
+    summer: { shirt: '#ff5fa2', shorts: '#4cb3ff', hat: 'sun', hatColor: '#ffd23f', glasses: false },
     autumn: { sweater: '#ff9f1c', pants: '#8d6e63', beanie: false, beanieColor: '#9b5de5' },
     winter: { coat: '#9b5de5', beanie: '#ff5fa2', scarf: '#2ec4b6' },
   };
@@ -54,7 +54,7 @@ window.Kid = (() => {
     try {
       const saved = JSON.parse(localStorage.getItem(KEY) || 'null');
       if (saved) {
-        for (const k of ['gender', 'skin', 'hair', 'starColor']) if (k in saved) look[k] = saved[k];
+        for (const k of ['gender', 'skin', 'hair', 'starColor', 'crown']) if (k in saved) look[k] = saved[k];
         for (const s of ['spring', 'summer', 'autumn', 'winter']) Object.assign(look[s], saved[s] || {});
       }
     } catch (e) { /* kayıt yoksa varsayılan */ }
@@ -73,6 +73,11 @@ window.Kid = (() => {
 
   // Mevsime göre kıyafet tarifi. Hepsi kapalı: uzun ya da diz boyu alt, kollu üst.
   function outfit(look, season) {
+    const of = outfitBase(look, season);
+    if (look.crown) { of.hat = 'crown'; of.hatColor = '#ffd23f'; }
+    return of;
+  }
+  function outfitBase(look, season) {
     const L = look[season];
     switch (season) {
       case 'spring':
@@ -220,6 +225,15 @@ window.Kid = (() => {
     else arms = [[-Math.sin(ph) * 0.7, -Math.sin(ph) * 0.7 + 0.5], [Math.sin(ph) * 0.7, Math.sin(ph) * 0.7 + 0.5]];
     if (kickA > 0) arms = [[-1.2 * kickA, -0.8 * kickA], [1.1 * kickA, 1.5 * kickA]];
     if (o.surprise && !air && c < 0.3) arms = [[2.6, 2.4], [2.3, 2.1]];
+    if (o.fly) { // kollar açık, kanat çırpar
+      const f = Math.sin(o.time * 12) * 0.35;
+      arms = [[1.57 + f, 1.57 + f], [-1.57 - f, -1.57 - f]];
+    }
+    if (o.clap) arms = [[1.35, 1.95], [1.25, 2.05]];
+    if (o.oneLeg && !air) { // tek ayak: ön diz kalkık, kollar dengede
+      legs[0] = [1.45, -0.05];
+      arms = [[1.25, 1.35], [-1.2, -1.3]];
+    }
 
     const aY = g.shY + 0.04 * s;
     const topC = shade(of.top, wetK);
@@ -420,6 +434,8 @@ window.Kid = (() => {
       ctx.beginPath(); ctx.ellipse(hx, hy - 0.12 * s, hr * 0.85, hr * 0.55, 0, Math.PI, Math.PI * 2); ctx.fill();
       ctx.fillStyle = '#ff5fa2';
       ctx.fillRect(hx - hr * 0.85, hy - 0.12 * s, hr * 1.7, 0.025 * s);
+    } else if (of.hat === 'crown') {
+      crown(hx, hy - hr * 0.95, s);
     } else if (of.hat === 'cap') {
       const hc = of.hatColor;
       ctx.fillStyle = hc;
@@ -493,6 +509,10 @@ window.Kid = (() => {
         fy = bottom - kickA * legLen * 0.75;
         fx = hx + 0.02 * s;
       }
+      if (o.oneLeg && !o.air && side === 1) { // tek ayak: diz kalkık
+        fy = bottom - legLen * 0.5;
+        fx = hx + 0.03 * s;
+      }
       if (of.legs === 'shorts') {
         line([hx, hipY, fx, fy], w * 0.85, skin);
         const kx = hx + (fx - hx) * 0.5, ky = hipY + (fy - hipY) * 0.5;
@@ -546,8 +566,11 @@ window.Kid = (() => {
     for (const side of [-1, 1]) {
       const sx0 = x + side * 0.12 * s, sy0 = shY + 0.04 * s;
       const swing = Math.sin(ph) * side * 0.05 * s * (1 - c);
-      const hx = up ? x + side * 0.2 * s : x + side * 0.17 * s;
-      const hy = up ? shY - 0.16 * s : shY + 0.24 * s + swing;
+      let hx = up ? x + side * 0.2 * s : x + side * 0.17 * s;
+      let hy = up ? shY - 0.16 * s : shY + 0.24 * s + swing;
+      if (o.fly) { hx = x + side * 0.34 * s; hy = shY + 0.02 * s + Math.sin(o.time * 12) * 0.06 * s; }
+      else if (o.oneLeg) { hx = x + side * 0.3 * s; hy = shY + 0.08 * s; }
+      if (o.clap) { hx = x + side * 0.03 * s; hy = shY + 0.06 * s; }
       const ex = (sx0 + hx) / 2 + side * 0.03 * s, ey = (sy0 + hy) / 2;
       const aw = (of.style === 'puffer' ? 0.075 : 0.062) * s;
       if (of.sleeve === 'short') {
@@ -606,6 +629,8 @@ window.Kid = (() => {
       ctx.beginPath(); ctx.ellipse(x, headY - 0.07 * s, headR * 0.85, headR * 0.6, 0, Math.PI, Math.PI * 2); ctx.fill();
       ctx.fillStyle = '#ff5fa2';
       ctx.fillRect(x - headR * 0.85, headY - 0.08 * s, headR * 1.7, 0.025 * s);
+    } else if (of.hat === 'crown') {
+      crown(x, headY - headR * 0.9, s);
     } else if (of.hat === 'cap') {
       ctx.fillStyle = of.hatColor;
       ctx.beginPath(); ctx.arc(x, headY - 0.02 * s, headR * 1.04, Math.PI * 1.02, Math.PI * 1.98); ctx.closePath(); ctx.fill();
@@ -629,6 +654,32 @@ window.Kid = (() => {
     }
     ctx.restore();
     return { top: headY - headR, headY, x };
+  }
+
+  // Altın taç (kumbaradan açılan ödül)
+  function crown(cx, by, s) {
+    const w = 0.2 * s, h = 0.12 * s;
+    const g = ctx.createLinearGradient(0, by - h, 0, by);
+    g.addColorStop(0, '#fff3a0');
+    g.addColorStop(1, '#e0a100');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.moveTo(cx - w / 2, by);
+    ctx.lineTo(cx - w / 2, by - h * 0.55);
+    ctx.lineTo(cx - w / 4, by - h * 0.3);
+    ctx.lineTo(cx, by - h);
+    ctx.lineTo(cx + w / 4, by - h * 0.3);
+    ctx.lineTo(cx + w / 2, by - h * 0.55);
+    ctx.lineTo(cx + w / 2, by);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = '#b07800';
+    ctx.lineWidth = 0.008 * s;
+    ctx.stroke();
+    ctx.fillStyle = '#ff4d6d';
+    ctx.beginPath(); circle(cx, by - h * 0.35, 0.018 * s); ctx.fill();
+    ctx.fillStyle = '#4cb3ff';
+    ctx.beginPath(); circle(cx - w * 0.32, by - h * 0.22, 0.012 * s); circle(cx + w * 0.32, by - h * 0.22, 0.012 * s); ctx.fill();
   }
 
   function star(x, y, r, rot) {
