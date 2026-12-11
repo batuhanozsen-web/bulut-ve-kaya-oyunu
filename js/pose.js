@@ -16,6 +16,8 @@ window.PoseInput = (() => {
   const ANKLE_DIFF = 0.45;
   const LANE_ON = 0.9;    // kalça, omuz genişliğinin bu katı kadar yana kayarsa şerit değişir
   const LANE_OFF = 0.55;
+  const LEAN_ON = 0.25;   // omuzlar, kalçaya göre gövde boyunun bu katı kadar yana yatarsa şerit değişir (~15°)
+  const LEAN_OFF = 0.12;
 
   const state = {
     visible: false,
@@ -44,6 +46,7 @@ window.PoseInput = (() => {
   let jumpArmed = true, kickArmed = true;
   let lastJumpAt = 0, lastKickAt = 0;
   let flashLabel = '', flashUntil = 0;
+  let stepLane = 0, leanLane = 0;
   let zoomCaps = null;
   let currentDeviceId = null;
   let faceLm = null, faceCanvas = null, fctx = null;
@@ -169,6 +172,8 @@ window.PoseInput = (() => {
     state.calibProgress = 0;
     state.duck = false;
     state.lane = 0;
+    state.leaning = false;
+    stepLane = leanLane = 0;
     jumpQ = kickQ = blowQ = false;
   }
 
@@ -212,6 +217,7 @@ window.PoseInput = (() => {
     if (torso < 0.05) { state.visible = false; return; }
     const hipX = (lm[23].x + lm[24].x) / 2;
     const shW = Math.abs(lm[11].x - lm[12].x);
+    const lean0 = (lm[11].x + lm[12].x) / 2 - hipX; // omuz ortası − kalça ortası (yatay)
     state.visible = true;
     state.lastSeen = now;
 
@@ -219,11 +225,11 @@ window.PoseInput = (() => {
     if (!base) {
       const prev = samples[samples.length - 1];
       if (prev && Math.abs(prev.sh - sh) > 0.08 * torso) samples = []; // kıpırdadı, baştan
-      samples.push({ sh, hip, nose, torso, hipX, shW });
+      samples.push({ sh, hip, nose, torso, hipX, shW, lean0 });
       state.calibProgress = samples.length / CALIB_FRAMES;
       if (samples.length >= CALIB_FRAMES) {
         const avg = k => samples.reduce((a, s) => a + s[k], 0) / samples.length;
-        base = { sh: avg('sh'), hip: avg('hip'), nose: avg('nose'), torso: avg('torso'), hipX: avg('hipX'), shW: Math.max(0.04, avg('shW')) };
+        base = { sh: avg('sh'), hip: avg('hip'), nose: avg('nose'), torso: avg('torso'), hipX: avg('hipX'), shW: Math.max(0.04, avg('shW')), lean0: avg('lean0') };
         state.calibrated = true;
       }
       return;
@@ -235,11 +241,14 @@ window.PoseInput = (() => {
     state.armsUp = wristUp(15) || wristUp(16);
 
     // Şerit (koşu yolu): görüntü aynalı değil, çocuk kendi sağına gidince x küçülür
+    // İki yol: yana adım (kalça kayar) ya da yana eğilme (omuzlar kalçaya göre yatar).
     const side = -(hipX - base.hipX) / base.shW;
-    if (state.lane === 0) state.lane = side > LANE_ON ? 1 : side < -LANE_ON ? -1 : 0;
-    else if (Math.abs(side) < LANE_OFF) state.lane = 0;
-    else if (side > LANE_ON) state.lane = 1;
-    else if (side < -LANE_ON) state.lane = -1;
+    stepLane = hyst(stepLane, side, LANE_ON, LANE_OFF);
+    const lean = -(lean0 - base.lean0) / T;
+    leanLane = hyst(leanLane, lean, LEAN_ON, LEAN_OFF);
+    state.lane = stepLane || leanLane;
+    state.leaning = stepLane === 0 && leanLane !== 0;
+    if (Math.abs(lean) < 0.06) base.lean0 += (lean0 - base.lean0) * 0.02; // dik dururken referansı tazele
 
     // Eğilme: omuzlar ya da burun belirgin şekilde aşağı indi mi?
     const drop = Math.max(sh - base.sh, (nose - base.nose) * 0.8) / T;
@@ -324,6 +333,15 @@ window.PoseInput = (() => {
     }
   }
 
+  // Eşik + geri dönüş payı: küçük kıpırdanmalar şeridi oynatmasın
+  function hyst(cur, val, on, off) {
+    if (cur === 0) return val > on ? 1 : val < -on ? -1 : 0;
+    if (Math.abs(val) < off) return 0;
+    if (val > on) return 1;
+    if (val < -on) return -1;
+    return cur;
+  }
+
   function flash(text, now) { flashLabel = text; flashUntil = now + 600; }
 
   function updateLabel(now) {
@@ -332,6 +350,7 @@ window.PoseInput = (() => {
     else if (now < flashUntil) state.label = flashLabel;
     else if (state.duck) state.label = 'Eğildi ⬇️';
     else if (state.armsUp) state.label = 'Uzandı 🙌';
+    else if (state.leaning) state.label = state.lane > 0 ? 'Sağa eğildi ↗️' : '↖️ Sola eğildi';
     else if (state.lane) state.label = state.lane > 0 ? 'Sağda ➡️' : '⬅️ Solda';
     else state.label = 'Ayakta 🧍';
   }

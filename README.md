@@ -50,12 +50,15 @@ Koşu Yolu'nda şerit değiştirme:
 
 | Kontrol | Nasıl |
 |---|---|
-| Kamera | Çocuk bir adım sağa ya da sola gider (ayar ekranında ortada durmalı) |
+| Kamera | Çocuk bir adım sağa ya da sola gider **ya da gövdesini sağa/sola eğer** (ayar ekranında ortada dik durmalı) |
 | Dokunmatik | ⬅️ / ➡️ düğmeleri ya da ekranda parmakla sağa/sola kaydırma (yukarı: zıpla, aşağı: eğil) |
 | Klavye | ← / → şerit, ↑ zıpla, ↓ eğil, K tekme, B üfle |
 
 Kamera şeridi kalçanın yana kaymasından anlar: kayma omuz genişliğinin 0,9 katını geçerse şerit
 değişir, 0,55 katının altına inince ortaya döner (`js/pose.js`, `LANE_ON` / `LANE_OFF`).
+Eğilme ise omuzların ortasının kalçaya göre yana yatmasından anlaşılır: gövde boyunun 0,25 katını (~15°)
+geçerse şerit değişir, 0,12'nin altına inince (dik durunca) ortaya döner (`LEAN_ON` / `LEAN_OFF`).
+Yana adım atınca omuz ve kalça birlikte kaydığı için iki hareket birbirine karışmaz.
 
 ## Mevsimler ve giydirme
 

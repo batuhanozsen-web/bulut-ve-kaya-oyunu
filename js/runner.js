@@ -430,7 +430,8 @@ window.Runner = {
         x: ps.x, bottom: ps.feet, s: kidPx(), crouch: P.crouch, runPhase: P.runPhase,
         kickA: P.kickT > 0 ? Math.sin(Math.PI * (1 - P.kickT / env.KICK_DUR)) : 0,
         air: P.jumpH > 0.5 && P.flipT <= 0, flipK: P.flipT > 0 ? 1 - P.flipT / env.FLIP_DUR : -1,
-        wobble: P.wobbleT > 0 ? Math.sin(P.wobbleT * 25) * 0.15 * (P.wobbleT / 0.8) : 0,
+        // şerit değiştirirken gidilen yöne doğru yatar
+        wobble: (P.wobbleT > 0 ? Math.sin(P.wobbleT * 25) * 0.15 * (P.wobbleT / 0.8) : 0) + Math.max(-0.3, Math.min(0.3, (laneTarget - laneX) * 0.35)),
         wetK: Math.min(1, P.wetT), snowy: P.snowT > 0, reach: env.reaching(),
         look: env.look, season: env.season, time: env.time, shadowY: groundBase,
       });
