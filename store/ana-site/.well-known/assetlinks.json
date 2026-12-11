@@ -1,0 +1,13 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "io.github.batuhanozsenweb.bulutmacerasi",
+      "sha256_cert_fingerprints": [
+        "PWABUILDER_IMZA_PARMAK_IZI",
+        "PLAY_UYGULAMA_IMZALAMA_PARMAK_IZI"
+      ]
+    }
+  }
+]

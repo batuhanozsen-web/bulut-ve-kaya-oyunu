@@ -44,6 +44,7 @@ TWA'nın üstte adres çubuğu göstermemesi için `assetlinks.json` dosyası **
 - Oyun şu an `batuhanozsen-web.github.io/bulut-ve-kaya-oyunu/` alt yolunda. Kök `batuhanozsen-web.github.io` olduğu için
   dosya **`batuhanozsen-web.github.io` adlı ayrı bir repoya** konmalı: o repoda `.well-known/assetlinks.json`.
   (Jekyll'in noktalı klasörü yok saymaması için repo köküne boş bir `.nojekyll` dosyası da ekleyin.)
+  Bu reponun hazır içeriği `store/ana-site/` klasöründe (assetlinks şablonu, `.nojekyll`, karşılama sayfası, README).
 - Ya da oyunu kendi alan adınıza taşıyın (örn. `bulutmacerasi.com`) ve dosyayı oraya koyun.
 - Dosya olmasa da uygulama çalışır, sadece üstte ince bir adres çubuğu görünür.
 
