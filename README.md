@@ -125,6 +125,8 @@ Yana adım atınca omuz ve kalça birlikte kaydığı için iki hareket birbirin
 Başlangıç ekranından mevsim seçilir: 🌸 İlkbahar, ☀️ Yaz, 🍂 Sonbahar, ❄️ Kış. Her mevsimin kendi manzarası,
 ağaçları ve havada uçuşanları (çiçek yaprağı, sonbahar yaprağı, kar) vardır. Kışın su birikintisi yerine
 **kar yığını** gelir; zıplanmazsa karakter karlanır. Bulut da yağmur yerine kar yağdırır.
+Sonbaharda gelen bulutlar gri tonludur ve ara ara **şimşek çakar**. Bulut uzaktayken hafif bir gök gürültüsü duyulur
+(yaklaşınca susar ki mikrofonla üfleme algılansın).
 
 **👕 Giydir** ekranında:
 

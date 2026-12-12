@@ -106,6 +106,7 @@ window.Sound = (() => {
     whoosh() { noise(0.18, 1400, 0.2, 'bandpass'); },
     thunder() { noise(1.4, 180, 0.9, 'lowpass'); noise(0.25, 2000, 0.15, 'highpass'); },
     thump() { tone(150, 0.3, 'sine', 0.5, 0, 50); noise(0.15, 400, 0.3); },
+    rumble() { noise(1.6, 110, 0.32, 'lowpass'); noise(0.25, 500, 0.06, 'lowpass', 0.04); },
     breeze() { noise(2.2, 400, 0.06, 'lowpass'); },
     pop() { tone(900, 0.08, 'square', 0.12, 0, 200); noise(0.12, 2500, 0.3, 'highpass'); },
     flap() { noise(0.12, 900, 0.12, 'bandpass'); },

@@ -751,6 +751,7 @@
     drawBalloon: (x, y, r, color) => drawBalloonAt(x, y, r, color),
     makeTask,
     drawCloud: (x, y, w, h, _k, storm) => drawCloudBody(x, y, w, h, storm),
+    cloudLightning: (x, y, w, h, seed, far) => drawAutumnLightning(x, y, w, h, seed, far),
     flash: v => { flash = Math.max(flash, v); },
     hint: (type, text) => showHint(type, text),
   });
@@ -1636,7 +1637,44 @@
       if (Math.sin(time * 30) > 0.2) drawBolt(o.x + 0.1 * o.w, y + 0.2 * U, groundY - 0.2 * U);
       if (Math.sin(time * 23 + 1) > 0.5) drawBolt(o.x - 0.25 * o.w, y + 0.2 * U, groundY - 0.4 * U);
     }
+    if (!storm && !o.blown) drawAutumnLightning(o.x, y, o.w, o.h, o.wob, !o.hinted);
     drawCloudBody(o.x, y, o.w, o.h, storm);
+    ctx.restore();
+  }
+
+  // Sonbaharda gelen bulutlar ara ara şimşek çakar (her bulutun kendi ritmi var).
+  // Gök gürültüsü sadece bulut uzaktayken çalar: yaklaşınca mikrofonla üflemeyi engellemesin.
+  const FLASH_EVERY = 2.4;
+  let lastRumble = -10;
+  function drawAutumnLightning(x, y, w, h, seed, far) {
+    if (season !== 'autumn') return;
+    const tt = time + seed * 0.4;
+    const ph = tt % FLASH_EVERY;
+    if (far && ph < 0.05 && mode === 'play' && time - lastRumble > 3.5) { lastRumble = time; Sound.rumble(); }
+    if (!(ph < 0.08 || (ph > 0.13 && ph < 0.24))) return;
+    const u = w / 1.25;
+    ctx.save();
+    // bulutun arkasında parlama
+    const glow = ctx.createRadialGradient(x, y, 0, x, y, 1.1 * u);
+    glow.addColorStop(0, 'rgba(255, 250, 190, .6)');
+    glow.addColorStop(1, 'rgba(255, 250, 190, 0)');
+    ctx.fillStyle = glow;
+    ctx.beginPath(); circle(x, y, 1.1 * u); ctx.fill();
+    // her çakışta farklı zikzak
+    let s = (Math.floor(tt / FLASH_EVERY) * 131 + Math.floor(seed * 97)) % 233280;
+    const rnd = () => { s = (s * 9301 + 49297) % 233280; return s / 233280; };
+    const x0 = x + (rnd() - 0.5) * 0.5 * w, y0 = y + 0.3 * h, len = 0.95 * u;
+    ctx.strokeStyle = '#fff59a';
+    ctx.shadowColor = '#ffd000';
+    ctx.shadowBlur = 0.2 * u;
+    ctx.lineWidth = Math.max(1.5, 0.06 * u);
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(x0, y0);
+    const n = 5;
+    for (let i = 1; i <= n; i++) ctx.lineTo(x0 + (i % 2 ? 1 : -1) * (0.08 + rnd() * 0.1) * u, y0 + len * i / n);
+    ctx.stroke();
     ctx.restore();
   }
 
@@ -1645,6 +1683,7 @@
     const u = w / 1.25;
     const grad = ctx.createLinearGradient(0, y - h, 0, y + h * 0.5);
     if (storm) { grad.addColorStop(0, '#7b8497'); grad.addColorStop(1, '#434b5c'); }
+    else if (season === 'autumn') { grad.addColorStop(0, '#f3f2f7'); grad.addColorStop(1, '#b9c0d2'); }
     else { grad.addColorStop(0, '#ffffff'); grad.addColorStop(1, '#dbe9f7'); }
     // kenar çizgisi önce, dolgu üstüne: iç daire çizgileri görünmesin
     cloudPath(x, y, w, h);

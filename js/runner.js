@@ -96,7 +96,7 @@ window.Runner = {
         const kind = pick(kinds);
         lastKind = kind;
         const l = Math.random() < 0.65 ? myLane : anyLane();
-        items.push({ kind, lane: l, z: ZMAX, state: 'come', hinted: false, threat: false, y: 0, rot: 0, vz: 0, vy: 0, spin: 0, squash: 0 });
+        items.push({ kind, lane: l, z: ZMAX, state: 'come', hinted: false, threat: false, y: 0, rot: 0, vz: 0, vy: 0, spin: 0, squash: 0, seed: rand(0, 6) });
         if (Math.random() < 0.8) {
           const l2 = pick([-1, 0, 1].filter(v => v !== l));
           const star = Math.random() < 0.4;
@@ -384,6 +384,7 @@ window.Runner = {
         if (o.state === 'blown') {
           ctx.translate(x, y); ctx.rotate(o.spin * 0.5); ctx.translate(-x, -y);
         }
+        if (o.state === 'come') env.cloudLightning(x, y, 1.2 * k, 0.5 * k, o.seed || 0, o.z > HINT_Z);
         env.drawCloud(x, y, 1.2 * k, 0.5 * k, k / env.U, false);
         ctx.restore();
       } else if (o.kind === 'ball') {
