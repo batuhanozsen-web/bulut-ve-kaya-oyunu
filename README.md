@@ -12,7 +12,8 @@ Telefon, tablet ve bilgisayar tarayıcısında çalışır; kurulum gerektirmez.
 | 💧 **Su birikintisi** (yerde) | Üstünden **zıpla** | Su sıçrar, karakterin üstü **ıslanır** (elbise koyulaşır, damlalar düşer). Oyun devam eder. |
 
 - Oyunda **kaybetmek yok**. Her başarı ⭐ kazandırır, her 10 yıldızda konfeti patlar.
-- Engel yaklaşınca ekranda büyük bir uyarı çıkar ve Türkçe sesli yönlendirme yapılır ("Bulut geliyor! Eğil ya da üfle!").
+- Engel yaklaşınca **sesli uyarı** yapılır ("Bulut geliyor! Eğil ya da üfle!"). Uyarı sesi, övgü sesleriyle kesilmez.
+  Yazılı uyarı yolu kapatmasın diye üst çubukta, puanın yanında küçük bir etiket olarak görünür.
 - Çocuk kadrajdan çıkarsa oyun onu bekler ("Seni göremiyorum 👀").
 - Kamerasız oynamak için **Dokunarak Oyna** modu vardır (Eğil / Üfle / Tekme / Zıpla düğmeleri). Bu modda da telefona üflemek çalışır.
 - Klavye: `↓` eğil, `↑` / boşluk zıpla, `→` tekme (Koşu Yolu'nda `←` `→` şerit, `K` tekme), `B` üfle, `R` uzan, `P` mola.
@@ -47,7 +48,7 @@ Ayarlar cihazda (`localStorage`) saklanır.
 | 👏 Alkış | 🎈 Balonları patlat | Bilekler omuz genişliğinin ~0,55 katına yaklaşıp sonra ayrılır |
 | 🦅 Kolları yana aç | Kuş gibi **uç**, havadaki yıldız dizisini topla | İki bilek arası omuz genişliğinin 2,2 katını geçer |
 | 🐸 Çömel + zıpla | **Kurbağa zıplaması** (daha yüksek, ekstra puan) | Derin çömelmeden sonra 0,9 sn içinde zıplama |
-| 🦩 Tek ayak | **Denge görevi:** 12 sn içinde 3 sn tek ayakta dur | Bir ayak bileği diğerinden belirgin yukarıda |
+| 🦩 Tek ayak | **Denge görevi:** bir kez kısa bir an tek ayakta durmak yeter | Bir ayak bileği diğerinden belirgin yukarıda |
 
 - Oyundan önce kısa **ısınma**, sonra **soğuma** hareketleri (atlanabilir).
 - **👫 İki kişilik mod:** Kamera iki kişiyi ayrı izler; ekranda iki çocuk ("2" etiketli) yan yana oynar.
@@ -97,7 +98,8 @@ Engellerin arasında iki modda da yıldızlar gelir. Yakalanan her yıldız **2 
 Başlangıç ekranından seçilir, seçim hatırlanır:
 
 - **🏃 Yandan (platform):** Karakter yandan görünür, engeller sağdan gelir.
-- **🛤️ Koşu Yolu (3 şerit):** Subway Surfers gibi arkadan bakış. Engeller ileriden gelir:
+- **🛤️ Koşu Yolu (3 şerit):** Subway Surfers gibi arkadan bakış. Kamera uzaktan ve dar açıyla baktığı için
+  yol ileride fazla daralmaz, uzaktaki engeller erkenden ve büyük görünür (`js/runner.js`, `D`). Engeller ileriden gelir:
   - ☁️ Bulut: eğil ya da üfle
   - 💧 Su birikintisi (kışın kar yığını): zıpla
   - ⚽ Top: vur (vuramazsan takla)

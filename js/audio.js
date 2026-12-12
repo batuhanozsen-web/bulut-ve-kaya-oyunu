@@ -69,11 +69,19 @@ window.Sound = (() => {
     speechSynthesis.onvoiceschanged = pickVoice;
   }
 
-  function speak(text) {
-    if (muted || !('speechSynthesis' in window)) return;
+  // Uyarılar (priority) sırasında söylenen övgüler uyarıyı kesmesin
+  let warnUntil = 0;
+  function speak(text, priority) {
+    if (muted || !('speechSynthesis' in window) || !text) return;
+    const now = performance.now();
+    if (!priority && now < warnUntil && speechSynthesis.speaking) return;
     try {
       speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(text);
+      if (priority) {
+        warnUntil = now + 4000;
+        u.onend = u.onerror = () => { warnUntil = 0; };
+      }
       const en = window.I18N && I18N.lang === 'en';
       u.lang = en ? 'en-US' : 'tr-TR';
       const voice = en ? enVoice : trVoice;

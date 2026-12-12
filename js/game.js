@@ -1186,7 +1186,7 @@
   const hintFor = type => HINTS[type === 'puddle' && season === 'winter' ? 'snowdrift' : type] || HINTS.star;
   function showHint(type, text) {
     hint = { type, t: text ? 3.5 : 2.2, text };
-    Sound.speak(text || t(hintFor(type).say));
+    Sound.speak(text || t(hintFor(type).say), true);
   }
   function hintKey(o) { return o.task ? 'task' : o.fly ? 'fly' : o.type; }
 
@@ -1194,10 +1194,10 @@
 
   // ---------- Denge görevi: tek ayak üstünde dur ----------
   function startChallenge() {
-    challenge = { have: 0, need: 3, t: 0, max: 12 };
+    challenge = { have: 0, need: 0.6, t: 0, max: 15 };
     hint = null;
     show('tBalance', !useCamera);
-    Sound.speak(t('Tek ayak üstünde dur! Leylek gibi!'));
+    Sound.speak(t('Tek ayak üstünde dur! Leylek gibi!'), true);
   }
   function updateChallenge(dt) {
     if (!challenge) {
@@ -1864,10 +1864,9 @@
 
   function drawChallenge() {
     if (!challenge) return;
-    const y = Math.max(0.45 * U, H * 0.2);
-    bubble(t('🦩 Tek ayak üstünde dur!'), y, '#e2468f', true);
-    const w = Math.min(W * 0.4, 4 * U), h = 0.12 * U;
-    const x = W / 2 - w / 2, by = y + 0.4 * U;
+    const b = topBubble(t('🦩 Tek ayak üstünde dur!'), '#e2468f');
+    const w = Math.min(b.w, 3 * U), h = Math.max(6, 0.06 * U);
+    const x = b.x - w / 2, by = b.y + b.h / 2 + 4;
     ctx.fillStyle = 'rgba(255, 255, 255, .85)';
     roundRect(x, by, w, h, h / 2);
     ctx.fill();
@@ -1942,6 +1941,39 @@
     ctx.globalAlpha = 1;
   }
 
+  // Uyarı yazısı: üst çubukta, puan kutusu ile sağdaki düğmelerin arasında küçük bir etiket.
+  // Yolu ve uzaktan gelen engelleri kapatmaz; asıl uyarı sesli yapılır.
+  const hudScore = document.getElementById('score');
+  const hudButtons = document.querySelector('.hud-buttons');
+  function topBubble(text, color) {
+    const l = hudScore.getBoundingClientRect(), r = hudButtons.getBoundingClientRect();
+    const left = l.width ? l.right + 10 : 12, right = r.width ? r.left - 10 : W - 12;
+    const y = l.height ? l.top + l.height / 2 : 30;
+    const h = l.height ? Math.min(l.height, 0.3 * U) : 0.3 * U;
+    let fs = Math.round(h * 0.5);
+    ctx.save();
+    const font = () => `800 ${fs}px 'Baloo 2', 'Comic Sans MS', sans-serif`;
+    ctx.font = font();
+    let tw = ctx.measureText(text).width;
+    const room = right - left - h * 0.8;
+    if (tw > room && room > 0) { fs = Math.max(10, Math.floor(fs * room / tw)); ctx.font = font(); tw = ctx.measureText(text).width; }
+    const w = tw + h * 0.8;
+    const x = (left + right) / 2;
+    ctx.globalAlpha = 0.95;
+    ctx.fillStyle = '#fff';
+    roundRect(x - w / 2, y - h / 2, w, h, h / 2);
+    ctx.fill();
+    ctx.lineWidth = Math.max(2, 0.02 * U);
+    ctx.strokeStyle = color;
+    ctx.stroke();
+    ctx.fillStyle = color;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text, x, y + fs * 0.06);
+    ctx.restore();
+    return { x, y, w, h };
+  }
+
   function bubble(text, y, color, pulse) {
     const sc = 1 + (pulse ? Math.sin(time * 8) * 0.05 : 0);
     ctx.save();
@@ -1995,14 +2027,13 @@
       ctx.fillRect(0, 0, W, H);
     }
 
-    const topY = Math.max(0.45 * U, H * 0.2);
     if (mode === 'play' && useCamera && lostT > 1) {
       bubble(t('Seni göremiyorum 👀 Kameraya gel!'), H * 0.4, '#e2468f', true);
     } else if (challenge && mode === 'play') {
       drawChallenge();
     } else if (hint && mode === 'play') {
       const hf = hintFor(hint.type);
-      bubble(hint.text || t(hf.text), topY, hf.color, true);
+      topBubble(hint.text || t(hf.text), hf.color);
     }
 
     if (mode === 'countdown') {

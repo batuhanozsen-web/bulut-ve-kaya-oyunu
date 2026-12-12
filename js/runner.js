@@ -4,7 +4,9 @@
 window.Runner = {
   create(env) {
     const LANE_W = 1.3;   // şerit genişliği (dünya birimi)
-    const D = 3;          // kameranın oyuncunun ne kadar arkasında olduğu
+    // Kamera uzakta ve dar açılı (tele objektif gibi): yakındaki çocuk aynı boyda kalır ama
+    // ileri doğru yol daha az daralır, uzaktan gelen engeller daha büyük ve erken görünür.
+    const D = 8;          // kameranın oyuncunun ne kadar arkasında olduğu
     const CAM_H = 1.6;    // kamera yüksekliği
     const ZMAX = 42;      // engellerin doğduğu uzaklık
     const KID_H = 0.95;   // çocuğun boyu (dünya birimi)
@@ -23,7 +25,7 @@ window.Runner = {
     let rainT = 0;
 
     function layout() {
-      F = Math.min(1.05 * env.H, 0.74 * env.W);
+      F = Math.min(1.05 * env.H, 0.74 * env.W) * D / 3;
       groundBase = 0.82 * env.H; // altta dokunmatik düğmelere yer kalsın
       horizon = groundBase - CAM_H * F / D;
       cx = env.W / 2;
